@@ -12,6 +12,8 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Automano affiliate active (40%, aff=cars-marketplace-pages-dev). Amazon PartnerNet active.
 - Sell page for private sellers/dealers, JSON-LD, listing share links, phone photo compression.
 - Email-status + waitlist: registration is not a dead-end while code delivery is owner-only.
+- Native marketplace products with secure R2 photo uploads (ChatGPT PR #9 integrated by Rosco, migration renumbered 0010): seller-only upload, genuine JPEG/PNG/WebP, private until product approved.
+- Dealer Batch 1 target list ready (7 Rotterdam-area + 6 Mataró-area, public websites, docs/DEALER-TARGETS-BATCH1.md), awaiting Mohamed approval, nothing sent.
 
 ## Phase 1 — Verified domain + OTP for all users
 - Goal: verification codes delivered to every user, mandatory verification fully enforced.
@@ -27,7 +29,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Phase 3 — Seller/dealer recruitment NL/ES
 - Goal: small/medium garages and private sellers in Netherlands and Spain list real cars free.
-- Next step: outreach pack (NL/ES templates + target list), send only with Mohamed's approval.
+- Next step: Mohamed approves Dealer Batch 1 (docs/DEALER-TARGETS-BATCH1.md), then send via official contact pages.
 - Who: Rosco/ChatGPT prepare → Mohamed approves sending.
 - Blocker: none technical; needs approval per batch. No scraping of large portals.
 
