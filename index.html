@@ -15,8 +15,8 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
 .card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;overflow-wrap:anywhere}.card>div:first-child{font-size:16px;font-weight:800}.card .price{font-size:21px;font-weight:850;color:var(--green);margin:7px 0}.card p{color:var(--muted);font-size:13px}.card img{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:6px 0}
 #photoPrev{display:flex;gap:8px;flex-wrap:wrap}#photoPrev img{width:110px!important;height:82px;object-fit:cover;border-radius:8px}#profileMsg,#sellMsg,#vinMsg{font-size:13px;color:var(--green);font-weight:650;min-height:20px}
 #rdwOut,#txns,#reports{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f4;border-radius:9px;padding:12px;font-size:12px;max-height:230px;overflow:auto}#commissionOut{padding:10px 12px;border-radius:9px;background:#fff5df;color:#74551b;font-size:13px}
-footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-@media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}@media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
+#partnerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#partnerGrid .card{display:flex;flex-direction:column;gap:7px}#partnerGrid a{color:var(--green);font-weight:750;text-decoration:underline}#partnerGrid small{color:var(--muted);margin-top:auto}#partnerDisclosure{font-size:12px;color:var(--muted);margin-top:14px}footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}@media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine,#partnerGrid{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
 </style></head>
 <body>
 <header>
@@ -79,6 +79,39 @@ footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);
   <p id="commissionOut"></p>
   <button id="publish" data-i="publish">Publish listing</button>
   <p id="sellMsg"></p>
+</section>
+
+
+<section id="partnerServices">
+  <h2>Automotive partner services</h2>
+  <p>Useful services for buyers and sellers. Affiliate links will be activated only after the marketplace is accepted by each partner and receives its unique tracking URL. No commission is currently claimed or tracked.</p>
+  <div id="partnerGrid">
+    <article class="card">
+      <div>Vehicle history report — carVertical</div>
+      <p>Check available vehicle-history information before buying. Affiliate application is pending; this button opens the official partner application.</p>
+      <a href="https://www.carvertical.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to carVertical affiliate program ↗</a>
+      <small>Tracking: not connected</small>
+    </article>
+    <article class="card">
+      <div>Certificate of Conformity — EUROCOC</div>
+      <p>COC documents can help with cross-border registration in Europe. Affiliate application is pending.</p>
+      <a href="https://www.eurococ.eu/en/affiliate/" target="_blank" rel="noopener noreferrer">Apply to EUROCOC affiliate program ↗</a>
+      <small>Tracking: not connected</small>
+    </article>
+    <article class="card">
+      <div>Independent vehicle inspection — CertifyCar</div>
+      <p>Refer buyers who need an independent inspection. Partner code and commission are agreed after approval.</p>
+      <a href="https://certifycar.eu/en/affiliate-partners/" target="_blank" rel="noopener noreferrer">Apply to CertifyCar partner program ↗</a>
+      <small>Tracking: not connected</small>
+    </article>
+    <article class="card">
+      <div>Car parts — Euro Car Parts</div>
+      <p>Relevant parts shopping for customers in the UK and Ireland. Availability and terms depend on the buyer's market.</p>
+      <a href="https://www.eurocarparts.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to Euro Car Parts affiliate program ↗</a>
+      <small>Tracking: not connected</small>
+    </article>
+  </div>
+  <p id="partnerDisclosure">Affiliate disclosure: if approved partner links are enabled later, the marketplace may earn a commission when a customer purchases through them. This does not change the customer's price unless the partner states otherwise.</p>
 </section>
 
 <section>
