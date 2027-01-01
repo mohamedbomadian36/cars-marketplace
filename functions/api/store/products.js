@@ -2,14 +2,29 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
 });
-
+const clean = (value, max = 160) => String(value ?? "").trim().slice(0, max);
+const parseCookies = request => Object.fromEntries((request.headers.get("cookie") || "").split(";").map(x => x.trim()).filter(Boolean).map(x => { const i = x.indexOf("="); return [x.slice(0, i), x.slice(i + 1)]; }));
+const digest = async value => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))].map(x => x.toString(16).padStart(2, "0")).join("");
+async function ensureStore(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS store_products (id TEXT PRIMARY KEY,seller_id TEXT NOT NULL,title TEXT NOT NULL CHECK(length(title) BETWEEN 3 AND 160),description TEXT NOT NULL DEFAULT '',category TEXT NOT NULL,brand TEXT NOT NULL DEFAULT '',sku TEXT NOT NULL DEFAULT '',oe_reference TEXT NOT NULL DEFAULT '',make TEXT NOT NULL DEFAULT '',model TEXT NOT NULL DEFAULT '',year_from INTEGER,year_to INTEGER,engine_code TEXT NOT NULL DEFAULT '',price_cents INTEGER NOT NULL CHECK(price_cents>0),currency TEXT NOT NULL DEFAULT 'EUR' CHECK(currency='EUR'),stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK(stock_quantity>=0),images_json TEXT NOT NULL DEFAULT '[]',status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','active','paused','removed')),created_at TEXT NOT NULL DEFAULT(datetime('now')),updated_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_store_products_public ON store_products(status,category,created_at DESC)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_store_products_seller ON store_products(seller_id,status,updated_at DESC)")
+  ]);
+}
+async function currentUser(request, env) {
+  const token = parseCookies(request).mc_session;
+  if (!token) return null;
+  return env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();
+}
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Store database is unavailable." }, 503);
-  const url = new URL(request.url);
-  const category = (url.searchParams.get("category") || "").trim().slice(0, 80);
-  const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
-  const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 24));
   try {
+    await ensureStore(env);
+    const url = new URL(request.url);
+    const category = clean(url.searchParams.get("category"), 80);
+    const query = clean(url.searchParams.get("q"), 100);
+    const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 24));
     let sql = "SELECT id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,created_at FROM store_products WHERE status='active' AND stock_quantity>0";
     const args = [];
     if (category) { sql += " AND category=?"; args.push(category); }
@@ -28,6 +43,35 @@ export async function onRequestGet({ request, env }) {
     });
     return json({ ok: true, products });
   } catch {
-    return json({ ok: false, error: "Could not load native store products." }, 500);
+    return json({ ok: false, error: "Could not load native store products. Check the Cloudflare D1 binding." }, 500);
+  }
+}
+export async function onRequestPost({ request, env }) {
+  if (!env.DB) return json({ ok: false, error: "Store database is unavailable." }, 503);
+  try {
+    await ensureStore(env);
+    const user = await currentUser(request, env);
+    if (!user) return json({ ok: false, error: "Sign in to publish a product." }, 401);
+    if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid product details." }, 400); }
+    const title = clean(body.title, 160), description = clean(body.description, 5000);
+    const category = clean(body.category, 80), brand = clean(body.brand, 100);
+    const sku = clean(body.sku, 80), oe = clean(body.oeReference, 100);
+    const make = clean(body.make, 60), model = clean(body.model, 60), engine = clean(body.engineCode, 60);
+    const price = Number(body.price), stock = Number(body.stock);
+    const yearFrom = body.yearFrom ? Number(body.yearFrom) : null, yearTo = body.yearTo ? Number(body.yearTo) : null;
+    const image = clean(body.imageUrl, 500);
+    if (title.length < 3 || !["Diagnostics", "Mechanic tools", "Spare parts", "Accessories"].includes(category)) return json({ ok: false, error: "Enter a product title and a valid category." }, 400);
+    if (!Number.isFinite(price) || price <= 0 || price > 1000000 || !Number.isInteger(stock) || stock < 0 || stock > 100000) return json({ ok: false, error: "Enter a valid EUR price and stock quantity." }, 400);
+    if (yearFrom && (!Number.isInteger(yearFrom) || yearFrom < 1950 || yearFrom > 2100)) return json({ ok: false, error: "Invalid first model year." }, 400);
+    if (yearTo && (!Number.isInteger(yearTo) || yearTo < 1950 || yearTo > 2100 || (yearFrom && yearTo < yearFrom))) return json({ ok: false, error: "Invalid last model year." }, 400);
+    if (image && (!/^https:\/\//i.test(image) || !["https://"].some(prefix => image.startsWith(prefix)))) return json({ ok: false, error: "Product image must use HTTPS." }, 400);
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO store_products(id,seller_id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'EUR',?,?,'active')")
+      .bind(id, user.id, title, description, category, brand, sku, oe, make, model, yearFrom, yearTo, engine, Math.round(price * 100), stock, JSON.stringify(image ? [image] : [])).run();
+    return json({ ok: true, id, status: "active", message: "Product published in the MecanoCars native store." }, 201);
+  } catch {
+    return json({ ok: false, error: "Could not publish product. Please try again." }, 500);
   }
 }
