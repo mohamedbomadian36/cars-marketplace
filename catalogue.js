@@ -97,22 +97,36 @@
 
   async function loadAmazonDetails(entries) {
     const asins = entries.filter(e => e.type === "product").map(e => e.asin).filter(Boolean);
-    for (let i = 0; i < asins.length; i += 10) {
-      try {
-        const response = await fetch("/api/catalogue?asins=" + encodeURIComponent(asins.slice(i, i + 10).join(",")), { headers: { accept: "application/json" } });
-        const data = await response.json();
-        if (!response.ok) {
-          state.apiMessage = data.message || "Amazon product images and details are not enabled yet.";
-          continue;
-        }
-        for (const item of data.items || []) state.productDetails.set(item.asin, { ...item, fetchedAt: data.fetchedAt });
-        const notice = document.getElementById("amazonContentDisclaimer");
-        if (notice && data.disclaimer) notice.textContent = data.disclaimer + " Updated " + data.fetchedAt + ".";
-      } catch {
-        state.apiMessage = "Could not connect to the Amazon product-data service.";
+    if (!asins.length) return;
+
+    const status = document.getElementById("catalogueApiStatus");
+    try {
+      // One request is enough: the server returns a clear gated/configuration
+      // response before any Amazon content is requested.
+      const response = await fetch("/api/catalogue?asins=" + encodeURIComponent(asins.slice(0, 10).join(",")), {
+        headers: { accept: "application/json" }
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        state.apiMessage = data.message || "Official Amazon product details are not enabled yet.";
+        if (status) status.textContent = state.apiMessage;
+        return;
       }
+
+      for (const item of data.items || []) {
+        state.productDetails.set(item.asin, { ...item, fetchedAt: data.fetchedAt });
+      }
+      const notice = document.getElementById("amazonContentDisclaimer");
+      if (notice && data.disclaimer) {
+        notice.textContent = data.disclaimer + " Updated " + data.fetchedAt + ".";
+      }
+      if (status) status.textContent = "Official Amazon product details were updated from the approved API.";
+      render();
+    } catch {
+      state.apiMessage = "Could not connect to the Amazon product-data service. Amazon search links remain available.";
+      if (status) status.textContent = state.apiMessage;
     }
-    render();
   }
 
   async function init() {
