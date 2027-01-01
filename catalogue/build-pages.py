@@ -46,8 +46,22 @@ def head(title, desc, path):
 FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> A free European car marketplace at launch.</small></div><small>Real seller listings only · No listing fees · No sale commission</small></div></footer>
 <script src="catalogue.js"></script><script src="i18n.js" defer></script></body></html>'''
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '
- 'Prices, ratings and availability are shown by Amazon.nl at click time and can change. '
+ 'Prices, ratings and availability are shown by the shop at click time and can change. '
+ 'AliExpress and AUTODOC links are plain shop links for now (affiliate approval pending) — MecanoCars earns nothing from them yet. '
  'For spare parts, always check fitment for your exact make, model, year, engine and OE number before buying.</p>')
+SHOPS = '''<section class="shops"><h2 class="rowtitle">More shops / Meer winkels</h2>
+<p class="parts-muted">Compare the same part across shops. Amazon links are affiliate links (tag mecanocarseu-21). AliExpress and AUTODOC links are plain links while affiliate approval is pending. No prices or photos are copied here — each shop shows its own live price and stock. Always check the OE number and exact fitment.</p>
+<div class="catgrid">
+<a class="catcard" href="https://www.amazon.nl/s?k=auto+onderdelen&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer"><span class="picon">🛒</span><h3>Amazon.nl</h3><p>Car parts, OBD2, tools · affiliate link</p><span class="textlink">Search Amazon →</span></a>
+<a class="catcard" href="https://www.aliexpress.com/wholesale?SearchText=car+parts+OBD2+scanner" target="_blank" rel="noopener noreferrer"><span class="picon">🌏</span><h3>AliExpress</h3><p>OBD2, accessories, tools · plain link, approval pending</p><span class="textlink">Search AliExpress →</span></a>
+<a class="catcard" href="https://www.autodoc.nl/" target="_blank" rel="noopener noreferrer"><span class="picon">🔧</span><h3>AUTODOC NL</h3><p>Spare parts by vehicle · plain link, Awin approval pending</p><span class="textlink">Open AUTODOC.nl →</span></a>
+<a class="catcard" href="https://www.autodoc.es/" target="_blank" rel="noopener noreferrer"><span class="picon">🔧</span><h3>AUTODOC ES</h3><p>Recambios por vehículo · plain link, Awin approval pending</p><span class="textlink">Open AUTODOC.es →</span></a>
+</div>
+<p class="parts-muted">Quick searches:
+<a href="https://www.aliexpress.com/wholesale?SearchText=OBD2+scanner" target="_blank" rel="noopener noreferrer">AliExpress OBD2</a> ·
+<a href="https://www.aliexpress.com/wholesale?SearchText=car+mechanic+tools" target="_blank" rel="noopener noreferrer">AliExpress tools</a> ·
+<a href="https://www.aliexpress.com/wholesale?SearchText=car+accessories" target="_blank" rel="noopener noreferrer">AliExpress accessories</a> ·
+<a href="https://www.amazon.nl/s?k=remblokken&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer">Amazon remblokken</a></p></section>'''
 counts = collections.Counter(e["category"] for e in entries)
 # Category pages (all entries, static for SEO; JS filters)
 for cat, path, title, desc, icon, kw in CATS:
@@ -99,14 +113,14 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
       <p class="parts-step">3 <span>Select engine</span></p><input id="vehicleEngine" name="engine" placeholder="Engine code — type manually (e.g. OM651, 2.2 CDI)" autocomplete="off">
       <p class="parts-step">4 <span>Year</span></p><select id="vehicleYear" name="year" required><option value="">Select year</option>{year_options}</select>
       <label class="part-number-label" for="vehiclePart">Part name or OE number</label><input id="vehiclePart" name="part" placeholder="e.g. brake pads / OE number" required>
-      <button class="fitment-submit" type="submit">Search parts</button></form>
+      <label class="part-number-label" for="shopSelect">Shop</label><select id="shopSelect" name="shop"><option value="amazon">Amazon.nl (affiliate)</option><option value="aliexpress">AliExpress (plain link)</option><option value="autodoc">AUTODOC NL (plain link)</option></select><button class="fitment-submit" type="submit">Search parts</button></form>
       <p class="fitment-warning">Vehicle selection helps narrow the search only. It does not confirm fitment. Verify the OE number with the seller or manufacturer before ordering.</p><p id="fitmentStatus" class="fitment-status" role="status" aria-live="polite"></p>
     </div>
     <div class="vehicle-parts-promo" aria-hidden="true"><div class="brake-art"><span>◉</span><i></i><b></b></div><h3>Find the right part for your car</h3><p>Search by vehicle details, part name or original equipment number.</p></div>
   </div>
   <h2 class="parts-category-title">Choose a car parts category</h2><div class="parts-categories">{part_categories}</div>
 </section>
-<div class="catgrid">{catcards}</div>
+<div class="catgrid">{catcards}</div>{SHOPS}
 {rows}
 <section class="sellband"><div><h2>Auto verkopen? Gratis adverteren</h2><p>Publish your car for free across Europe — no listing fee, no sale commission at launch.</p></div><a class="btn" href="sell.html">Create a free listing →</a></section>
 '''+FOOT

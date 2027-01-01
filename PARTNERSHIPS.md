@@ -26,3 +26,8 @@ This file records verified public programme information and the marketplace's ac
 - EUROCOC Awin programme: https://ui.awin.com/merchant-profile/101883
 - AUTODOC Awin programme: https://ui.awin.com/merchant-profile/21590
 - CarCollect: https://www.carcollect.com/
+
+## Update 2027-01-02 (catalogue shops)
+- Amazon PartnerNet active, tag `mecanocarseu-21`, integrated in catalogue + fitment search.
+- AUTODOC: Awin NL/ES/BE applications pending (per Mohamed/Rosco records); plain autodoc.nl/.es links integrated in catalogue, labelled plain/pending. Replace with official Awin tracking links only after approval.
+- AliExpress: affiliate registration at portals.aliexpress.com still to do (browser task for Mohamed account, Secure Vault password, ~2 working days review per AliExpress FAQ guides). Plain AliExpress search links integrated meanwhile, labelled plain/pending.
