@@ -71,9 +71,35 @@ assigns each product's category, so some accessories may earn 6%.
 
 ## Publishing status
 
-This dataset is stored in GitHub for review. It is **not** wired into the
-live homepage/services pages: Mohamed asked to prepare for review, not to
-publish unverified products, and to publish the verified 10 only after his
-phone confirmation. A visual catalogue page (cards/carousels, placeholder
-panels instead of fake images, no unverified prices/ratings) can render
-from `products.json` once he approves.
+The dataset is now rendered by `/catalogue.html` from `catalogue/products.json`.
+The page provides live search, category/type filters and pagination for all
+1,942 entries. The 17 ASIN candidates display their research titles and
+identifiers, but are explicitly marked unverified. The 1,925 search entries
+are presented as Amazon search links, never misrepresented as individual
+products.
+
+## Product photos and live details
+
+The visual page includes a server-side Amazon Creators API integration at
+`/api/catalogue?asins=...`. It requests official Amazon.nl images, item
+titles, brand, features, technical information and current offer data in
+batches of up to 10 ASINs. Credentials are never sent to the browser.
+
+Before enabling it, all of the following are required:
+
+1. The Amazon Associates account must be fully accepted and the primary
+   account owner must register the Creators API application.
+2. Add Cloudflare Pages secrets `AMAZON_CREATORS_CLIENT_ID`,
+   `AMAZON_CREATORS_CLIENT_SECRET`, and `AMAZON_PARTNER_TAG` (the
+   Netherlands tag is `mecanocarseu-21`).
+3. Obtain Amazon's express prior written approval to use Product Advertising
+   Content on a site designed for mobile devices, then set the ordinary
+   Cloudflare environment variable `AMAZON_CREATORS_MOBILE_APPROVED=true`.
+4. Keep Amazon image URLs and product content live; do not copy product
+   images into the repository or persist/cache them. The API proxy uses
+   `Cache-Control: no-store`.
+
+Until approval and credentials are configured, cards show a clear photo
+placeholder and current price/availability remain unclaimed. Do not scrape
+Amazon product pages or reuse images from third-party sellers.
+
