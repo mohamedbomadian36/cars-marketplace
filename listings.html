@@ -1,83 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cars for sale — MecanoCars marketplace</title>
-<meta name="description" content="Browse cars for sale across Europe from private sellers and dealers on MecanoCars.">
-<style>
-:root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:24px max(22px,calc((100vw - 1120px)/2));background:linear-gradient(125deg,#102d20,#176b4b);color:#fff}
-header h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-1px}header p{margin:4px 0 14px;color:#e0eee5}
-nav{display:flex;flex-wrap:wrap;gap:8px}nav a{min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none}
-nav a.active{background:#fff;color:var(--green-dark)}
-main{max-width:1120px;margin:22px auto;padding:0 18px}
-.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
-h2{margin:0 0 6px;font-size:22px;letter-spacing:-.5px}.muted{color:var(--muted);font-size:13px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
-input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #d5dfd8;border-radius:9px;padding:11px 12px;min-height:48px;width:100%}
-button{border:0;border-radius:9px;padding:12px 16px;min-height:48px;background:var(--green);color:#fff;font-weight:750;cursor:pointer;margin:6px 6px 0 0}
-button.alt{background:#fbeceb;color:#a33b35}button.ghost{background:#e7f2eb;color:var(--green-dark);border:1px solid var(--green)}
-#count{font-size:17px;font-weight:850;margin:4px 0}
-#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;overflow-wrap:anywhere}
-.card img.main{width:100%;height:220px;object-fit:cover;border-radius:10px}
-.card .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.card .thumbs img{width:72px;height:54px;object-fit:cover;border-radius:7px;cursor:pointer}
-.card h3{margin:10px 0 2px;font-size:18px}.price{font-size:23px;font-weight:850;color:var(--green);margin:4px 0}
-.specs{color:var(--muted);font-size:13px}.detail{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-.partnerBtn{display:block;min-height:48px;margin:8px 0;padding:12px;font-weight:700;background:#e7f2eb;color:#10543b;border:1px solid #176b4b;border-radius:9px;text-decoration:none}
-#empty{text-align:center;padding:34px 18px}#empty .big{font-size:40px}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border-radius:9px;background:var(--green);color:#fff;font-weight:800;text-decoration:none;margin-top:12px}
-footer{max-width:1120px;margin:0 auto 30px;padding:16px 18px;color:var(--muted);font-size:12px}
-@media(max-width:680px){#grid{grid-template-columns:1fr}header{padding:20px 16px}.panel{padding:16px}}
-</style></head>
-<body>
-<header>
-  <h1>🚗 Cars for sale</h1>
-  <p>All available cars on the MecanoCars marketplace — private sellers &amp; dealers across Europe.</p>
-  <nav>
-    <a href="listings.html" class="active">🚗 Cars for sale</a>
-    <a href="index.html#sell">➕ Sell your car</a>
-    <a href="index.html">🏠 Marketplace home</a>
-    </nav>
-</header>
-<main>
-  <section class="panel">
-    <h2>Marketplace listings</h2>
-    <p id="count">Loading…</p>
-    <p class="muted">Only real cars added by real sellers are shown — no fake listings. Seller-declared data unless RDW-verified.
-    Listings come from the shared marketplace backend: a car submitted on another
-    phone/computer appears here after moderation approval.</p>
-    <div class="filters">
-      <input id="fMake" placeholder="Make (e.g. Volkswagen)">
-      <input id="fModel" placeholder="Model (e.g. Golf)">
-      <select id="fCountry"><option value="">All countries</option></select>
-      <select id="fFuel"><option value="">Any fuel</option><option>petrol</option><option>diesel</option>
-        <option>hybrid</option><option>electric</option><option>lpg</option></select>
-      <input id="fYearMin" type="number" placeholder="Year from">
-      <input id="fPriceMax" type="number" placeholder="Max price €">
-      <input id="fKmMax" type="number" placeholder="Max km">
-      <select id="fSort">
-        <option value="newest">Sort: newest first</option>
-        <option value="price-asc">Sort: price low → high</option>
-        <option value="price-desc">Sort: price high → low</option>
-        <option value="year-desc">Sort: year newest</option>
-        <option value="km-asc">Sort: mileage lowest</option>
-      </select>
-    </div>
-    <button id="apply">Show cars</button>
-    <button id="reset" class="ghost">Reset filters</button>
-  </section>
-  <section class="panel">
-    <div id="grid"></div>
-    <div id="empty" hidden>
-      <div class="big">🚗</div>
-      <h2>No cars for sale yet</h2>
-      <p class="muted">The marketplace starts empty on purpose — we never invent listings.
-      Be the first real seller: add your car with genuine photos.</p>
-      <a class="cta" href="index.html#sell">➕ Sell your car</a>
-    </div>
-  </section>
-</main>
-<footer>Free to browse and list. No marketplace commission on vehicle sales at launch. Only genuine seller-submitted listings are shown after review.</footer>
-<script src="core.js"></script><script src="cloud-api.js"></script><script src="listings.js"></script><script src="cloud-listings.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cars for sale — MecanoCars</title><meta name="description" content="Search genuine cars for sale across Europe."><link rel="stylesheet" href="marketplace.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head><body>
+<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="index.html">Home</a><a href="index.html#sell">Sell your car</a><a class="navcta" href="index.html#sellForm">+ Free listing</a></nav></div></div>
+<section class="pagehero"><div class="shell"><span class="eyebrow">European inventory</span><h1>Cars for sale across Europe</h1><p>Compare genuine cars from private sellers and professional dealers.</p></div></section>
+<main class="shell listinglayout"><aside class="filterpanel"><h2>Refine your search</h2><div class="field"><label for="fMake">Make</label><input id="fMake" placeholder="Any make"></div><div class="field"><label for="fModel">Model</label><input id="fModel" placeholder="Any model"></div><div class="field"><label for="fCountry">Country</label><select id="fCountry"><option value="">All Europe</option></select></div><div class="field"><label for="fCity">City</label><input id="fCity" placeholder="City"></div><div class="field"><label for="fPriceMax">Maximum price (€)</label><input id="fPriceMax" type="number" min="0" placeholder="No limit"></div><div class="field"><label for="fYearMin">Year from</label><input id="fYearMin" type="number" min="1950" placeholder="Any year"></div><div class="field"><label for="fKmMax">Maximum mileage (km)</label><input id="fKmMax" type="number" min="0" placeholder="No limit"></div><div class="field"><label for="fFuel">Fuel</label><select id="fFuel"><option value="">Any fuel</option><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="hybrid">Hybrid</option><option value="electric">Electric</option><option value="lpg">LPG</option></select></div><div class="field"><label for="fSort">Sort by</label><select id="fSort"><option value="newest">Newest first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="year-desc">Newest year</option><option value="km-asc">Lowest mileage</option></select></div><div class="filteractions"><button id="apply" class="btn">Apply filters</button><button id="reset" class="btn light">Reset</button></div></aside>
+<section class="resultsPanel"><div class="resultshead"><div><h2>Available cars</h2><p id="count" aria-live="polite">Loading approved listings…</p></div><div class="viewbuttons"><button id="gridView" class="active" type="button">▦ Grid</button><button id="mapView" type="button">⌖ Map</button></div></div><div id="grid" class="listinggrid"></div><div id="mapPanel" class="hidden"><div id="carMap" class="mapbox"></div><p class="mapnote">Map markers show approximate city locations only — never a seller's exact address.</p></div><div id="empty" class="empty hidden"><strong>No approved cars found yet</strong>Try changing your filters, or be the first to publish a genuine car listing.<br><a class="btn" style="margin-top:14px" href="index.html#sellForm">Publish a free listing →</a></div></section></main>
+<div id="detailModal" class="detailmodal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalcard"><div class="modalhead"><h2 id="modalTitle">Car details</h2><button class="modalclose" id="closeModal" type="button">Close ✕</button></div><div id="modalBody"></div></div></div>
+<footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> Real cars, real sellers, across Europe.</small></div><small>Free to browse and list at launch.</small></div></footer>
+<script src="core.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="cloud-api.js"></script><script src="cloud-listings.js"></script></body></html>
