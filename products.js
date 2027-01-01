@@ -6,8 +6,23 @@
     { id: "accessories", title: "Car accessories", subtitle: "Useful accessories for everyday driving", icon: "◇" }
   ];
 
+  const safeHttpsUrl = value => {
+    try {
+      const url = new URL(String(value || ""));
+      return url.protocol === "https:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  };
+
   const products = Array.isArray(window.MECANO_AFFILIATE_PRODUCTS)
-    ? window.MECANO_AFFILIATE_PRODUCTS.filter(p => p && p.verified === true && p.title && p.image && p.productUrl)
+    ? window.MECANO_AFFILIATE_PRODUCTS.filter(p =>
+        p && p.verified === true &&
+        categories.some(category => category.id === p.category) &&
+        String(p.title || "").trim() &&
+        safeHttpsUrl(p.image) &&
+        safeHttpsUrl(p.productUrl)
+      ).map(p => ({ ...p, image: safeHttpsUrl(p.image), productUrl: safeHttpsUrl(p.productUrl) }))
     : [];
 
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -21,7 +36,9 @@
     const count = Number.isInteger(p.reviewCount) && p.reviewCount > 0
       ? `<span class="product-reviews">(${p.reviewCount.toLocaleString()})</span>`
       : "";
-    return `<div class="product-rating" aria-label="Rated ${rating.toFixed(1)} out of 5"><span class="stars" aria-hidden="true">★★★★★</span><strong>${rating.toFixed(1)}</strong>${count}</div>`;
+    const roundedStars = Math.round(rating);
+    const stars = "★".repeat(roundedStars) + "☆".repeat(5 - roundedStars);
+    return `<div class="product-rating" aria-label="Rated ${rating.toFixed(1)} out of 5"><span class="stars" aria-hidden="true">${stars}</span><strong>${rating.toFixed(1)}</strong>${count}</div>`;
   };
 
   function productCard(p) {
