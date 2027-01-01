@@ -13,6 +13,15 @@
  $('registerForm').addEventListener('submit',async e=>{e.preventDefault();$('authMsg').textContent='Creating account…';try{const d=await call('auth/register',{method:'POST',body:JSON.stringify({name:$('regName').value,email:$('regEmail').value,password:$('regPassword').value,accountType:$('regType').value})});showUser(d.user);$('authMsg').textContent=d.notice||'';if(next==='sell'&&['private','dealer'].includes(d.user.accountType))location.href='index.html#sellForm';}catch(err){$('authMsg').textContent=err.message;}});
  $('logout').addEventListener('click',async()=>{try{await call('auth/logout',{method:'POST',body:'{}'});}finally{location.href='index.html';}});
  $('refreshInbox').addEventListener('click',loadInbox);$('refreshMyListings').addEventListener('click',loadMyListings);
+ const storeForm=$('storeProductForm');
+ if(storeForm)storeForm.addEventListener('submit',async e=>{
+  e.preventDefault();const button=storeForm.querySelector('button[type="submit"]'),msg=$('storeProductMsg');
+  const payload={title:$('spTitle').value,category:$('spCategory').value,brand:$('spBrand').value,sku:$('spSku').value,oeReference:$('spOe').value,description:$('spDescription').value,make:$('spMake').value,model:$('spModel').value,yearFrom:$('spYearFrom').value,yearTo:$('spYearTo').value,engineCode:$('spEngine').value,price:$('spPrice').value,stock:$('spStock').value,imageUrl:$('spImage').value};
+  button.disabled=true;msg.textContent='Publishing product…';
+  try{const d=await call('store/products',{method:'POST',body:JSON.stringify(payload)});msg.textContent=d.message||'Product published.';storeForm.reset();}
+  catch(err){msg.textContent=err.message;}
+  finally{button.disabled=false;}
+ });
  $('startConversation').addEventListener('click',async()=>{const body=$('firstMessage').value.trim();if(!body){$('startMsg').textContent='Write a message first.';return;}try{const d=await call('conversations',{method:'POST',body:JSON.stringify({listingId,body})});$('startMsg').textContent='Message sent. Your private conversation is ready.';$('firstMessage').value='';await loadInbox();const item=document.createElement('button');item.type='button';item.className='conversationitem';item.textContent='Open new conversation';item.addEventListener('click',()=>openConversation({id:d.conversationId,make:'Car',model:'listing',other_name:'Seller'}));$('conversationList').prepend(item);await openConversation({id:d.conversationId,make:'Car',model:'listing',other_name:'Seller'});}catch(e){$('startMsg').textContent=e.message;}});
  $('replyForm').addEventListener('submit',async e=>{e.preventDefault();const body=$('replyBody').value.trim();if(!body)return;try{await call('conversations/'+currentConversation+'/messages',{method:'POST',body:JSON.stringify({body})});$('replyBody').value='';$('replyMsg').textContent='Sent.';await loadMessages();}catch(err){$('replyMsg').textContent=err.message;}});
  call('me').then(d=>{if(d.user)showUser(d.user);else showAuth('login');}).catch(e=>{showAuth('login');$('authMsg').textContent=e.message;});
