@@ -32,7 +32,8 @@ async function verifyPassword(password,salt,expected){const got=await passwordHa
 const parseCookies=req=>Object.fromEntries((req.headers.get("cookie")||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),x.slice(i+1)];}));
 const cookie=(token,maxAge)=>"mc_session="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge;
 const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
-const publicUser=u=>({id:u.id,name:u.name,email:u.email,accountType:u.account_type,createdAt:u.created_at});
+const publicUser=u=>({id:u.id,name:u.name,email:u.email,accountType:u.account_type,createdAt:u.created_at,emailVerified:!!u.email_verified_at});
+const emailDeliveryConfigured=env=>!!(env.RESEND_API_KEY&&env.OTP_FROM_EMAIL);
 const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,city:row.city||"",fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,hasMessaging:!!row.user_id,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
 async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";return digest(ip);}
 let schemaReady=null;
@@ -66,7 +67,7 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
  const userInfo=await env.DB.prepare("PRAGMA table_info(users)").all();
  if(!(userInfo.results||[]).some(c=>c.name==="email_verified_at"))await env.DB.prepare("ALTER TABLE users ADD COLUMN email_verified_at TEXT").run();
 })().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
-async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
+async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at,u.email_verified_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
 async function newSession(userId,env){const token=randomToken(),hash=await digest(token);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+30 days'))").bind(hash,userId).run();return token;}
 const challengeCookie=(token,maxAge)=>"mc_2fa="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge;
 async function finishLogin(user,env){const t=await env.DB.prepare("SELECT enabled FROM user_2fa WHERE user_id=?").bind(user.id).first();if(t&&t.enabled){const token=randomToken();await env.DB.prepare("INSERT INTO auth_challenges(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+10 minutes'))").bind(await digest(token),user.id).run();return json({ok:true,requires2fa:true,message:"Enter the 6-digit code from your authenticator app, or a backup code."},200,{"set-cookie":challengeCookie(token,600)});}const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});}
@@ -104,16 +105,17 @@ async function handler({request,env}){
   if(!["buyer","private","dealer"].includes(type))return fail("Choose buyer, private seller or dealer account.");
   const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();if(existing)return fail("An account already exists for this email. Please sign in.",409);
   const regCode=clean(b.code,6);let emailVerified=false;
+  if(emailDeliveryConfigured(env)&&!regCode)return fail("Email verification is mandatory. Press Send code in the registration form and enter the 6-digit code from your email.",422);
   if(regCode){const v=await consumeOtp(env,email,regCode,"register");if(!v.ok)return fail(v.error,v.status);emailVerified=true;}
   const pw=await makePassword(password),id=crypto.randomUUID();
   try{await env.DB.prepare("INSERT INTO users(id,name,email,account_type,password_salt,password_hash,email_verified_at) VALUES(?,?,?,?,?,?,?)").bind(id,name,email,type,pw.salt,pw.hash,emailVerified?new Date().toISOString().replace("T"," ").slice(0,19):null).run();}catch(e){return fail("Could not create account. Please try signing in.",409);}
-  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type,emailVerified},notice:emailVerified?"Account created and email verified with your code.":"Account created. Email ownership is not verified yet; code verification activates once email sending is configured."},201,{"set-cookie":cookie(token,2592000)});
+  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type,emailVerified},notice:emailVerified?"Account created and email verified with your code.":"Account created, but email verification is mandatory and still pending: it activates as soon as email sending is configured, then verify from your dashboard."},201,{"set-cookie":cookie(token,2592000)});
  }
  if(path==="auth/login"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
   const email=clean(b.email,254).toLowerCase(),password=String(b.password||"");
-  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
+  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at,email_verified_at,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
   const valid=user?await verifyPassword(password,user.password_salt,user.password_hash):false;
   if(!valid)return fail("Email or password is incorrect.",401);
   return finishLogin(user,env);
@@ -122,12 +124,12 @@ async function handler({request,env}){
   if(!env.RESEND_API_KEY)return fail("Email code sign-in is not available yet: no verified sending domain is configured. Please sign in with your password.",503);
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
-  const email=clean(b.email,254).toLowerCase(),purpose=b.purpose==="register"?"register":"login";
+  const email=clean(b.email,254).toLowerCase(),purpose=["register","verify"].includes(b.purpose)?b.purpose:"login";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Enter a valid email address.");
   const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE email=? AND created_at>=datetime('now','-1 hour')").bind(email).first();
   if((recent?.n||0)>=OTP_MAX_PER_HOUR)return fail("Too many codes requested. Try again in an hour.",429);
-  const user=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-  const eligible=purpose==="register"?!user:!!user;
+  const user=await env.DB.prepare("SELECT id,email_verified_at FROM users WHERE email=?").bind(email).first();
+  const eligible=purpose==="register"?!user:purpose==="verify"?!!(user&&!user.email_verified_at):!!user;
   if(eligible){
    const code=otpCode(),salt=randomToken();
    await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE email=? AND purpose=? AND used_at IS NULL").bind(email,purpose).run();
@@ -135,14 +137,22 @@ async function handler({request,env}){
    const sent=await sendOtpEmail(env,email,code,purpose);
    if(!sent)return fail("Could not send the email code. Please use your password instead.",502);
   }
-  return json({ok:true,message:purpose==="register"?"If this email can be registered, a 6-digit verification code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes.":"If an account exists for this email, a 6-digit code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes."});
+  return json({ok:true,message:purpose!=="login"?"If this email can be verified, a 6-digit verification code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes.":"If an account exists for this email, a 6-digit code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes."});
+ }
+ if(path==="auth/verify-email"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  if(user.email_verified_at)return json({ok:true,emailVerified:true,message:"Your email is already verified."});
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const v=await consumeOtp(env,user.email,clean(b.code,6),"verify");if(!v.ok)return fail(v.error,v.status);
+  await env.DB.prepare("UPDATE users SET email_verified_at=datetime('now') WHERE id=?").bind(user.id).run();
+  return json({ok:true,emailVerified:true,message:"Email verified. Thank you."});
  }
  if(path==="auth/otp/verify"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
   const email=clean(b.email,254).toLowerCase(),code=clean(b.code,6);
   const v=await consumeOtp(env,email,code,"login");if(!v.ok)return fail(v.error,v.status);
-  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at FROM users WHERE email=?").bind(email).first();
+  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at,email_verified_at FROM users WHERE email=?").bind(email).first();
   if(!user)return fail("Code is incorrect or has expired. Request a new code.",401);
   return finishLogin(user,env);
  }

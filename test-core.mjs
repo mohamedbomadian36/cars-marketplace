@@ -25,5 +25,14 @@ t('European listing valid', core.validateListing({make:'VW',model:'Golf',year:20
 t('sort price asc', core.sortListings(cars,'price-asc')[0].model==='Clio');
 t('sort price desc', core.sortListings(cars,'price-desc')[0].model==='Camry');
 t('sort km asc', core.sortListings(cars,'km-asc')[0].model==='Camry');
+
+t('small photo kept as-is', core.photoPlan({type:'image/jpeg',size:500000}).action==='keep');
+t('large phone photo compressed, not rejected', core.photoPlan({type:'image/jpeg',size:8*1024*1024}).action==='compress');
+t('HEIC rejected with guidance', core.photoPlan({type:'image/heic',size:1000}).ok===false);
+t('oversized original rejected', core.photoPlan({type:'image/png',size:31*1024*1024}).ok===false);
+t('scaled dimensions cap longest side', JSON.stringify(core.scaledDimensions(4000,3000,1600))===JSON.stringify({width:1600,height:1200}));
+t('scaled dimensions never upscale', JSON.stringify(core.scaledDimensions(800,600,1600))===JSON.stringify({width:800,height:600}));
+t('share url carries listing id', core.listingShareUrl('https://cars-marketplace.pages.dev/','abc 1')==='https://cars-marketplace.pages.dev/listings.html?listing=abc%201');
+t('share text has car and link', core.listingShareText({year:2019,make:'VW',model:'Golf',price:12000,city:'Rotterdam',country:'NL'},'https://x.test/l').includes('2019 VW Golf'));
 console.log(`${pass}/${pass+fail} tests passed`);
 process.exit(fail ? 1 : 0);

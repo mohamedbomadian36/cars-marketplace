@@ -20,6 +20,7 @@ function fakeDb() {
       async run() {
         const s = this.sql, v = this.v;
         if (s.startsWith('INSERT INTO users')) users.set(v[2], { id: v[0], name: v[1], email: v[2], account_type: v[3], password_salt: v[4], password_hash: v[5], email_verified_at: v[6] || null, created_at: now() });
+        else if (s.includes('UPDATE users SET email_verified_at')) { const u=[...users.values()].find(x=>x.id===v[0]); if(u) u.email_verified_at=now(); }
         else if (s.startsWith('INSERT INTO sessions')) sessions.set(v[0], v[1]);
         else if (s.startsWith('INSERT INTO otp_codes')) otps.push({ id: v[0], email: v[1], code_hash: v[2], salt: v[3], purpose: v[4] || 'login', expires_at: new Date(Date.now() + 10 * 60000).toISOString().replace('T', ' ').slice(0, 19), attempts: 0, used_at: null, created_at: now() });
         else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE email=?')) otps.forEach(o => { if (o.email === v[0] && o.purpose === v[1] && !o.used_at) o.used_at = now(); });
@@ -187,11 +188,33 @@ t('register with correct code creates verified account', r.status === 201 && r.d
 // Registration without code still works (delivery not configured must not block).
 const email3 = 'test-register-nocode@example.com';
 r = await post('auth/register', { name: 'No Code', email: email3, password: 'correct-horse-12', accountType: 'buyer' });
-t('register without code still works, unverified notice', r.status === 201 && r.data.user.emailVerified === false && /not verified/.test(r.data.notice));
+t('register without code allowed only while delivery unconfigured, mandatory-pending notice', r.status === 201 && r.data.user.emailVerified === false && /mandatory and still pending/.test(r.data.notice));
+const email3Session = cookiePair(r.cookie);
 // Login-purpose request for unknown email: generic ok, nothing sent.
 sentBody = null;
 r = await post('auth/otp/request', { email: 'nobody@example.com', purpose: 'login' });
 t('login code request anti-enumeration', r.status === 200 && sentBody === null);
+
+
+// --- Mandatory email verification once delivery is configured ---
+env.OTP_FROM_EMAIL = 'MecanoCars <noreply@example.test>';
+const email4 = 'test-mandatory@example.com';
+r = await post('auth/register', { name: 'Mandatory', email: email4, password: 'correct-horse-12', accountType: 'buyer' });
+t('register without code REJECTED when delivery configured', r.status === 422 && /mandatory/i.test(r.data.error) && !db._users.has(email4));
+await post('auth/otp/request', { email: email4, purpose: 'register' });
+const mandCode = (sentBody.text.match(/\b(\d{6})\b/) || [])[1];
+const wrongMand = mandCode === '000000' ? '000001' : '000000';
+r = await post('auth/register', { name: 'Mandatory', email: email4, password: 'correct-horse-12', accountType: 'buyer', code: wrongMand });
+t('mandatory register wrong code, no account', r.status === 401 && !db._users.has(email4));
+r = await post('auth/register', { name: 'Mandatory', email: email4, password: 'correct-horse-12', accountType: 'buyer', code: mandCode });
+t('mandatory register correct code creates verified account', r.status === 201 && r.data.user.emailVerified === true);
+// Existing unverified user verifies from dashboard (not locked out).
+db._otps.length = 0;
+r = await post('auth/otp/request', { email: email3, purpose: 'verify' });
+t('verify-purpose code request for existing unverified user', r.status === 200 && r.data.ok);
+const verifyCode = (sentBody.text.match(/\b(\d{6})\b/) || [])[1];
+r = await post('auth/verify-email', { code: verifyCode }, email3Session);
+t('existing user verifies email from dashboard', r.status === 200 && r.data.emailVerified === true && !!db._users.get(email3).email_verified_at);
 
 console.log(`${pass}/${pass + fail} auth tests passed`);
 process.exit(fail ? 1 : 0);
