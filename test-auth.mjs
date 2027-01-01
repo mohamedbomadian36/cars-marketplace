@@ -52,7 +52,7 @@ function fakeDb() {
         if (s.includes('FROM sessions s JOIN users')) { const uid = sessions.get(v[0]); return uid ? [...users.values()].find(u => u.id === uid) || null : null; }
         return null;
       },
-      async all() { const s=this.sql,v=this.v; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }, { name: 'purpose' }, { name: 'email_verified_at' }] }; }
+      async all() { const s=this.sql,v=this.v; if (s.includes('purpose<>?')) return { results: [...otps].reverse().filter(o => o.email === v[0] && o.purpose !== v[1] && !o.used_at).slice(0,3) }; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }, { name: 'purpose' }, { name: 'email_verified_at' }] }; }
     };
   }
   return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps, _twofa: twofa, _backups: backups, _challenges: challenges };
@@ -190,10 +190,14 @@ const email3 = 'test-register-nocode@example.com';
 r = await post('auth/register', { name: 'No Code', email: email3, password: 'correct-horse-12', accountType: 'buyer' });
 t('register without code allowed only while delivery unconfigured, mandatory-pending notice', r.status === 201 && r.data.user.emailVerified === false && /mandatory and still pending/.test(r.data.notice));
 const email3Session = cookiePair(r.cookie);
-// Login-purpose request for unknown email: generic ok, nothing sent.
+// Login-purpose request for unknown email: clear error, nothing sent.
 sentBody = null;
 r = await post('auth/otp/request', { email: 'nobody@example.com', purpose: 'login' });
-t('login code request anti-enumeration', r.status === 200 && sentBody === null);
+t('login code request unknown email clear 404, nothing sent', r.status === 404 && /No account/.test(r.data.error) && sentBody === null);
+// Register-purpose request for existing email: clear sign-in direction, nothing sent.
+sentBody = null;
+r = await post('auth/otp/request', { email: email3, purpose: 'register' });
+t('register code request existing email clear 409 sign-in', r.status === 409 && /already exists/.test(r.data.error) && /Sign in/.test(r.data.error) && sentBody === null);
 
 
 // --- Mandatory email verification once delivery is configured ---

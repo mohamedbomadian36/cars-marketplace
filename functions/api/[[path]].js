@@ -76,7 +76,7 @@ async function checkAuthRate(req,env){const hash=await ipHash(req);const r=await
 async function consumeOtp(env,email,code,purpose){
  if(!/^\d{6}$/.test(code))return {ok:false,error:"Enter the 6-digit code from your email.",status:400};
  const row=await env.DB.prepare("SELECT id,code_hash,salt,expires_at,attempts FROM otp_codes WHERE email=? AND purpose=? AND used_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(email,purpose).first();
- if(!row)return {ok:false,error:"Code is incorrect or has expired. Request a new code.",status:401};
+ if(!row){const other=await env.DB.prepare("SELECT code_hash,salt,purpose FROM otp_codes WHERE email=? AND purpose<>? AND used_at IS NULL ORDER BY created_at DESC LIMIT 3").bind(email,purpose).all();for(const o of other.results||[]){if(timingSafeEqual(await otpHash(email,code,o.salt),o.code_hash))return {ok:false,error:"This code was sent for "+(o.purpose==="register"?"creating an account":o.purpose==="verify"?"email verification":"signing in")+", not for this form. Press Send code in this form and use the newest code.",status:401};}return {ok:false,error:"No active code for this form. Press Send code here and enter the newest code from your email.",status:401};}
  if(row.attempts>=OTP_MAX_ATTEMPTS){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return {ok:false,error:"Too many incorrect attempts. Request a new code.",status:429};}
  const expired=await env.DB.prepare("SELECT CASE WHEN ?<=datetime('now') THEN 1 ELSE 0 END AS expired").bind(row.expires_at).first();
  if(expired?.expired){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return {ok:false,error:"Code has expired. Request a new code.",status:401};}
@@ -129,7 +129,10 @@ async function handler({request,env}){
   const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE email=? AND created_at>=datetime('now','-1 hour')").bind(email).first();
   if((recent?.n||0)>=OTP_MAX_PER_HOUR)return fail("Too many codes requested. Try again in an hour.",429);
   const user=await env.DB.prepare("SELECT id,email_verified_at FROM users WHERE email=?").bind(email).first();
-  const eligible=purpose==="register"?!user:purpose==="verify"?!!(user&&!user.email_verified_at):!!user;
+  if(purpose==="register"&&user)return fail("An account already exists for this email. Use the Sign in form above, then press Send code there.",409);
+  if(purpose==="login"&&!user)return fail("No account exists for this email yet. Use Create account first.",404);
+  if(purpose==="verify"&&(!user||user.email_verified_at))return fail(user?"Your email is already verified.":"No account exists for this email yet.",409);
+  const eligible=true;
   if(eligible){
    const code=otpCode(),salt=randomToken();
    await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE email=? AND purpose=? AND used_at IS NULL").bind(email,purpose).run();
@@ -137,7 +140,7 @@ async function handler({request,env}){
    const sent=await sendOtpEmail(env,email,code,purpose);
    if(!sent)return fail("Could not send the email code. Please use your password instead.",502);
   }
-  return json({ok:true,message:purpose!=="login"?"If this email can be verified, a 6-digit verification code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes.":"If an account exists for this email, a 6-digit code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes."});
+  return json({ok:true,message:"Code sent to "+email+". Enter the newest 6-digit code below. It expires in "+OTP_TTL_MINUTES+" minutes."});
  }
  if(path==="auth/verify-email"&&request.method==="POST"){
   const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);

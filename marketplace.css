@@ -97,3 +97,5 @@
 .vr-provider-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
 .vr-provider-button.light{background:#eff6f0;color:var(--green2);border:1px solid #dce9df}
 .vr-pending{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border:1px dashed #cbd9ce;border-radius:10px;color:var(--muted);font-weight:750;font-size:13px}
+
+.authmsg{position:sticky;top:80px;z-index:5;background:#eaf4ed;border:1px solid #bcd8c5;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:15px}.authmsg:empty{display:none}.authmsg.error{background:#fdecec;border-color:#f3b8b8;color:#8a1f1f}
