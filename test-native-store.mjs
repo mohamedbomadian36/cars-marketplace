@@ -22,6 +22,12 @@ assert.ok(checkoutApi.includes('env.MARKETPLACE_PAYMENTS_ENABLED !== "true"'), "
 assert.ok(checkoutApi.includes("No payment was taken"), "Disabled checkout must explain no charge occurred");
 assert.ok(storePage.includes('id="storeGrid"') && storePage.includes('href="cart.html"'));
 assert.ok(storeJs.includes("mecanocars-native-cart-v1"));
+assert.ok(productsApi.includes("vin_decoder_unavailable"), "VIN must never return fabricated decoded vehicle data");
+assert.ok(productsApi.includes("seller_supplied_match_unverified"), "Vehicle fitment matches must be labelled unverified");
+assert.ok(productsApi.includes("lower(engine_code)=lower(?)"), "Engine-code filtering must be exact");
+assert.ok(productsApi.includes("year_from<=? AND year_to>=?"), "Year filtering must respect the seller-supplied range");
+assert.ok(productsApi.includes("upper(replace(replace(oe_reference"), "OE reference filtering must normalize spaces and hyphens");
+assert.ok(storePage.includes("id=\"fitVin\"") && storePage.includes("id=\"fitOe\""), "Fitment search must expose VIN and OE fields");
 assert.ok(cartPage.includes('id="checkoutButton"'));
 assert.ok(cartJs.includes("/api/checkout/session"));
 assert.ok(!cartJs.includes("window.location.href = 'https://"), "Cart must not redirect to an external seller");
