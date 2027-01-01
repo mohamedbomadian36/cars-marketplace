@@ -1,0 +1,38 @@
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+const fail=(error,status=400)=>json({ok:false,error},status);
+const clean=(v,n=180)=>String(v??"").trim().slice(0,n);
+const categories=new Set(["parts","tyres_wheels","diagnostics_electronics","tools_equipment","accessories"]);
+const conditions=new Set(["new","used","refurbished","remanufactured","for_parts"]);
+const uuid=()=>crypto.randomUUID();
+const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,"0")).join("");
+function cookie(req){const raw=req.headers.get("cookie")||"";for(const item of raw.split(";")){const i=item.trim().indexOf("=");if(i>0&&item.trim().slice(0,i)==="mc_session")return item.trim().slice(i+1);}return "";}
+async function userFor(req,env){const token=cookie(req);if(!token)return null;return env.DB.prepare("SELECT u.id,u.account_type FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();}
+function product(r){return {id:r.id,category:r.category,title:r.title,description:r.description,brand:r.brand,partNumber:r.part_number,condition:r.condition,priceCents:r.price_cents,currency:r.currency,stock:r.stock,make:r.make,model:r.model,yearFrom:r.year_from,yearTo:r.year_to,engineCode:r.engine_code,oeReference:r.oe_reference,fitmentStatus:r.fitment_status,imageUrl:r.image_url,status:r.status,createdAt:r.created_at};}
+export async function onRequestGet({request,env}){try{
+ const url=new URL(request.url),mine=url.searchParams.get("mine")==="1",category=clean(url.searchParams.get("category"),40);
+ if(category&&!categories.has(category))return fail("Unknown category.");
+ let rows;
+ if(mine){const user=await userFor(request,env);if(!user)return fail("Sign in to view your products.",401);if(!["private","dealer"].includes(user.account_type))return fail("Seller account required.",403);
+ rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE seller_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+ }else{
+ const q=clean(url.searchParams.get("q"),100),like="%"+q.replace(/[\\%_]/g,"\\$&")+"%";
+ let sql="SELECT * FROM marketplace_products WHERE status='active' AND stock>0",args=[];
+ if(category){sql+=" AND category=?";args.push(category);}
+ if(q){sql+=" AND (title LIKE ? ESCAPE '\\' OR brand LIKE ? ESCAPE '\\' OR part_number LIKE ? ESCAPE '\\' OR oe_reference LIKE ? ESCAPE '\\')";args.push(like,like,like,like);}
+ sql+=" ORDER BY created_at DESC LIMIT 100";rows=await env.DB.prepare(sql).bind(...args).all();
+ }
+ return json({ok:true,products:(rows.results||[]).map(product)});
+ }catch(e){return fail("Could not load products.",500);}}
+export async function onRequestPost({request,env}){try{
+ const user=await userFor(request,env);if(!user)return fail("Sign in with a seller account first.",401);
+ if(!["private","dealer"].includes(user.account_type))return fail("Only private sellers and dealers can publish products.",403);
+ let b;try{b=await request.json();}catch{return fail("Invalid JSON.");}
+ const category=clean(b.category,40),title=clean(b.title,120),description=clean(b.description,3000),brand=clean(b.brand,80),partNumber=clean(b.partNumber,80),condition=clean(b.condition,30),price=Number(b.priceCents),stock=Number(b.stock),make=clean(b.make,60),model=clean(b.model,60),yearFrom=b.yearFrom==null?null:Number(b.yearFrom),yearTo=b.yearTo==null?null:Number(b.yearTo),engineCode=clean(b.engineCode,40),oeReference=clean(b.oeReference,80),imageUrl=clean(b.imageUrl,1000);
+ if(!categories.has(category)||!conditions.has(condition)||title.length<3)return fail("Choose a valid category and condition and enter a product title.");
+ if(!Number.isSafeInteger(price)||price<1||price>100000000||!Number.isInteger(stock)||stock<0||stock>100000)return fail("Enter a valid price in cents and stock quantity.");
+ if((yearFrom!==null&&(!Number.isInteger(yearFrom)||yearFrom<1950||yearFrom>2100))||(yearTo!==null&&(!Number.isInteger(yearTo)||yearTo<1950||yearTo>2100))||(yearFrom!==null&&yearTo!==null&&yearFrom>yearTo))return fail("Check the compatible vehicle year range.");
+ if(imageUrl){try{const u=new URL(imageUrl);if(u.protocol!=="https:")return fail("Product image must use HTTPS.");}catch{return fail("Enter a valid HTTPS image URL.");}}
+ const id=uuid();
+ await env.DB.prepare("INSERT INTO marketplace_products(id,seller_id,category,title,description,brand,part_number,condition,price_cents,stock,make,model,year_from,year_to,engine_code,oe_reference,image_url,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')").bind(id,user.id,category,title,description,brand,partNumber,condition,price,stock,make,model,yearFrom,yearTo,engineCode,oeReference,imageUrl).run();
+ return json({ok:true,id,status:"pending",message:"Product submitted for review. It will appear publicly only after approval."},201);
+ }catch(e){return fail("Could not submit product.",500);}}
