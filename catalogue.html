@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Parts &amp; Tools — MecanoCars</title>
+  <meta name="description" content="Browse automotive diagnostic tools, mechanic tools, spare parts and car accessories from the MecanoCars Amazon.nl catalogue.">
+  <link rel="stylesheet" href="marketplace.css">
+  <link rel="stylesheet" href="catalogue.css">
+</head>
+<body>
+  <div class="topbar"><div class="shell topinner">
+    <a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a>
+    <nav class="navlinks" aria-label="Main navigation">
+      <a href="listings.html">Find a car</a>
+      <a href="vehicle-report.html">Vehicle report</a>
+      <a href="services.html">Vehicle services</a>
+      <a href="catalogue.html" aria-current="page">Parts &amp; tools</a>
+      <a href="account.html">My account</a>
+    </nav>
+  </div></div>
+
+  <header class="catalogue-hero">
+    <div class="shell">
+      <span class="eyebrow">MecanoCars • Amazon.nl</span>
+      <h1>Tools, parts and accessories.</h1>
+      <p>Browse real Amazon.nl product identifiers and Dutch shopping searches. Product photos, features, prices and availability are requested from Amazon only when the approved Creators API connection is enabled.</p>
+      <div class="catalogue-stats" id="catalogueStats" aria-live="polite">Loading catalogue…</div>
+    </div>
+  </header>
+
+  <main class="shell catalogue-main">
+    <section class="catalogue-controls" aria-label="Catalogue filters">
+      <label class="catalogue-search"><span aria-hidden="true">⌕</span><input id="catalogueSearch" type="search" placeholder="Search products, brands or Dutch terms…" autocomplete="off"></label>
+      <select id="catalogueCategory" aria-label="Filter by category">
+        <option value="all">All categories</option>
+        <option value="OBD2 Diagnostics">OBD2 Diagnostics</option>
+        <option value="Mechanic Tools">Mechanic Tools</option>
+        <option value="Spare Parts">Spare Parts</option>
+        <option value="Car Accessories">Car Accessories</option>
+      </select>
+      <select id="catalogueType" aria-label="Filter by entry type">
+        <option value="all">Products and searches</option>
+        <option value="product">ASIN product entries</option>
+        <option value="search">Amazon search links</option>
+      </select>
+      <button id="catalogueReset" type="button">Reset</button>
+    </section>
+
+    <div class="catalogue-note" id="catalogueNotice">
+      <strong>Product data status</strong>
+      <p>ASIN entries are research candidates, not verified offers. Search entries open live Amazon.nl results. No unverified price, rating, stock status or product photo is invented.</p>
+    </div>
+
+    <section class="catalogue-results">
+      <div class="catalogue-results-head">
+        <div><span class="kicker">Catalogue</span><h2 id="resultsHeading">All entries</h2><p id="resultsCount" aria-live="polite"></p></div>
+      </div>
+      <div id="catalogueGrid" class="catalogue-grid">
+        <div class="catalogue-loading">Loading catalogue entries…</div>
+      </div>
+      <div class="catalogue-pagination" id="cataloguePagination"></div>
+    </section>
+
+    <aside class="catalogue-disclosure">
+      <strong>Affiliate disclosure</strong>
+      <p>As an Amazon Associate, MecanoCars earns from qualifying purchases. Amazon.nl controls the product page, price, availability and checkout. Always verify compatibility by vehicle make, model, year, engine and OE reference before ordering replacement parts.</p>
+      <p id="amazonContentDisclaimer">Certain content that appears on this site comes from Amazon. This content is provided as is and is subject to change or removal at any time.</p>
+    </aside>
+  </main>
+
+  <footer class="footer"><div class="shell footerinner">
+    <div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> Real cars, real tools, across Europe.</small></div>
+    <small>Product links open Amazon.nl in a new tab.</small>
+  </div></footer>
+  <script src="catalogue.js"></script>
+</body>
+</html>
