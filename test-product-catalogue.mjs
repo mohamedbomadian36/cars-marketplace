@@ -50,4 +50,12 @@ for (const [index, product] of products.entries()) {
     assert.ok(Number.isInteger(product.reviewCount) && product.reviewCount > 0, `${prefix}: a positive reviewCount is required with a rating`);
   }
 }
-console.log(`Catalogue data check passed: ${products.length} verified products.`);
+const html = fs.readFileSync("products.html", "utf8");
+const renderer = fs.readFileSync("products.js", "utf8");
+for (const controlId of ["productSearch", "productCategoryFilter", "clearProductFilters"]) {
+  assert.ok(html.includes(`id="${controlId}"`), `Catalogue control ${controlId} must exist in products.html`);
+}
+assert.ok(renderer.includes('addEventListener("input", renderCatalogue)'), "Search input must update the catalogue");
+assert.ok(renderer.includes('addEventListener("change", renderCatalogue)'), "Category filter must update the catalogue");
+assert.ok(renderer.includes("No matching verified products"), "Empty search results must be explained");
+console.log(`Catalogue checks passed: ${products.length} verified products; search and category filters are present.`);
