@@ -6,6 +6,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('mecanocars-' + k)) ?? d; } catch { return d; } },
   set(k, v) { localStorage.setItem('mecanocars-' + k, JSON.stringify(v)); }
 };
+let affClicks=store.get('affClicks',[]),affCommissions=store.get('affCommissions',[]),affLinks=store.get('affLinks',{});
 let listings = store.get('listings', []), txns = store.get('txns', []),
     reports = store.get('reports', []), msgs = store.get('msgs', []), photos = [];
 for (const id of ['pCountry','cCountry','fCountry'])
@@ -77,6 +78,8 @@ function card(car, mine) { const d = document.createElement('div'); d.className 
     const c = core.commission(car.price); car.status = 'sold';
     txns.unshift({carId:car.id, car:car.make + ' ' + car.model, ...c, at:new Date().toISOString()});
     store.set('listings', listings); store.set('txns', txns); render(); });
+  const ph=document.createElement('p'); ph.textContent='🤝 Partner services for this car:'; d.append(ph);
+  for (const pid of ['carvertical','eurococ','certifycar','eurocarparts']) d.append(partnerButton(pid,'listing',car.id));
   if (mine) mk('🗑 Delete listing', () => { listings = listings.filter(x => x.id !== car.id);
     store.set('listings', listings); render(); }, true);
   return d; }
@@ -93,25 +96,57 @@ function render() { const f = {make:$('fMake').value, model:$('fModel').value, c
   if (msgs.length) $('mine').append(Object.assign(document.createElement('pre'),
     {textContent:'Messages:\n' + msgs.map(m => m.at.slice(0,10) + ' listing ' + m.carId + ': ' + m.text).join('\n')})); }
 
-// Partner application click log: local to this browser only.
-// This is NOT affiliate conversion tracking and does not record sales or commissions.
-const partnerEvents = store.get('partnerEvents', []);
-document.querySelectorAll('#partnerServices a[data-partner]').forEach(link => {
-  link.addEventListener('click', () => {
-    partnerEvents.unshift({partner:link.dataset.partner, event:'application_page_opened', at:new Date().toISOString()});
-    store.set('partnerEvents', partnerEvents.slice(0, 100));
-    renderPartnerActivity();
-  });
-});
-function renderPartnerActivity() {
-  const box = $('partnerActivity');
-  if (!box) return;
-  const events = store.get('partnerEvents', []);
-  box.textContent = events.length
-    ? events.slice(0, 20).map(e => e.at.slice(0, 10) + ' · ' + e.partner + ' · ' + e.event).join('\\n')
-    : 'No partner application clicks recorded on this device.';
+// Partner services / affiliate tracking (local device until backend).
+// Clicks earn €0. Commission only with partner confirmation reference.
+function partnerButton(partnerId, placement, listingId) {
+  const r = core.affiliateUrl(partnerId, affLinks);
+  const a = document.createElement('a');
+  a.className='partnerBtn'; a.href=r.url; a.target='_blank';
+  a.rel = r.tracked ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+  a.textContent=(r.tracked?'🤝 ':'ℹ️ ')+r.partner.service+' — '+r.partner.name+(r.tracked?' (partner link)':' (programme info — not yet earning)');
+  a.onclick=()=>logAffClick(partnerId,placement,listingId,r.tracked);
+  return a;
 }
-renderPartnerActivity();
+function logAffClick(partnerId,placement,listingId,tracked){
+  const rec=core.clickRecord(partnerId,placement,listingId,tracked);
+  if(rec){affClicks.unshift(rec);affClicks=affClicks.slice(0,500);store.set('affClicks',affClicks);renderAffiliate();}
+}
+function applyPartnerLinks(){
+  document.querySelectorAll('#partnerServices a[data-partner]').forEach(link=>{
+    const r=core.affiliateUrl(link.dataset.partner,affLinks);
+    link.href=r.url;
+    link.rel=r.tracked?'sponsored noopener noreferrer':'noopener noreferrer';
+    if(r.tracked) link.textContent='🤝 '+r.partner.service+' — '+r.partner.name+' (partner link)';
+    link.onclick=()=>logAffClick(link.dataset.partner,'partner-services',null,r.tracked);
+  });
+}
+function renderAffiliate(){
+  const t=core.affiliateTotals(affClicks,affCommissions);
+  const lines=['Clicks recorded: '+t.clicks+' (earn €0 — clicks are not sales)','Partner-confirmed commission: €'+t.confirmedCommissionEur];
+  for(const p of core.PARTNERS) lines.push(p.name+': '+(t.clicksByPartner[p.id]||0)+' clicks'+(affLinks[p.id]?' · tracking link saved ✓':' · no tracking link yet'));
+  for(const c of affCommissions.slice(0,20)) lines.push(c.at.slice(0,10)+' '+c.partner+' €'+c.amountEur+' ref '+c.confirmationRef+' ✓ confirmed');
+  $('affiliateStats').textContent=lines.join('\n');
+  const events=affClicks.slice(0,20);
+  $('partnerActivity').textContent=events.length?events.map(e=>e.at.slice(0,10)+' · '+e.partner+' · '+e.placement+(e.tracked?' · tracked':' · info')).join('\n'):'No partner clicks recorded on this device.';
+  $('partnerActivity').style.whiteSpace='pre-wrap';
+}
+$('partnerLinkForm').replaceChildren(...core.PARTNERS.map(p=>{
+  const i=document.createElement('input');i.id='aff-'+p.id;i.type='url';
+  i.placeholder=p.name+' tracking link (https://…)';i.value=affLinks[p.id]||'';return i;}));
+$('acPartner').replaceChildren(...core.PARTNERS.map(p=>{
+  const o=document.createElement('option');o.value=p.id;o.textContent=p.name;return o;}));
+$('savePartnerLinks').onclick=()=>{const next={},bad=[];
+  for(const p of core.PARTNERS){const v=$('aff-'+p.id).value.trim();if(!v)continue;
+    if(/^https:\/\/[^\s]+$/.test(v))next[p.id]=v;else bad.push(p.name);}
+  affLinks=next;store.set('affLinks',affLinks);
+  $('partnerMsg').textContent=bad.length?'Rejected (https only): '+bad.join(', '):'Saved on this device ✓';
+  applyPartnerLinks();renderAffiliate();render();};
+$('acAdd').onclick=()=>{
+  const rec=core.commissionRecord($('acPartner').value,$('acAmount').value,$('acRef').value);
+  if(!rec){$('acMsg').textContent='Need partner + amount > 0 + confirmation reference. Unconfirmed commission is never counted.';return;}
+  affCommissions.unshift(rec);store.set('affCommissions',affCommissions);
+  $('acMsg').textContent='Recorded ✓ €'+rec.amountEur+' from '+rec.partner;renderAffiliate();};
+applyPartnerLinks();renderAffiliate();
 
 $('doSearch').onclick = render;
 render();

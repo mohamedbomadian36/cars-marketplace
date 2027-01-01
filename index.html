@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MecanoCars — European car marketplace (local first deliverable)</title>
+<title>MecanoCars — European car marketplace </title>
 <style>
 :root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -15,14 +15,14 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
 .card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;overflow-wrap:anywhere}.card>div:first-child{font-size:16px;font-weight:800}.card .price{font-size:21px;font-weight:850;color:var(--green);margin:7px 0}.card p{color:var(--muted);font-size:13px}.card img{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:6px 0}
 #photoPrev{display:flex;gap:8px;flex-wrap:wrap}#photoPrev img{width:110px!important;height:82px;object-fit:cover;border-radius:8px}#profileMsg,#sellMsg,#vinMsg{font-size:13px;color:var(--green);font-weight:650;min-height:20px}
 #rdwOut,#txns,#reports{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f4;border-radius:9px;padding:12px;font-size:12px;max-height:230px;overflow:auto}#commissionOut{padding:10px 12px;border-radius:9px;background:#fff5df;color:#74551b;font-size:13px}
-#partnerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#partnerGrid .card{display:flex;flex-direction:column;gap:7px}#partnerGrid a{color:var(--green);font-weight:750;text-decoration:underline}#partnerGrid small{color:var(--muted);margin-top:auto}#partnerDisclosure{font-size:12px;color:var(--muted);margin-top:14px}footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+#partnerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#partnerGrid .card{display:flex;flex-direction:column;gap:7px}#partnerGrid a{color:var(--green);font-weight:750;text-decoration:underline}#partnerGrid small{color:var(--muted);margin-top:auto}#partnerDisclosure{font-size:12px;color:var(--muted);margin-top:14px}.partnerBtn{display:block;min-height:48px;margin:8px 0;padding:12px;font-weight:700;background:#e7f2eb;color:#10543b;border:1px solid #176b4b;border-radius:9px;text-decoration:none}#affiliateStats{white-space:pre-wrap;background:#f4f7f4;border-radius:9px;padding:12px;font-size:13px}footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 @media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}@media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine,#partnerGrid{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
 </style></head>
 <body>
 <header>
   <h1>🚗 MecanoCars</h1>
   <p id="tagline">Buy &amp; sell cars across Europe — private sellers &amp; dealers.</p>
-  <p class="warn">LOCAL FIRST DELIVERABLE — not deployed. No fake listings: the marketplace
+  <p class="warn">PREVIEW — isolated marketplace. No fake listings: the marketplace
   starts empty and only shows cars real sellers add. Accounts/messages are stored on this
   device only until the isolated backend is approved.</p>
   <label>Language
@@ -90,27 +90,49 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
       <div>Vehicle history report — carVertical</div>
       <p>Check available vehicle-history information before buying. Affiliate application is pending; this button opens the official partner application.</p>
       <a data-partner="carvertical" href="https://www.carvertical.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to carVertical affiliate program ↗</a>
-      <small>Tracking: not connected</small>
+      <small>Verified 2027-01-01: commission/report, rate on joining, 90-day cookie, monthly payout from €50. Tracking: not connected</small>
     </article>
     <article class="card">
       <div>Certificate of Conformity — EUROCOC</div>
       <p>COC documents can help with cross-border registration in Europe. Affiliate application is pending.</p>
       <a data-partner="eurococ" href="https://www.eurococ.eu/en/affiliate/" target="_blank" rel="noopener noreferrer">Apply to EUROCOC affiliate program ↗</a>
-      <small>Tracking: not connected</small>
+      <small>Verified 2027-01-01: up to €20/sale, 60-day cookie, free, min payout €100. Tracking: not connected</small>
     </article>
     <article class="card">
       <div>Independent vehicle inspection — CertifyCar</div>
       <p>Refer buyers who need an independent inspection. Partner code and commission are agreed after approval.</p>
       <a data-partner="certifycar" href="https://certifycar.eu/en/affiliate-partners/" target="_blank" rel="noopener noreferrer">Apply to CertifyCar partner program ↗</a>
-      <small>Tracking: not connected</small>
+      <small>Verified 2027-01-01: commission/order via ?partner=CODE (no cookies), amount on activation. Tracking: not connected</small>
     </article>
     <article class="card">
       <div>Car parts — Euro Car Parts</div>
       <p>Relevant parts shopping for customers in the UK and Ireland. Availability and terms depend on the buyer's market.</p>
       <a data-partner="eurocarparts" href="https://www.eurocarparts.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to Euro Car Parts affiliate program ↗</a>
-      <small>Tracking: not connected</small>
+      <small>Verified 2027-01-01: commission/sale via Awin, free to join, approval required. Tracking: not connected</small>
+    </article>
+    <article class="card">
+      <div>Sell to a buyer (NL) — wijkopenautos.nl</div>
+      <p>Alternative for sellers who want a quick sale to a professional buyer in the Netherlands.</p>
+      <a data-partner="wijkopenautos" href="https://www.wijkopenautos.nl/affiliate-en/" target="_blank" rel="noopener noreferrer">Apply to wijkopenautos.nl partner program ↗</a>
+      <small>Verified 2027-01-01: success-based commission per referred car sold, amount by agreement; cookie duration not stated officially. Tracking: not connected</small>
+    </article>
+    <article class="card">
+      <div>Sell to a buyer (UK) — webuyanycar</div>
+      <p>Alternative for UK sellers: CPA commission when a referred customer sells their car.</p>
+      <a data-partner="webuyanycar" href="https://www.webuyanycar.com/we-buy-any-car-uk-affiliate-programme/" target="_blank" rel="noopener noreferrer">Apply to webuyanycar affiliate programme ↗</a>
+      <small>Verified 2027-01-01: CPA via Rakuten; brand-term bidding prohibited. Tracking: not connected</small>
     </article>
   </div>
+  <h3>Owner: affiliate tracking links</h3>
+  <p>After a partner approves you, paste YOUR tracking link. Stored on this device only until the backend exists — never paste passwords or API keys. A click earns €0; commission counts only after partner confirmation.</p>
+  <div id="partnerLinkForm"></div>
+  <button id="savePartnerLinks">Save tracking links</button><p id="partnerMsg"></p>
+  <h3>Affiliate tracking (this device)</h3><div id="affiliateStats"></div>
+  <h3>Record a partner-confirmed commission</h3>
+  <select id="acPartner"></select>
+  <input id="acAmount" type="number" placeholder="Confirmed amount €">
+  <input id="acRef" placeholder="Partner confirmation / order reference *">
+  <button id="acAdd">Add confirmed commission</button><p id="acMsg"></p>
   <h3>Partner application activity (this device only)</h3><div id="partnerActivity" class="card">No partner application clicks recorded on this device.</div>
   <p id="partnerDisclosure">Affiliate disclosure: if approved partner links are enabled later, the marketplace may earn a commission when a customer purchases through them. This does not change the customer's price unless the partner states otherwise.</p>
 </section>

@@ -54,8 +54,71 @@
     if (c.vin && !validateVin(c.vin).ok) errs.push('vin format');
     return errs;
   }
+  // Partner services — terms verified on each partner's official affiliate
+  // page 2027-01-01. We hold NO affiliate account/link yet: infoUrl is the
+  // official programme page; a commission is only possible after the owner
+  // joins and saves his own tracking link, and only counted when the partner
+  // confirms a completed purchase (never on click).
+  var PARTNERS = [
+    {id:'carvertical', name:'carVertical', service:'Check vehicle history',
+     category:'history', infoUrl:'https://www.carvertical.com/affiliate-program',
+     terms:'Commission per report bought via your link; rate agreed on joining; 90-day cookie; monthly payout bank/PayPal from €50. Free to join.'},
+    {id:'eurococ', name:'EUROCOC', service:'Order Certificate of Conformity (COC)',
+     category:'coc', infoUrl:'https://www.eurococ.eu/en/affiliate/',
+     terms:'Up to €20 per completed purchase; 60-day cookie; free to join; paid by the 15th for previous month, minimum payout €100.'},
+    {id:'certifycar', name:'CertifyCar', service:'Book an independent inspection',
+     category:'inspection', infoUrl:'https://certifycar.eu/en/affiliate-partners/',
+     terms:'Commission per order via partner code in link (?partner=YOURCODE, no cookies); amount/payout agreed on activation.'},
+    {id:'wijkopenautos', name:'wijkopenautos.nl', service:'Sell your car to a buyer (NL)',
+     category:'sell-to-buyer', infoUrl:'https://www.wijkopenautos.nl/affiliate-en/',
+     terms:'Success-based commission on every referred car sold; amount by agreement (contact affiliate@auto1.com); banners/widgets/text links. Cookie duration not stated on official page.'},
+    {id:'webuyanycar', name:'webuyanycar (UK)', service:'Sell your car to a buyer (UK)',
+     category:'sell-to-buyer', infoUrl:'https://www.webuyanycar.com/we-buy-any-car-uk-affiliate-programme/',
+     terms:'CPA commission when a referred customer sells their car; programme via Rakuten; brand-term bidding prohibited.'},
+    {id:'eurocarparts', name:'Euro Car Parts (UK)', service:'Find parts for this car',
+     category:'parts', infoUrl:'https://www.eurocarparts.com/affiliate-program',
+     terms:'Commission on every sale via tracking links; free to join via Affiliate Window (Awin); approval required.'}
+  ];
+  function partnerById(id){ for (var i=0;i<PARTNERS.length;i++) if(PARTNERS[i].id===id) return PARTNERS[i]; return null; }
+  // Owner-saved tracking link wins; otherwise official programme page.
+  // Only https links are accepted (blocks javascript:/data: injection).
+  function affiliateUrl(partnerId, savedLinks) {
+    var p = partnerById(partnerId); if (!p) return null;
+    var saved = savedLinks && savedLinks[partnerId];
+    if (saved && /^https:\/\/[^\s]+$/.test(String(saved).trim()))
+      return {url:String(saved).trim(), tracked:true, partner:p};
+    return {url:p.infoUrl, tracked:false, partner:p};
+  }
+  // A click is a click — it never creates commission.
+  function clickRecord(partnerId, placement, listingId, tracked, at) {
+    if (!partnerById(partnerId)) return null;
+    return {partner:partnerId, placement:String(placement||'general'),
+      listingId:listingId||null, tracked:!!tracked,
+      at:at||new Date().toISOString(), commissionEur:0, status:'click-only'};
+  }
+  // Commission enters the ledger ONLY with a partner confirmation reference.
+  function commissionRecord(partnerId, amountEur, confirmationRef, at) {
+    var a = Number(amountEur);
+    if (!partnerById(partnerId) || !isFinite(a) || a <= 0) return null;
+    if (!confirmationRef || !String(confirmationRef).trim()) return null;
+    return {partner:partnerId, amountEur:Math.round(a*100)/100,
+      confirmationRef:String(confirmationRef).trim(), status:'confirmed-by-partner',
+      at:at||new Date().toISOString()};
+  }
+  function affiliateTotals(clicks, commissions) {
+    var byPartner = {};
+    (clicks||[]).forEach(function(c){ byPartner[c.partner]=(byPartner[c.partner]||0)+1; });
+    var confirmed = (commissions||[]).filter(function(c){return c.status==='confirmed-by-partner';})
+      .reduce(function(s,c){return s+c.amountEur;},0);
+    return {clicks:(clicks||[]).length, clicksByPartner:byPartner,
+      confirmedCommissionEur:Math.round(confirmed*100)/100,
+      note:'Clicks earn €0. Only partner-confirmed purchases count.'};
+  }
   var api = {validateVin:validateVin, commission:commission,
-    filterListings:filterListings, validateListing:validateListing};
+    filterListings:filterListings, validateListing:validateListing,
+    PARTNERS:PARTNERS, partnerById:partnerById, affiliateUrl:affiliateUrl,
+    clickRecord:clickRecord, commissionRecord:commissionRecord,
+    affiliateTotals:affiliateTotals};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.MecanoCarsCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

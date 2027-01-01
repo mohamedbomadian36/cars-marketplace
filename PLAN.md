@@ -64,3 +64,21 @@ Shown to seller before publishing and recorded per transaction.
 3. Commission % confirmation (proposal in §4) and launch countries.
 4. Cloudflare access route already used for the main site (no keys in chat).
 Nothing is deployed or merged without his approval.
+
+## 8. Partner services / affiliate (added 2027-01-01, verified on official pages)
+Revenue split: (1) marketplace commission on completed sales, (2) affiliate
+commissions, (3) post-sale parts/services. Affiliate ≠ sale commission.
+- carVertical: per report, rate on joining, 90-day cookie, monthly from €50.
+- EUROCOC: up to €20/sale, 60-day cookie, free, min payout €100 by the 15th.
+- CertifyCar: per order via ?partner=CODE (no cookies), amount on activation.
+- wijkopenautos.nl: success-based per referred car sold, amount by agreement
+  (affiliate@auto1.com); cookie duration NOT stated officially (30d unverified).
+- webuyanycar UK: CPA via Rakuten. Euro Car Parts UK: per sale via Awin, free.
+- Built: Partner Services section + per-listing buttons (history/COC/inspection/
+  parts), affiliate disclosure, rel="sponsored", click log (clicks earn €0),
+  owner tracking-link settings, commission ledger ONLY with partner confirmation
+  reference. No affiliate account/link held yet — buttons open official programme
+  pages and earn €0 until Mohamed joins (start: carVertical, EUROCOC, CertifyCar)
+  and saves his links. Example math (100×€30×20%=€600) is illustrative only.
+- Status: published preview https://cars-marketplace.pages.dev (separate Pages
+  project + repo mohamedbomadian36/cars-marketplace); backend still pending.
