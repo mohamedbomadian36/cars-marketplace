@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>We list it for you — free assisted car listing | MecanoCars</title>
+<meta name="description" content="No time to list your car? Send photos and details, MecanoCars prepares your free listing for your approval. Real cars, genuine photos, no commission at launch.">
+<link rel="canonical" href="https://cars-marketplace.pages.dev/assisted-listing.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MecanoCars"><meta property="og:title" content="We list it for you — free assisted listing | MecanoCars"><meta property="og:description" content="Send your car details and photos by WhatsApp. We prepare the free listing, you approve it before it goes public."><meta property="og:url" content="https://cars-marketplace.pages.dev/assisted-listing.html">
+<link rel="stylesheet" href="marketplace.css"></head><body>
+<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="sell.html">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="account.html">Create free account ↗</a></nav></div></div>
+<main class="shell">
+<section class="cathead"><span class="kicker">Free assisted listing</span><h1>We list it for you</h1>
+<p>Send your car details and photos. We prepare the listing <strong>free</strong>, you approve it before it goes public. No listing fee, no sale commission at launch. Europe only, real cars with genuine photos, and only cars you own or have written permission to sell.</p></section>
+<section class="searchbox"><form id="assistedForm"><div class="fields">
+<div class="field"><label for="aName">Your name *</label><input id="aName" name="name" required autocomplete="name"></div>
+<div class="field"><label for="aPhone">Phone / WhatsApp *</label><input id="aPhone" name="phone" required placeholder="+31 / +34 …" autocomplete="tel"></div>
+<div class="field"><label for="aEmail">Email</label><input id="aEmail" name="email" type="email" autocomplete="email"></div>
+<div class="field"><label for="aCity">City &amp; country *</label><input id="aCity" name="city" required placeholder="e.g. Rotterdam, Netherlands"></div>
+<div class="field"><label for="aCar">Car: make, model, year *</label><input id="aCar" name="car" required placeholder="e.g. Opel Corsa 2015"></div>
+<div class="field"><label for="aPrice">Price (€) *</label><input id="aPrice" name="price" type="number" min="1" required></div>
+<div class="field"><label for="aKm">Mileage (km)</label><input id="aKm" name="km" type="number" min="0"></div>
+<div class="field"><label for="aSpec">Fuel / gearbox</label><input id="aSpec" name="spec" placeholder="e.g. petrol, manual"></div>
+<div class="field" style="grid-column:1/-1"><label for="aDesc">Description (honest: defects, APK/ITV, service)</label><textarea class="control" id="aDesc" name="desc" rows="4"></textarea></div>
+</div>
+<p><label><input type="checkbox" id="aOwn" required> I own this car or have written permission to sell it, and the photos are of this car.</label></p>
+<button class="btn" type="submit">Send via WhatsApp →</button>
+<p class="specrow">After sending, attach 6–10 real photos in the WhatsApp chat (front, back, sides, interior, dashboard, engine). Nothing is published without your approval and moderation review.</p>
+</form></section>
+</main>
+<footer class="shell"><p>MecanoCars — free European car marketplace. <a href="sell.html">Sell your car</a> · <a href="listings.html">Cars for sale</a></p></footer>
+<script>
+document.getElementById('assistedForm').addEventListener('submit',function(e){e.preventDefault();var d=new FormData(e.target);
+var lines=['MecanoCars assisted listing','Name: '+d.get('name'),'Phone: '+d.get('phone'),'Email: '+(d.get('email')||''),'City: '+d.get('city'),'Car: '+d.get('car'),'Price: €'+d.get('price'),'Km: '+(d.get('km')||''),'Fuel/gearbox: '+(d.get('spec')||''),'Description: '+(d.get('desc')||''),'I own this car / have written permission to sell it. Photos attached next.'];
+location.href='https://wa.me/31684482297?text='+encodeURIComponent(lines.join('\n'));});
+</script>
+<script src="i18n.js" defer></script></body></html>
