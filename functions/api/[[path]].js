@@ -6,10 +6,17 @@ const clean=(v,n=180)=>String(v??"").trim().slice(0,n);
 const validVin=v=>{v=String(v||"").toUpperCase().replace(/[\s-]/g,"");return !v||/^[A-HJ-NPR-Z0-9]{17}$/.test(v);};
 const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
 async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-const isAdmin=(req,env)=>!!env.ADMIN_TOKEN&&req.headers.get("authorization")==="Bearer "+env.ADMIN_TOKEN;
+const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
+let schemaReady=null;
+async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{await env.DB.batch([
+ env.DB.prepare("CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL, price REAL NOT NULL CHECK(price>0), km INTEGER NOT NULL CHECK(km>=0), country TEXT NOT NULL CHECK(length(country)=2), fuel TEXT NOT NULL, gear TEXT NOT NULL, vin TEXT, description TEXT NOT NULL DEFAULT '', seller_name TEXT NOT NULL, seller_type TEXT NOT NULL CHECK(seller_type IN ('private','dealer')), seller_email TEXT NOT NULL, photos_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','sold')), ip_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT(datetime('now')), reviewed_at TEXT)"),
+ env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status,created_at DESC)"),
+ env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_filters ON listings(country,make,model,fuel,price)"),
+ env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_rate_limit ON listings(ip_hash,created_at)")]);})().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
 async function handler({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"");
  if(!env.DB||!env.PHOTOS)return fail("Backend not configured: add D1 binding DB and R2 binding PHOTOS in Cloudflare Pages settings.",503);
+ await ensureSchema(env);
  if(request.method==="GET"&&path==="listings"){
   const w=["status='approved'"],v=[];
   const make=clean(url.searchParams.get("make"),60),model=clean(url.searchParams.get("model"),60),country=clean(url.searchParams.get("country"),2).toUpperCase(),fuel=clean(url.searchParams.get("fuel"),20);
@@ -54,15 +61,16 @@ async function handler({request,env}){
  }
  if(path==="admin/pending"&&request.method==="GET"){
   if(!isAdmin(request,env))return fail("Unauthorized.",401);
-  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:rows.results||[]});
+  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||'[]').map(k=>'/api/media/'+encodeURIComponent(k)),photos_json:undefined}))});
  }
- const approval=/^admin\/listings\/([a-f0-9-]+)\/approve$/.exec(path);
+ const approval=/^admin\/listings\/([a-f0-9-]+)\/(approve|reject)$/.exec(path);
  if(approval&&request.method==="POST"){
   if(!isAdmin(request,env))return fail("Unauthorized.",401);
-  const r=await env.DB.prepare("UPDATE listings SET status='approved',reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(approval[1]).run();
-  if(!r.meta?.changes)return fail("Pending listing not found.",404);return json({ok:true,id:approval[1],status:"approved"});
+  const next=approval[2]==='approve'?'approved':'rejected';const r=await env.DB.prepare("UPDATE listings SET status=?,reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(next,approval[1]).run();
+  if(!r.meta?.changes)return fail("Pending listing not found.",404);return json({ok:true,id:approval[1],status:next});
  }
  return fail("Not found.",404);
 }
-export const onRequestGet=handler;
-export const onRequestPost=handler;
+const guarded=async ctx=>{try{return await handler(ctx);}catch(e){return fail("Server error: "+(e&&e.message?e.message:"unknown"),500);}};
+export const onRequestGet=guarded;
+export const onRequestPost=guarded;

@@ -5,15 +5,19 @@ All seller submissions start as pending; only approved listings are public.
 
 ## 1. Create resources
 In the Cloudflare account that owns cars-marketplace.pages.dev:
-1. Workers & Pages → D1 SQL Database → Create database named cars-marketplace.
-2. Open its Console and execute all SQL in migrations/0001_init.sql.
-3. R2 Object Storage → Create bucket named cars-marketplace-photos.
+Done on 2027-01-01: D1 database `marketplace` and R2 bucket `marketplace`
+(free tier) were created in the account that owns cars-marketplace.pages.dev.
+The function also creates the schema idempotently on first use
+(same SQL as migrations/0001_init.sql).
 
 ## 2. Bind resources
-Open Workers & Pages → cars-marketplace → Settings → Functions:
-- D1 database binding variable name DB → select cars-marketplace.
-- R2 bucket binding variable name PHOTOS → select cars-marketplace-photos.
-Under Settings → Variables and Secrets add secret ADMIN_TOKEN with a long random value.
+Bindings are declared in wrangler.toml (source of truth):
+- D1 binding DB → database `marketplace`.
+- R2 binding PHOTOS → bucket `marketplace`.
+Remaining manual step: Workers & Pages → cars-marketplace → Settings →
+Variables and Secrets → add secret ADMIN_TOKEN with a long random value
+chosen by the owner. Until it is set, admin endpoints return 401 and
+submissions safely stay pending.
 Never put this token in GitHub or chat.
 
 ## 3. Deploy
@@ -29,6 +33,7 @@ read -s -p "Admin token: " ADMIN_TOKEN; echo
 curl -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE/api/admin/pending"
 # Inspect the real seller, photos and vehicle details before approving:
 curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE/api/admin/listings/PASTE_ID/approve"
+# or reject: .../api/admin/listings/PASTE_ID/reject
 unset ADMIN_TOKEN
 ```
 
