@@ -1,89 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MecanoCars — Free European car marketplace </title>
-<style>
-:root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:28px max(22px,calc((100vw - 1120px)/2));background:linear-gradient(125deg,#102d20,#176b4b);color:white;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 24px;box-shadow:0 4px 20px #0e2d1d22}
-header h1{margin:0;font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px}header p{margin:4px 0;color:#e0eee5}header .warn{grid-column:1/-1;background:#ffffff16;border:1px solid #ffffff35;padding:10px 13px;border-radius:10px;font-size:13px;color:#f4f8f5;max-width:900px}header label{font-size:12px;color:#e0eee5}header select{display:block;margin-top:5px}
-section{max-width:1120px;margin:22px auto;padding:24px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}h2{font-size:22px;letter-spacing:-.55px;margin:0 0 17px}h3{font-size:17px;margin:22px 0 10px}
-input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #d5dfd8;border-radius:9px;padding:11px 12px;min-height:43px;max-width:100%;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4b18}
-section>input,section>select{margin:0 7px 10px 0;min-width:145px}textarea{width:100%;min-height:105px;resize:vertical;margin:9px 0}
-button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:white;font-weight:750;font-size:14px;cursor:pointer;transition:background .15s,transform .15s;margin:4px 6px 4px 0}button:hover{background:var(--green-dark);transform:translateY(-1px)}button:focus-visible{outline:3px solid #e8b85d;outline-offset:2px}button.alt{background:#fbeceb;color:#a33b35}
-label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#results,#mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
-.card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;overflow-wrap:anywhere}.card>div:first-child{font-size:16px;font-weight:800}.card .price{font-size:21px;font-weight:850;color:var(--green);margin:7px 0}.card p{color:var(--muted);font-size:13px}.card img{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:6px 0}
-#photoPrev{display:flex;gap:8px;flex-wrap:wrap}#photoPrev img{width:110px!important;height:82px;object-fit:cover;border-radius:8px}#profileMsg,#sellMsg,#vinMsg{font-size:13px;color:var(--green);font-weight:650;min-height:20px}
-#rdwOut,#txns,#reports{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f4;border-radius:9px;padding:12px;font-size:12px;max-height:230px;overflow:auto}
-#partnerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#partnerGrid .card{display:flex;flex-direction:column;gap:7px}#partnerGrid a{color:var(--green);font-weight:750;text-decoration:underline}#partnerGrid small{color:var(--muted);margin-top:auto}#partnerDisclosure{font-size:12px;color:var(--muted);margin-top:14px}.partnerBtn{display:block;min-height:48px;margin:8px 0;padding:12px;font-weight:700;background:#e7f2eb;color:#10543b;border:1px solid #176b4b;border-radius:9px;text-decoration:none}#affiliateStats{white-space:pre-wrap;background:#f4f7f4;border-radius:9px;padding:12px;font-size:13px}footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-@media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}@media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine,#partnerGrid{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
-</style></head>
-<body>
-<header>
-  <h1>🚗 MecanoCars</h1>
-  <p id="tagline">Buy &amp; sell cars across Europe — private sellers &amp; dealers.</p>
-  <p class="warn">Free European car marketplace. Real seller listings only; each new listing is reviewed before appearing publicly. No listing fees and no commission on vehicle sales at launch.</p>
-  <nav style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px">
-    <a href="listings.html" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#fff;color:#10543b;font-weight:800;text-decoration:none">🚗 Cars for sale — view all listings</a>
-    <a href="#sell" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none">➕ Sell your car</a>
-    </nav>
-  <label>Language
-    <select id="lang">
-      <option value="en">English</option><option value="nl">Nederlands</option>
-      <option value="fr">Français</option><option value="es">Español</option>
-      <option value="de">Deutsch</option>
-    </select></label>
-</header>
-
-<section id="profileBox">
-  <h2 data-i="profile">My profile</h2>
-  <input id="pName" placeholder="Name / dealership">
-  <select id="pType"><option value="private">Private seller</option>
-    <option value="dealer">Professional dealership</option></select>
-  <select id="pCountry"></select>
-  <input id="pEmail" type="email" placeholder="Email">
-  <button id="saveProfile" data-i="save">Save profile</button>
-  <p id="profileMsg"></p>
-</section>
-
-<section>
-  <h2 data-i="search">Search cars</h2>
-  <p><a href="listings.html" style="font-weight:800;color:#176b4b">🚗 Open the full Cars for sale list →</a></p>
-  <input id="fMake" placeholder="Make (e.g. Volkswagen)">
-  <input id="fModel" placeholder="Model (e.g. Golf)">
-  <select id="fCountry"><option value="">All countries</option></select>
-  <select id="fFuel"><option value="">Any fuel</option><option>petrol</option>
-    <option>diesel</option><option>hybrid</option><option>electric</option><option>lpg</option></select>
-  <input id="fYearMin" type="number" placeholder="Year from">
-  <input id="fPriceMax" type="number" placeholder="Max price €">
-  <input id="fKmMax" type="number" placeholder="Max km">
-  <button id="doSearch" data-i="searchBtn">Search</button>
-  <div id="results"></div>
-</section>
-
-<section id="sell">
-  <h2 data-i="sell">Sell your car</h2>
-  <input id="cMake" placeholder="Make *"><input id="cModel" placeholder="Model *">
-  <input id="cYear" type="number" placeholder="Year *">
-  <input id="cPrice" type="number" placeholder="Price € *">
-  <input id="cKm" type="number" placeholder="Mileage km *">
-  <select id="cCountry"></select>
-  <select id="cFuel"><option>petrol</option><option>diesel</option><option>hybrid</option>
-    <option>electric</option><option>lpg</option></select>
-  <select id="cGear"><option>manual</option><option>automatic</option></select>
-  <input id="cVin" placeholder="VIN (17 chars, optional but recommended)">
-  <p id="vinMsg"></p>
-  <input id="cPlate" placeholder="NL plate for RDW check (optional)">
-  <button id="rdwBtn">Verify NL plate via RDW (official, CC0)</button>
-  <pre id="rdwOut"></pre>
-  <label>Genuine photos of YOUR car * <input id="cPhotos" type="file" accept="image/*" multiple></label>
-  <div id="photoPrev"></div>
-  <textarea id="cDesc" placeholder="Description, service history, defects — be honest"></textarea>
-  <button id="publish" data-i="publish">Publish listing</button>
-  <p id="sellMsg"></p>
-</section>
-
-
-<footer><p>Free to list. No marketplace commission on vehicle sales at launch. Vehicle details are seller-declared unless an official source is explicitly identified.</p></footer>
-<script src="core.js"></script><script src="app.js"></script><script src="cloud-api.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MecanoCars — European car marketplace</title><meta name="description" content="Find and sell real cars across Europe. Free listings for private sellers and dealers.">
+<link rel="stylesheet" href="marketplace.css"></head><body>
+<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="#sell">Sell your car</a><a href="#how">How it works</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
+<main>
+<section class="hero"><div class="shell hero-grid"><div><span class="eyebrow">✦ Europe's open car marketplace</span><h1>Find your next car. Across Europe.</h1><p>Real cars from real sellers. Compare offers across countries, explore the details and connect with sellers — with free listings at launch.</p><div class="hero-points"><span>Free to list</span><span>No sale commission</span><span>Seller-reviewed listings</span></div></div>
+<div class="searchbox"><h2>Find the right car</h2><p>Search cars by make, model, country and budget.</p><div class="fields">
+<div class="field"><label for="qMake">Make</label><input id="qMake" placeholder="e.g. Volkswagen"></div>
+<div class="field"><label for="qModel">Model</label><input id="qModel" placeholder="e.g. Golf"></div>
+<div class="field"><label for="qCountry">Country</label><select id="qCountry"><option value="">All Europe</option></select></div>
+<div class="field"><label for="qCity">City</label><input id="qCity" placeholder="e.g. Rotterdam"></div>
+<div class="field"><label for="qPrice">Max price (€)</label><input id="qPrice" type="number" min="0" placeholder="Any budget"></div>
+<div class="field"><label for="qYear">From year</label><input id="qYear" type="number" min="1950" placeholder="Any year"></div>
+</div><div class="search-actions"><button class="btn" id="homeSearch">Search cars →</button><a class="btn light" href="listings.html">View all</a></div></div></div></section>
+<div class="trust"><div class="shell trustgrid"><div class="trustitem"><span class="trusticon">€</span>Free listings at launch</div><div class="trustitem"><span class="trusticon">✓</span>Moderated submissions</div><div class="trustitem"><span class="trusticon">◎</span>European-wide search</div><div class="trustitem"><span class="trusticon">▣</span>Real seller photos</div></div></div>
+<section class="section shell"><div class="sectionhead"><div><span class="kicker">Fresh from the marketplace</span><h2>Recently approved cars</h2><p>Only real listings submitted by sellers and approved for publication.</p></div><a class="textlink" href="listings.html">Browse all cars →</a></div><div id="homeCars" class="carsgrid"><div class="empty"><strong>Loading real listings…</strong>Cars appear here after seller submission and review.</div></div></section>
+<section class="shell" id="sell"><div class="sellband"><div><h2>Have a car to sell?</h2><p>Publish your car for free. Add genuine photos and accurate details — no listing fee and no sale commission at launch.</p></div><a class="btn" href="#sellForm">Create a free listing →</a></div></section>
+<section class="section shell" id="how"><div class="sectionhead"><div><span class="kicker">Simple and transparent</span><h2>How MecanoCars works</h2><p>A shared European marketplace built around real listings.</p></div></div><div class="carsgrid"><article class="carcard"><div class="carbody"><span class="kicker">01 · Search</span><h3>Explore across borders</h3><p class="specrow">Choose a country, city, make, model and budget to discover available cars.</p></div></article><article class="carcard"><div class="carbody"><span class="kicker">02 · Compare</span><h3>Check the details</h3><p class="specrow">Review photos, mileage, year, fuel, gearbox and seller-declared information.</p></div></article><article class="carcard"><div class="carbody"><span class="kicker">03 · Sell</span><h3>List your car for free</h3><p class="specrow">Submit real photos and vehicle details. New listings are reviewed before going public.</p></div></article></div></section>
+<section class="section shell" id="sellForm"><div class="sectionhead"><div><span class="kicker">Free seller listing</span><h2>Publish your car</h2><p>Complete the details. Your listing will be reviewed before it appears publicly.</p></div></div><div class="searchbox"><form id="sellFormElement"><div class="fields">
+<div class="field"><label for="cMake">Make *</label><input id="cMake" required placeholder="e.g. BMW"></div><div class="field"><label for="cModel">Model *</label><input id="cModel" required placeholder="e.g. 320d"></div>
+<div class="field"><label for="cYear">Year *</label><input id="cYear" type="number" min="1950" required placeholder="2019"></div><div class="field"><label for="cPrice">Price (€) *</label><input id="cPrice" type="number" min="1" required placeholder="15900"></div>
+<div class="field"><label for="cKm">Mileage (km) *</label><input id="cKm" type="number" min="0" required placeholder="85000"></div><div class="field"><label for="cCountry">Country *</label><select id="cCountry" required></select></div>
+<div class="field"><label for="cCity">City *</label><input id="cCity" required placeholder="City where the car is located"></div><div class="field"><label for="cFuel">Fuel *</label><select id="cFuel"><option value="petrol">Petrol</option><option value="diesel">Diesel</option><option value="hybrid">Hybrid</option><option value="electric">Electric</option><option value="lpg">LPG</option></select></div>
+<div class="field"><label for="cGear">Gearbox *</label><select id="cGear"><option value="manual">Manual</option><option value="automatic">Automatic</option></select></div><div class="field"><label for="cVin">VIN (optional)</label><input id="cVin" maxlength="17" placeholder="17-character VIN"></div>
+<div class="field"><label for="sellerName">Seller / dealership name *</label><input id="sellerName" required placeholder="Your name or business"></div><div class="field"><label for="sellerType">Seller type *</label><select id="sellerType"><option value="private">Private seller</option><option value="dealer">Car dealer</option></select></div>
+<div class="field"><label for="sellerEmail">Email *</label><input id="sellerEmail" type="email" required placeholder="For moderation contact"></div><div class="field"><label for="cPhotos">Real car photos * (up to 8)</label><input id="cPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div>
+<div class="field" style="grid-column:1/-1"><label for="cDesc">Description</label><textarea class="control" id="cDesc" rows="4" placeholder="Condition, service history, options and any known defects. Be accurate."></textarea></div></div>
+<div id="photoPrev" class="specrow"></div><p id="sellMsg" class="statusmsg" aria-live="polite"></p><button class="btn" id="publish" type="submit">Submit free listing →</button><span class="specrow">No payment required. Your listing stays pending until reviewed.</span></form></div></section>
+</main><footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> A free European car marketplace at launch.</small></div><small>Real seller listings only · No listing fees · No sale commission</small></div></footer>
+<script src="core.js"></script><script src="app.js"></script><script src="cloud-api.js"></script></body></html>
