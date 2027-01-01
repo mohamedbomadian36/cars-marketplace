@@ -48,3 +48,35 @@
 .fitment-status{min-height:1em;font-size:13px;color:#315b40}
 @media(max-width:700px){.fitment-form{grid-template-columns:1fr 1fr}}
 @media(max-width:460px){.fitment-form{grid-template-columns:1fr}}
+
+/* Autodoc-inspired vehicle selector layout, original MecanoCars styling */
+.vehicle-parts{margin:24px 0 34px;background:#fff}
+.parts-alert{padding:14px 16px;background:#ef6b13;color:#fff;font-size:14px;line-height:1.45}
+.vehicle-parts-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr);gap:30px;padding:24px 0 30px}
+.vehicle-picker h2{margin:0 0 8px;font-size:clamp(23px,3vw,30px)}
+.parts-muted{color:#637168;margin:0 0 20px}
+.vehicle-picker form{max-width:520px}
+.reg-search{margin:0 0 16px}.reg-search>label,.part-number-label{display:block;font-weight:800;font-size:14px;margin:0 0 7px}
+.reg-row{display:flex;align-items:center;gap:0;min-height:48px}
+.reg-country{align-self:stretch;display:grid;place-items:center;padding:0 13px;background:#183c78;color:white;font-weight:900;border-radius:8px 0 0 8px}
+.reg-row input{flex:1;min-width:0;border-radius:0 8px 8px 0!important}
+.reg-note{display:block;font-size:11px;color:#6b756e;margin-left:8px}
+.parts-step{display:flex;align-items:center;gap:9px;margin:13px 0 6px;font-weight:900;color:#e56b18}
+.parts-step span{color:#27352c}
+.vehicle-picker select,.vehicle-picker input:not([type=hidden]){width:100%;min-height:46px;border:1px solid #cbd5ce;border-radius:7px;background:#fff;padding:10px 12px;font:inherit;font-size:15px}
+.vehicle-picker input:focus,.vehicle-picker select:focus{outline:2px solid #1764b5;outline-offset:1px}
+.part-number-label{margin-top:14px}
+.vehicle-picker .fitment-submit{width:100%;margin-top:14px;min-height:48px;background:#0870c9;color:white;border:0;border-radius:5px;font-weight:900;font-size:15px;cursor:pointer}
+.vehicle-parts-promo{align-self:center;text-align:center;padding:20px;color:#39453d}
+.vehicle-parts-promo h3{font-size:22px;margin:18px 0 6px}.vehicle-parts-promo p{max-width:330px;margin:0 auto;color:#68736b}
+.brake-art{position:relative;width:210px;height:170px;margin:0 auto;display:grid;place-items:center;transform:rotate(-12deg)}
+.brake-art span{font-size:150px;line-height:1;color:#aab2b0;text-shadow:inset 0 0 0 #333;filter:drop-shadow(4px 8px 4px #0003)}
+.brake-art i{position:absolute;width:55px;height:92px;background:linear-gradient(90deg,#353d40,#92999a,#303638);right:6px;top:35px;border-radius:8px;transform:rotate(22deg)}
+.brake-art b{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 9px #6b7475}
+.parts-category-title{margin:14px 0;font-size:22px}
+.parts-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.parts-categories button{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:#fff;text-align:left;color:#303b34;font-size:24px;cursor:pointer}
+.parts-categories button span{font-size:14px}
+.parts-categories button:hover,.parts-categories button:focus-visible{border-color:#b9cbbf;background:#f4f8f5}
+@media(max-width:720px){.vehicle-parts-layout{grid-template-columns:1fr;gap:8px}.vehicle-parts-promo{display:none}.parts-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-note{max-width:95px}}
+@media(max-width:420px){.parts-categories{grid-template-columns:1fr 1fr}.parts-categories button{font-size:20px}.parts-categories button span{font-size:13px}}
