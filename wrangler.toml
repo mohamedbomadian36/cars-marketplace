@@ -6,6 +6,12 @@ name = "cars-marketplace"
 pages_build_output_dir = "."
 compatibility_date = "2026-12-01"
 
+# Plain var (not a secret). RESEND_API_KEY is a dashboard secret.
+# onboarding@resend.dev only delivers to the Resend account owner;
+# replace with a verified-domain sender for all users later.
+[vars]
+OTP_FROM_EMAIL = "onboarding@resend.dev"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "marketplace"
