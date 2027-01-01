@@ -2,7 +2,22 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MecanoCars — European car marketplace (local first deliverable)</title>
-<link rel="stylesheet" href="style.css"></head>
+<style>
+:root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:28px max(22px,calc((100vw - 1120px)/2));background:linear-gradient(125deg,#102d20,#176b4b);color:white;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 24px;box-shadow:0 4px 20px #0e2d1d22}
+header h1{margin:0;font-size:clamp(25px,4vw,36px);letter-spacing:-1.3px}header p{margin:4px 0;color:#e0eee5}header .warn{grid-column:1/-1;background:#ffffff16;border:1px solid #ffffff35;padding:10px 13px;border-radius:10px;font-size:13px;color:#f4f8f5;max-width:900px}header label{font-size:12px;color:#e0eee5}header select{display:block;margin-top:5px}
+section{max-width:1120px;margin:22px auto;padding:24px;background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}h2{font-size:22px;letter-spacing:-.55px;margin:0 0 17px}h3{font-size:17px;margin:22px 0 10px}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #d5dfd8;border-radius:9px;padding:11px 12px;min-height:43px;max-width:100%;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4b18}
+section>input,section>select{margin:0 7px 10px 0;min-width:145px}textarea{width:100%;min-height:105px;resize:vertical;margin:9px 0}
+button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:white;font-weight:750;font-size:14px;cursor:pointer;transition:background .15s,transform .15s;margin:4px 6px 4px 0}button:hover{background:var(--green-dark);transform:translateY(-1px)}button:focus-visible{outline:3px solid #e8b85d;outline-offset:2px}button.alt{background:#fbeceb;color:#a33b35}
+label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#results,#mine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:15px}
+.card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;overflow-wrap:anywhere}.card>div:first-child{font-size:16px;font-weight:800}.card .price{font-size:21px;font-weight:850;color:var(--green);margin:7px 0}.card p{color:var(--muted);font-size:13px}.card img{width:100%;max-height:210px;object-fit:cover;border-radius:8px;margin:6px 0}
+#photoPrev{display:flex;gap:8px;flex-wrap:wrap}#photoPrev img{width:110px!important;height:82px;object-fit:cover;border-radius:8px}#profileMsg,#sellMsg,#vinMsg{font-size:13px;color:var(--green);font-weight:650;min-height:20px}
+#rdwOut,#txns,#reports{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f4;border-radius:9px;padding:12px;font-size:12px;max-height:230px;overflow:auto}#commissionOut{padding:10px 12px;border-radius:9px;background:#fff5df;color:#74551b;font-size:13px}
+footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+@media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}@media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
+</style></head>
 <body>
 <header>
   <h1>🚗 MecanoCars</h1>
