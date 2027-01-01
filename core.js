@@ -89,6 +89,24 @@
     {id:'eurocarparts', name:'Euro Car Parts (UK)', service:'Find parts for this car',
      category:'parts', infoUrl:'https://www.eurocarparts.com/affiliate-program',
      terms:'Commission on every sale via tracking links; free to join via Affiliate Window (Awin); approval required.'}
+    {id:'vinpie', name:'VINpie', service:'Check vehicle history',
+     category:'history', infoUrl:'https://www.vinpie.com/partner-program',
+     terms:'50% per report sale; cookie up to 90 days; monthly payout from €30; free registration; relevant automotive audience accepted.'},
+    {id:'automano', name:'Automano', service:'Check cross-border vehicle history',
+     category:'history', infoUrl:'https://automano.com/en-gb/affiliate',
+     terms:'40% per sale; 60-day last-touch cookie; monthly bank transfer; no traffic or payout minimum; EU, UK and US markets; marketplace/listing sites explicitly welcome.'},
+    {id:'carverified', name:'CarVerified (UK)', service:'Check UK vehicle history',
+     category:'history', infoUrl:'https://carverified.co.uk/affiliate',
+     terms:'20% launch commission for partners approved before 18 April 2027; 10% first-report discount for new customers; 90-day attribution; payout from £100; manual approval.'},
+    {id:'motorscan', name:'Motorscan (UK)', service:'Check UK tax, MOT and vehicle history',
+     category:'history', infoUrl:'https://motorscan.co.uk/affiliate-programme',
+     terms:'Up to 40% commission; 90-day cookie; £30 minimum withdrawal; UK-focused; successful paid referrals only.'},
+    {id:'vehiclescore', name:'VehicleScore (UK)', service:'Check UK vehicle history',
+     category:'history', infoUrl:'https://vehiclescore.co.uk/affiliate-programme',
+     terms:'Current official programme page says commission rate and attribution terms are not yet publicly live; applications reviewed manually. Treat as enquiry only until written terms are issued.'},
+    {id:'carvx', name:'CAR VX (Japan-focused)', service:'Check Japan vehicle history',
+     category:'history', infoUrl:'https://carvx.jp/affiliate-program',
+     terms:'Free affiliate programme and commission per report sale; official page describes a Japan-focused vehicle-history service. Not prioritised for European vehicle coverage.'},
   ];
   function partnerById(id){ for (var i=0;i<PARTNERS.length;i++) if(PARTNERS[i].id===id) return PARTNERS[i]; return null; }
   // Owner-saved tracking link wins; otherwise official programme page.
