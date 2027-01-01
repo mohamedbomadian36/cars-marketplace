@@ -10,7 +10,7 @@ const store = {
 };
 let listings = store.get('listings', []);
 let msgs = store.get('msgs', []), reports = store.get('reports', []);
-let affLinks = store.get('affLinks', {}), affClicks = store.get('affClicks', []);
+let affLinks = Object.assign({automano:'https://automano.com/en-gb/vin-decoder?aff=cars-marketplace-pages-dev'}, store.get('affLinks', {})), affClicks = store.get('affClicks', []);
 for (const c of COUNTRIES) { const o = document.createElement('option'); o.value = o.textContent = c; $('fCountry').append(o); }
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -53,7 +53,7 @@ function card(car) {
   detail.append(el('p', 'specs', 'Status: ' + car.status + ' · Data: seller-declared unless RDW-verified. ' +
     'Always inspect the car and papers before paying.'));
   detail.append(el('p', null, '🤝 Partner services for this car:'));
-  for (const pid of ['carvertical', 'eurococ', 'certifycar', 'eurocarparts']) detail.append(partnerButton(pid, car.id));
+  for (const pid of ['automano', 'carvertical', 'eurococ', 'certifycar', 'eurocarparts']) detail.append(partnerButton(pid, car.id));
   d.append(detail);
 
   const toggle = el('button', 'ghost', 'View details');

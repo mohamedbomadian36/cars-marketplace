@@ -79,7 +79,7 @@ function card(car, mine) { const d = document.createElement('div'); d.className 
     txns.unshift({carId:car.id, car:car.make + ' ' + car.model, ...c, at:new Date().toISOString()});
     store.set('listings', listings); store.set('txns', txns); render(); });
   const ph=document.createElement('p'); ph.textContent='🤝 Partner services for this car:'; d.append(ph);
-  for (const pid of ['carvertical','eurococ','certifycar','eurocarparts']) d.append(partnerButton(pid,'listing',car.id));
+  for (const pid of ['automano','carvertical','eurococ','certifycar','eurocarparts']) d.append(partnerButton(pid,'listing',car.id));
   if (mine) mk('🗑 Delete listing', () => { listings = listings.filter(x => x.id !== car.id);
     store.set('listings', listings); render(); }, true);
   return d; }

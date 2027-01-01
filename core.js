@@ -31,8 +31,8 @@
     f = f || {};
     return (list || []).filter(function (c) {
       if (c.status !== 'active' && !f.includeAll) return false;
-      if (f.make && c.make.toLowerCase().indexOf(f.make.toLowerCase()) < 0) return false;
-      if (f.model && c.model.toLowerCase().indexOf(f.model.toLowerCase()) < 0) return false;
+      if (f.make && String(c.make||'').toLowerCase().indexOf(f.make.toLowerCase()) < 0) return false;
+      if (f.model && String(c.model||'').toLowerCase().indexOf(f.model.toLowerCase()) < 0) return false;
       if (f.country && c.country !== f.country) return false;
       if (f.fuel && c.fuel !== f.fuel) return false;
       if (f.yearMin && c.year < f.yearMin) return false;
@@ -66,7 +66,9 @@
     return errs;
   }
   // Partner services — terms verified on each partner's official affiliate
-  // page 2027-01-01. We hold NO affiliate account/link yet: infoUrl is the
+  // page 2027-01-01. Automano approved 2027-01-01 (aff link in app.js);
+  // EUROCOC/carVertical/CertifyCar/VehicleScore/Motorscan applications
+  // pending review; others not yet joined. infoUrl is the
   // official programme page; a commission is only possible after the owner
   // joins and saves his own tracking link, and only counted when the partner
   // confirms a completed purchase (never on click).
@@ -88,7 +90,7 @@
      terms:'CPA commission when a referred customer sells their car; programme via Rakuten; brand-term bidding prohibited.'},
     {id:'eurocarparts', name:'Euro Car Parts (UK)', service:'Find parts for this car',
      category:'parts', infoUrl:'https://www.eurocarparts.com/affiliate-program',
-     terms:'Commission on every sale via tracking links; free to join via Affiliate Window (Awin); approval required.'}
+     terms:'Commission on every sale via tracking links; free to join via Affiliate Window (Awin); approval required.'},
     {id:'vinpie', name:'VINpie', service:'Check vehicle history',
      category:'history', infoUrl:'https://www.vinpie.com/partner-program',
      terms:'50% per report sale; cookie up to 90 days; monthly payout from €30; free registration; relevant automotive audience accepted.'},

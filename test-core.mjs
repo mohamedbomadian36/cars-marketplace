@@ -21,7 +21,7 @@ t('filter country+price', core.filterListings(cars,{country:'NL',priceMax:20000}
 t('filter km', core.filterListings(cars,{kmMax:60000}).length === 1);
 t('listing needs photo', core.validateListing({make:'VW',model:'Golf',year:2018,price:1,km:1,country:'NL',photos:[]}).length === 1);
 t('listing ok', core.validateListing({make:'VW',model:'Golf',year:2018,price:1,km:1,country:'NL',photos:['x']}).length === 0);
-t('partners 6 verified', core.PARTNERS.length===6 && core.PARTNERS.every(p=>p.infoUrl.startsWith('https://')));
+t('partners 12 verified', core.PARTNERS.length===12 && core.PARTNERS.every(p=>p.infoUrl.startsWith('https://')));
 t('affiliate fallback info not earning', core.affiliateUrl('carvertical',{}).tracked===false);
 t('affiliate saved link tracked', core.affiliateUrl('eurococ',{eurococ:'https://example.com/?a=1'}).tracked===true);
 t('affiliate rejects javascript', core.affiliateUrl('eurococ',{eurococ:'javascript:alert(1)'}).tracked===false);

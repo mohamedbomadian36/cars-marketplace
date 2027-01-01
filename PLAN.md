@@ -1,5 +1,5 @@
 # MecanoCars — European P2P Car Marketplace: plan + first deliverable
-Date: 2027-01-01 · Status: LOCAL ONLY, not deployed, no merge, main site untouched.
+Date: 2027-01-01 · Status: LIVE at https://cars-marketplace.pages.dev (separate Cloudflare Pages project, repo mohamedbomadian36/cars-marketplace). Main site untouched.
 
 ## 1. What exists today (inspected)
 - Main site: https://quant-extreme.pages.dev (Cloudflare Pages, MecanoData v116).
