@@ -2,6 +2,7 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const fail=(error,status=400)=>json({ok:false,error},status);
 const MAX_PHOTOS=8, MAX_IMAGE_BYTES=4*1024*1024;
 const ALLOWED_TYPES=new Set(["image/jpeg","image/png","image/webp"]);
+const EUROPE_COUNTRIES=new Set(["AL","AD","AT","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","SM","RS","SK","SI","ES","SE","CH","UA","GB","VA"]);
 const clean=(v,n=180)=>String(v??"").trim().slice(0,n);
 const validVin=v=>{v=String(v||"").toUpperCase().replace(/[\s-]/g,"");return !v||/^[A-HJ-NPR-Z0-9]{17}$/.test(v);};
 const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
@@ -36,7 +37,7 @@ async function handler({request,env}){
   const make=clean(b.make,60),model=clean(b.model,60),year=Number(b.year),price=Number(b.price),km=Number(b.km),country=clean(b.country,2).toUpperCase(),fuel=clean(b.fuel,20).toLowerCase(),gear=clean(b.gear,20).toLowerCase(),name=clean(b.seller?.name,100),type=b.seller?.type==="dealer"?"dealer":"private",email=clean(b.seller?.email,254).toLowerCase(),vin=clean(b.vin,17).toUpperCase(),description=clean(b.description,2500),photos=Array.isArray(b.photos)?b.photos:[];
   if(!make||!model||!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Make, model, seller name and valid seller email are required.");
   if(!Number.isInteger(year)||year<1950||year>new Date().getUTCFullYear()+1||!Number.isFinite(price)||price<=0||!Number.isFinite(km)||km<0)return fail("Check year, price and mileage.");
-  if(!/^[A-Z]{2}$/.test(country)||!["petrol","diesel","hybrid","electric","lpg"].includes(fuel)||!["manual","automatic"].includes(gear))return fail("Invalid country, fuel or gearbox.");
+  if(!EUROPE_COUNTRIES.has(country)||!["petrol","diesel","hybrid","electric","lpg"].includes(fuel)||!["manual","automatic"].includes(gear))return fail("Choose a supported European country and valid fuel/gearbox.");
   if(!validVin(vin))return fail("VIN must contain 17 valid characters; I, O and Q are not allowed.");
   if(!photos.length||photos.length>MAX_PHOTOS)return fail("Upload between 1 and 8 genuine car photos.");
   const hash=await ipHash(request),recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();
