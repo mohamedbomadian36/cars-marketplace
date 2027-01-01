@@ -24,15 +24,15 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Phase 2 — First real listings + moderation proof
 - Goal: a real seller lists a real car with photos, it is approved, visible on another device, buyer messages seller.
-- Next step: rotate ADMIN_TOKEN to a value Mohamed chooses (current generated value is unknown), then first real listing.
-- Who: Mohamed (choose token securely, list/approve) → Rosco verifies end-to-end.
-- Blocker: ADMIN_TOKEN usability, 0 real listings.
+- Next step: complete the first real listing proof using the rotated ADMIN_TOKEN: real seller, genuine car/photos, moderation approval, public visibility on another device, buyer-to-seller messaging, sold-state and report flow.
+- Who: Mohamed supplies the genuine listing and uses the secret in the admin page; Rosco verifies the end-to-end flow.
+- Blocker: no verified real listing has completed the full proof yet.
 
 ## Phase 3 — Seller/dealer recruitment NL/ES
 - Goal: small/medium garages and private sellers in Netherlands and Spain list real cars free.
-- Next step: Mohamed approves Dealer Batch 1 (docs/DEALER-TARGETS-BATCH1.md), then send via official contact pages.
-- Who: Rosco/ChatGPT prepare → Mohamed approves sending.
-- Blocker: none technical; needs approval per batch. No scraping of large portals.
+- Next step: wait for replies from the three contacts already approached; do not send further batches until Mohamed reviews results and approves the next batch.
+- Who: Mohamed/Rosco handle replies and follow-up; one follow-up maximum.
+- Blocker: awaiting dealer responses.
 
 ## Phase 4 — Partner approvals + tracking links
 - Goal: real referral links integrated with disclosure, commission only on partner-confirmed sales.
