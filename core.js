@@ -42,6 +42,17 @@
       return true;
     });
   }
+  function sortListings(list, mode) {
+    var out = (list || []).slice();
+    var by = {
+      'newest': function(a,b){ return String(b.created||'').localeCompare(String(a.created||'')); },
+      'price-asc': function(a,b){ return a.price - b.price; },
+      'price-desc': function(a,b){ return b.price - a.price; },
+      'year-desc': function(a,b){ return b.year - a.year; },
+      'km-asc': function(a,b){ return a.km - b.km; }
+    };
+    return out.sort(by[mode] || by.newest);
+  }
   function validateListing(c) {
     var errs = [];
     if (!c.make) errs.push('make');
@@ -115,7 +126,7 @@
       note:'Clicks earn €0. Only partner-confirmed purchases count.'};
   }
   var api = {validateVin:validateVin, commission:commission,
-    filterListings:filterListings, validateListing:validateListing,
+    filterListings:filterListings, sortListings:sortListings, validateListing:validateListing,
     PARTNERS:PARTNERS, partnerById:partnerById, affiliateUrl:affiliateUrl,
     clickRecord:clickRecord, commissionRecord:commissionRecord,
     affiliateTotals:affiliateTotals};

@@ -25,6 +25,11 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
   <p class="warn">PREVIEW — isolated marketplace. No fake listings: the marketplace
   starts empty and only shows cars real sellers add. Accounts/messages are stored on this
   device only until the isolated backend is approved.</p>
+  <nav style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px">
+    <a href="listings.html" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#fff;color:#10543b;font-weight:800;text-decoration:none">🚗 Cars for sale — view all listings</a>
+    <a href="#sell" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none">➕ Sell your car</a>
+    <a href="#partnerServices" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none">🤝 Partner services</a>
+  </nav>
   <label>Language
     <select id="lang">
       <option value="en">English</option><option value="nl">Nederlands</option>
@@ -46,6 +51,7 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
 
 <section>
   <h2 data-i="search">Search cars</h2>
+  <p><a href="listings.html" style="font-weight:800;color:#176b4b">🚗 Open the full Cars for sale list →</a></p>
   <input id="fMake" placeholder="Make (e.g. Volkswagen)">
   <input id="fModel" placeholder="Model (e.g. Golf)">
   <select id="fCountry"><option value="">All countries</option></select>
@@ -58,7 +64,7 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
   <div id="results"></div>
 </section>
 
-<section>
+<section id="sell">
   <h2 data-i="sell">Sell your car</h2>
   <input id="cMake" placeholder="Make *"><input id="cModel" placeholder="Model *">
   <input id="cYear" type="number" placeholder="Year *">

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cars for sale — MecanoCars marketplace</title>
+<meta name="description" content="Browse cars for sale across Europe from private sellers and dealers on MecanoCars.">
+<style>
+:root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:24px max(22px,calc((100vw - 1120px)/2));background:linear-gradient(125deg,#102d20,#176b4b);color:#fff}
+header h1{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-1px}header p{margin:4px 0 14px;color:#e0eee5}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav a{min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none}
+nav a.active{background:#fff;color:var(--green-dark)}
+main{max-width:1120px;margin:22px auto;padding:0 18px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+h2{margin:0 0 6px;font-size:22px;letter-spacing:-.5px}.muted{color:var(--muted);font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #d5dfd8;border-radius:9px;padding:11px 12px;min-height:48px;width:100%}
+button{border:0;border-radius:9px;padding:12px 16px;min-height:48px;background:var(--green);color:#fff;font-weight:750;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:#fbeceb;color:#a33b35}button.ghost{background:#e7f2eb;color:var(--green-dark);border:1px solid var(--green)}
+#count{font-size:17px;font-weight:850;margin:4px 0}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff;overflow-wrap:anywhere}
+.card img.main{width:100%;height:220px;object-fit:cover;border-radius:10px}
+.card .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.card .thumbs img{width:72px;height:54px;object-fit:cover;border-radius:7px;cursor:pointer}
+.card h3{margin:10px 0 2px;font-size:18px}.price{font-size:23px;font-weight:850;color:var(--green);margin:4px 0}
+.specs{color:var(--muted);font-size:13px}.detail{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.partnerBtn{display:block;min-height:48px;margin:8px 0;padding:12px;font-weight:700;background:#e7f2eb;color:#10543b;border:1px solid #176b4b;border-radius:9px;text-decoration:none}
+#empty{text-align:center;padding:34px 18px}#empty .big{font-size:40px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:12px 20px;border-radius:9px;background:var(--green);color:#fff;font-weight:800;text-decoration:none;margin-top:12px}
+footer{max-width:1120px;margin:0 auto 30px;padding:16px 18px;color:var(--muted);font-size:12px}
+@media(max-width:680px){#grid{grid-template-columns:1fr}header{padding:20px 16px}.panel{padding:16px}}
+</style></head>
+<body>
+<header>
+  <h1>🚗 Cars for sale</h1>
+  <p>All available cars on the MecanoCars marketplace — private sellers &amp; dealers across Europe.</p>
+  <nav>
+    <a href="listings.html" class="active">🚗 Cars for sale</a>
+    <a href="index.html#sell">➕ Sell your car</a>
+    <a href="index.html">🏠 Marketplace home</a>
+    <a href="index.html#partnerServices">🤝 Partner services</a>
+  </nav>
+</header>
+<main>
+  <section class="panel">
+    <h2>Marketplace listings</h2>
+    <p id="count">Loading…</p>
+    <p class="muted">Only real cars added by real sellers are shown — no fake listings. Seller-declared data unless RDW-verified.
+    Note: until the isolated backend is approved, listings are stored on the seller's device, so a car published on
+    another phone/computer does not appear here yet.</p>
+    <div class="filters">
+      <input id="fMake" placeholder="Make (e.g. Volkswagen)">
+      <input id="fModel" placeholder="Model (e.g. Golf)">
+      <select id="fCountry"><option value="">All countries</option></select>
+      <select id="fFuel"><option value="">Any fuel</option><option>petrol</option><option>diesel</option>
+        <option>hybrid</option><option>electric</option><option>lpg</option></select>
+      <input id="fYearMin" type="number" placeholder="Year from">
+      <input id="fPriceMax" type="number" placeholder="Max price €">
+      <input id="fKmMax" type="number" placeholder="Max km">
+      <select id="fSort">
+        <option value="newest">Sort: newest first</option>
+        <option value="price-asc">Sort: price low → high</option>
+        <option value="price-desc">Sort: price high → low</option>
+        <option value="year-desc">Sort: year newest</option>
+        <option value="km-asc">Sort: mileage lowest</option>
+      </select>
+    </div>
+    <button id="apply">Show cars</button>
+    <button id="reset" class="ghost">Reset filters</button>
+  </section>
+  <section class="panel">
+    <div id="grid"></div>
+    <div id="empty" hidden>
+      <div class="big">🚗</div>
+      <h2>No cars for sale yet</h2>
+      <p class="muted">The marketplace starts empty on purpose — we never invent listings.
+      Be the first real seller: add your car with genuine photos.</p>
+      <a class="cta" href="index.html#sell">➕ Sell your car</a>
+    </div>
+  </section>
+</main>
+<footer>Affiliate disclosure: partner-service links may earn the marketplace a commission after partner approval;
+a click alone earns €0. Verified OEM = 0.</footer>
+<script src="core.js"></script><script src="listings.js"></script>
+</body></html>

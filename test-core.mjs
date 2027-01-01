@@ -30,5 +30,9 @@ t('commission needs confirmation ref', core.commissionRecord('eurococ',20,'')===
 t('commission confirmed ok', core.commissionRecord('eurococ',20,'ORD-1').amountEur===20);
 const tot=core.affiliateTotals([core.clickRecord('eurococ','x',null,true)], [core.commissionRecord('eurococ',20,'ORD-1')]);
 t('totals clicks vs confirmed separate', tot.clicks===1 && tot.confirmedCommissionEur===20);
+t('sort price asc', core.sortListings(cars,'price-asc')[0].model==='Polo');
+t('sort price desc', core.sortListings(cars,'price-desc')[0].model==='Golf');
+t('sort km asc', core.sortListings(cars,'km-asc')[0].model==='Clio');
+t('sort does not mutate', cars[0].model==='Golf');
 console.log(`${pass}/${pass+fail} tests passed`);
 process.exit(fail ? 1 : 0);
