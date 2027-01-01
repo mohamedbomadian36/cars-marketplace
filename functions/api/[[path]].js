@@ -107,6 +107,14 @@ async function handler({request,env}){
   await env.DB.prepare("INSERT INTO listing_reports(id,listing_id,reporter_id,reason,details) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),listingId,user.id,reason,details).run();
   return json({ok:true,message:"Thank you. Your report has been sent to the moderation team."},201);
  }
+ const reportAction=/^admin\/reports\/([a-f0-9-]+)\/(reviewed|dismissed)$/.exec(path);
+ if(reportAction&&request.method==="POST"){
+  if(!isAdmin(request,env))return fail("Unauthorized.",401);
+  const status=reportAction[2];
+  const r=await env.DB.prepare("UPDATE listing_reports SET status=? WHERE id=? AND status='open'").bind(status,reportAction[1]).run();
+  if(!r.meta?.changes)return fail("Open report not found.",404);
+  return json({ok:true,id:reportAction[1],status});
+ }
  if(path==="admin/reports"&&request.method==="GET"){
   if(!isAdmin(request,env))return fail("Unauthorized.",401);
   const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.reason,r.details,r.status,r.created_at,u.name AS reporter_name,u.email AS reporter_email,l.make,l.model,l.country,l.city FROM listing_reports r JOIN users u ON u.id=r.reporter_id JOIN listings l ON l.id=r.listing_id WHERE r.status='open' ORDER BY r.created_at ASC LIMIT 100").all();
