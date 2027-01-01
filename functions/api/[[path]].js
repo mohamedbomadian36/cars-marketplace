@@ -94,6 +94,19 @@ async function handler({request,env}){
   }catch(e){await Promise.all(keys.map(k=>env.PHOTOS.delete(k)));return fail(e.message||"Could not save listing.");}
   return json({ok:true,id,status:"pending",message:"Submitted and waiting for moderation."},201);
  }
+ if(path==="my-listings"&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to view your listings.",401);
+  if(!["private","dealer"].includes(user.account_type))return json({ok:true,listings:[]});
+  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,city,fuel,gear,description,status,created_at,photos_json FROM listings WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+  return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k)),photos_json:undefined}))});
+ }
+ const ownerAction=/^listings\/([a-f0-9-]+)\/sold$/.exec(path);
+ if(ownerAction&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to manage your listings.",401);
+  const r=await env.DB.prepare("UPDATE listings SET status='sold',reviewed_at=datetime('now') WHERE id=? AND user_id=? AND status='approved'").bind(ownerAction[1],user.id).run();
+  if(!r.meta?.changes)return fail("This listing is not available to mark as sold.",404);
+  return json({ok:true,id:ownerAction[1],status:"sold"});
+ }
  if(path==="inbox"&&request.method==="GET"){
   const user=await getUser(request,env);if(!user)return fail("Sign in to view your messages.",401);
   const rows=await env.DB.prepare("SELECT c.id,c.listing_id,c.created_at,l.make,l.model,l.year,l.photos_json,CASE WHEN c.buyer_id=? THEN s.name ELSE b.name END AS other_name,CASE WHEN c.buyer_id=? THEN 'seller' ELSE 'buyer' END AS other_role,(SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,(SELECT created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_at FROM conversations c JOIN listings l ON l.id=c.listing_id JOIN users b ON b.id=c.buyer_id JOIN users s ON s.id=c.seller_id WHERE c.buyer_id=? OR c.seller_id=? ORDER BY COALESCE(last_at,c.created_at) DESC LIMIT 100").bind(user.id,user.id,user.id,user.id).all();
