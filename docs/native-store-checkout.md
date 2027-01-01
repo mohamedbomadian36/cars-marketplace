@@ -6,6 +6,9 @@
 - `store.js`: product search, category filter, and add-to-cart interactions.
 - `cart.html` / `cart.js`: in-site cart review, quantity editing, removal, and a fail-closed checkout action.
 - `GET /api/store/products`: returns active, in-stock native merchant products from D1.
+- `GET /api/store/products?mine=1`: seller-only inventory and moderation status view.
+- `PUT /api/store/products?id=<id>`: owner-only product editing; edits return to moderation.
+- Seller lifecycle actions: pause an active listing, resume a paused listing, or withdraw an owned draft/active/paused product.
 - `migrations/0005_native_store.sql`: native product, order, order-item, and payment-event schema.
 - `POST /api/checkout/session`: explicit disabled gate. It never creates a charge or claims checkout succeeded.
 - Homepage navigation now makes the MecanoCars native store the primary path. Amazon affiliate searches are inside an optional disclosure.
