@@ -34,10 +34,12 @@ export async function onRequestGet({ request, env }) {
       const rows = await env.DB.prepare("SELECT id,title,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,stock_quantity,seller_id,created_at FROM store_products WHERE status='draft' ORDER BY created_at ASC LIMIT 100").all();
       return json({ ok: true, products: rows.results || [] });
     }
-    if (url.searchParams.get("admin") === "pending") {
-      if (!isAdmin(request, env)) return json({ ok: false, error: "Unauthorized." }, 401);
-      const rows = await env.DB.prepare("SELECT id,title,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,stock_quantity,seller_id,created_at FROM store_products WHERE status='draft' ORDER BY created_at ASC LIMIT 100").all();
-      return json({ ok: true, products: rows.results || [] });
+    if (url.searchParams.get("mine") === "1") {
+      const user = await currentUser(request, env);
+      if (!user) return json({ ok: false, error: "Sign in to view your products." }, 401);
+      const rows = await env.DB.prepare("SELECT id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,stock_quantity,images_json,status,created_at,updated_at FROM store_products WHERE seller_id=? AND status!='removed' ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();
+      const products = (rows.results || []).map(row => { let images=[]; try { images=JSON.parse(row.images_json||"[]"); } catch {} return {...row,image_url:Array.isArray(images)?images[0]||"":""}; });
+      return json({ ok: true, products });
     }
     const vin = clean(url.searchParams.get("vin"), 32).toUpperCase();
     if (vin) {
@@ -117,4 +119,31 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "Could not publish product. Please try again." }, 500);
   }
+}
+
+export async function onRequestPut({ request, env }) {
+  if (!env.DB) return json({ ok: false, error: "Store database is unavailable." }, 503);
+  try {
+    await ensureStore(env);
+    const user = await currentUser(request, env);
+    if (!user) return json({ ok: false, error: "Sign in to edit products." }, 401);
+    if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
+    const url = new URL(request.url);
+    const id = clean(url.searchParams.get("id"), 64);
+    if (!/^[a-f0-9-]{36}$/i.test(id)) return json({ ok: false, error: "Invalid product ID." }, 400);
+    const existing = await env.DB.prepare("SELECT id,status FROM store_products WHERE id=? AND seller_id=?").bind(id, user.id).first();
+    if (!existing || existing.status === "removed") return json({ ok: false, error: "Product not found." }, 404);
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid product details." }, 400); }
+    const title=clean(body.title,160),description=clean(body.description,5000),category=clean(body.category,80),brand=clean(body.brand,100),sku=clean(body.sku,80),oe=clean(body.oeReference,100),make=clean(body.make,60),model=clean(body.model,60),engine=clean(body.engineCode,60);
+    const price=Number(body.price),stock=Number(body.stock),yearFrom=body.yearFrom?Number(body.yearFrom):null,yearTo=body.yearTo?Number(body.yearTo):null,image=clean(body.imageUrl,500);
+    if(title.length<3||!["Diagnostics","Mechanic tools","Spare parts","Accessories"].includes(category))return json({ok:false,error:"Enter a product title and valid category."},400);
+    if(!Number.isFinite(price)||price<=0||price>1000000||!Number.isInteger(stock)||stock<0||stock>100000)return json({ok:false,error:"Enter a valid EUR price and stock quantity."},400);
+    if(yearFrom&&(!Number.isInteger(yearFrom)||yearFrom<1950||yearFrom>2100))return json({ok:false,error:"Invalid first model year."},400);
+    if(yearTo&&(!Number.isInteger(yearTo)||yearTo<1950||yearTo>2100||(yearFrom&&yearTo<yearFrom)))return json({ok:false,error:"Invalid last model year."},400);
+    if(image&&!/^https:\/\//i.test(image))return json({ok:false,error:"Product image must use HTTPS."},400);
+    await env.DB.prepare("UPDATE store_products SET title=?,description=?,category=?,brand=?,sku=?,oe_reference=?,make=?,model=?,year_from=?,year_to=?,engine_code=?,price_cents=?,stock_quantity=?,images_json=?,status='draft',updated_at=datetime('now') WHERE id=? AND seller_id=?")
+      .bind(title,description,category,brand,sku,oe,make,model,yearFrom,yearTo,engine,Math.round(price*100),stock,JSON.stringify(image?[image]:[]),id,user.id).run();
+    return json({ok:true,id,status:"pending_review",message:"Changes saved and sent for moderation again."});
+  } catch { return json({ok:false,error:"Could not update product. Please try again."},500); }
 }
