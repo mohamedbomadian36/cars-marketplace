@@ -82,7 +82,7 @@
      terms:'Commission per order via partner code in link (?partner=YOURCODE, no cookies); amount/payout agreed on activation.'},
     {id:'wijkopenautos', name:'wijkopenautos.nl', service:'Sell your car to a buyer (NL)',
      category:'sell-to-buyer', infoUrl:'https://www.wijkopenautos.nl/affiliate-en/',
-     terms:'Success-based commission on every referred car sold; amount by agreement (contact affiliate@auto1.com); banners/widgets/text links. Cookie duration not stated on official page.'},
+     terms:'€100 per valid booking on Awin listing (customer completes appointment and sells car); 30-day cookie. Direct partner page also offers custom terms.'},
     {id:'webuyanycar', name:'webuyanycar (UK)', service:'Sell your car to a buyer (UK)',
      category:'sell-to-buyer', infoUrl:'https://www.webuyanycar.com/we-buy-any-car-uk-affiliate-programme/',
      terms:'CPA commission when a referred customer sells their car; programme via Rakuten; brand-term bidding prohibited.'},
