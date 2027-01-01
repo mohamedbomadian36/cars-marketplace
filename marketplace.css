@@ -37,3 +37,13 @@
 .vr-inputline button,.vr-provider-button{min-height:48px}
 .vr-emission-bars{opacity:.45;filter:saturate(.35)}
 .vr-inputline input:focus-visible,.vr-inputline button:focus-visible,.vr-provider-button:focus-visible{outline:3px solid #23865f;outline-offset:2px}
+
+/* Amazon car-parts referral section */
+.partsbox{border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px;box-shadow:var(--shadow)}
+.partswarn{color:var(--muted);line-height:1.7;margin:0 0 16px}
+.partslist{display:grid;gap:10px}
+.partlink{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;padding:12px 16px;border:1px solid #dce9df;border-radius:12px;background:#eff6f0;color:var(--green2);text-decoration:none;font-weight:800;box-sizing:border-box}
+.partlink span:last-child{font-size:13px;font-weight:700;white-space:nowrap}
+.partlink:hover{background:#e2f0e5}
+.partlink:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media(max-width:540px){.partsbox{padding:16px}.partlink{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}}
