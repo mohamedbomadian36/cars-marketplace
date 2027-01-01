@@ -84,19 +84,22 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
  "catalogue.html")+f'''
 <section class="cathead"><span class="kicker">MecanoCars catalogue</span><h1>Auto onderdelen, OBD2 &amp; gereedschap</h1>
 <p>{len(entries)} keuzes om te vergelijken op Amazon.nl — remblokken, oliefilters, OBD2 scanners, doppensets en meer. Car parts, diagnostics, tools and accessories.</p>{DISC}</section>
-<section class="fitment-finder" aria-labelledby="fitmentTitle">
-<div><span class="kicker">Parts finder</span><h2 id="fitmentTitle">Find parts for your exact car</h2>
-<p>Build a targeted Amazon.nl search using your vehicle details. This is a search helper, not a compatibility check.</p></div>
-<form id="fitmentForm" class="fitment-form">
-<label>Make <input name="make" autocomplete="off" placeholder="e.g. Mercedes-Benz" required></label>
-<label>Model <input name="model" autocomplete="off" placeholder="e.g. Sprinter" required></label>
-<label>Year <input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 2019" required></label>
-<label>Engine / code <input name="engine" autocomplete="off" placeholder="e.g. 2.2 CDI / OM651"></label>
-<label>Part or OE number <input name="part" autocomplete="off" placeholder="e.g. brake pads / OE number" required></label>
-<button class="fitment-submit" type="submit">Search matching parts on Amazon.nl ↗</button>
-</form>
-<p class="fitment-warning">Important: Amazon search results do not prove fitment. Before purchase, confirm the exact OE number and compatibility with the seller or manufacturer. No vehicle compatibility is claimed by MecanoCars.</p>
-<p id="fitmentStatus" class="fitment-status" role="status" aria-live="polite"></p>
+<section class="vehicle-parts" aria-labelledby="vehiclePartsTitle">
+  <div class="parts-alert"><strong>Important:</strong> Select your exact vehicle before searching. Search results do not guarantee compatibility. Always confirm the OE number.</div>
+  <div class="vehicle-parts-layout">
+    <div class="vehicle-picker"><h2 id="vehiclePartsTitle">Find car parts for your vehicle</h2><p class="parts-muted">Choose your vehicle details to build a more precise parts search.</p>
+      <form id="fitmentForm"><div class="reg-search"><label for="vehicleReg">Search by registration number</label><div class="reg-row"><span class="reg-country">NL</span><input id="vehicleReg" name="reg" placeholder="Enter registration (optional)" autocomplete="off" maxlength="12"><span class="reg-note">Registration lookup not connected</span></div></div>
+      <p class="parts-step">1 <span>Select make</span></p><select id="vehicleMake" name="make" required><option value="">Select make</option>{make_options}</select>
+      <p class="parts-step">2 <span>Select model</span></p><input id="vehicleModel" name="model" placeholder="Enter exact model (e.g. Sprinter)" autocomplete="off" required>
+      <p class="parts-step">3 <span>Select engine</span></p><input id="vehicleEngine" name="engine" placeholder="Engine / code (e.g. OM651, 2.2 CDI)" autocomplete="off">
+      <p class="parts-step">4 <span>Year</span></p><select id="vehicleYear" name="year" required><option value="">Select year</option>{year_options}</select>
+      <label class="part-number-label" for="vehiclePart">Part name or OE number</label><input id="vehiclePart" name="part" placeholder="e.g. brake pads / OE number" required>
+      <button class="fitment-submit" type="submit">Search parts</button></form>
+      <p class="fitment-warning">Vehicle selection helps narrow the search only. It does not confirm fitment. Verify the OE number with the seller or manufacturer before ordering.</p><p id="fitmentStatus" class="fitment-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="vehicle-parts-promo" aria-hidden="true"><div class="brake-art"><span>◉</span><i></i><b></b></div><h3>Find the right part for your car</h3><p>Search by vehicle details, part name or original equipment number.</p></div>
+  </div>
+  <h2 class="parts-category-title">Choose a car parts category</h2><div class="parts-categories">{part_categories}</div>
 </section>
 <div class="catgrid">{catcards}</div>
 {rows}
