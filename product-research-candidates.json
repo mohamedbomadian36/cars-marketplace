@@ -74,6 +74,126 @@
           "supports": "Search result shows a LAUNCH CR529 listing at Amazon.nl, but does not expose a matching ASIN."
         }
       ]
+    },
+    {
+      "id": "launch-crp123e-v3-research",
+      "brand": "LAUNCH",
+      "model": "CRP123E V3.0",
+      "category": "diagnostics",
+      "title": "LAUNCH CRP123E V3.0 OBD2 Scanner",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/c/merk~23941754",
+          "supports": "Search result surfaced an Amazon.nl listing for the LAUNCH CRP123E V3.0; exact ASIN and image not exposed."
+        }
+      ]
+    },
+    {
+      "id": "launch-crp123x-research",
+      "brand": "LAUNCH",
+      "model": "CRP123X",
+      "category": "diagnostics",
+      "title": "Launch CRP123X OBD2 Automotive Diagnostic Scanner",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/r/auto_diagnose_software/?deals=true",
+          "supports": "Search result surfaced an Amazon.nl listing and a comparison-site price snapshot (€159.41); price is not verified on Amazon and is intentionally not stored as catalogue pricing."
+        }
+      ]
+    },
+    {
+      "id": "launch-cr3008-plus-research",
+      "brand": "LAUNCH",
+      "model": "CR3008 Plus",
+      "category": "diagnostics",
+      "title": "LAUNCH CR3008 Plus OBD2 Diagnostic Scanner",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/r/auto_diagnose_software/?deals=true",
+          "supports": "Search result surfaced an Amazon.nl listing; exact ASIN and product image not exposed."
+        }
+      ]
+    },
+    {
+      "id": "autel-md906pro-research",
+      "brand": "Autel",
+      "model": "MaxiDIAG MD906Pro",
+      "category": "diagnostics",
+      "title": "Autel MaxiDIAG MD906Pro OBD2 Diagnostic Scanner",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/r/auto_diagnose_software/?deals=true",
+          "supports": "Search result surfaced an Amazon.nl listing; exact ASIN and image not exposed."
+        }
+      ]
+    },
+    {
+      "id": "ancel-vd500-research",
+      "brand": "ANCEL",
+      "model": "VD500",
+      "category": "diagnostics",
+      "title": "ANCEL VD500 OBD2 Diagnostic Scanner",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/autos_6158030_6283055/r/diagnose_apparaat_auto/",
+          "supports": "Search result surfaced an Amazon.nl listing; exact ASIN and image not exposed."
+        }
+      ]
+    },
+    {
+      "id": "vgate-vlinker-fd-research",
+      "brand": "Vgate",
+      "model": "vLinker FD",
+      "category": "diagnostics",
+      "title": "Vgate OBDII Bluetooth vLinker FD",
+      "asin": null,
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "amazon_nl_listing_seen_asin_and_image_pending",
+      "evidence": [
+        {
+          "url": "https://www.beslist.nl/products/autos/c/merk~23950694",
+          "supports": "Search result surfaced an Amazon.nl listing; exact ASIN and image not exposed."
+        }
+      ]
     }
   ]
 }
