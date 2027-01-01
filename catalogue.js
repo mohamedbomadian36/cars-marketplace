@@ -29,6 +29,40 @@
     search.value='';if(sub)sub.value='';if(kind)kind.value='';if(sort)sort.value='';apply();search.focus();
   });
   apply();
+  var makeSelect=document.getElementById('vehicleMake');
+  var yearSelect=document.getElementById('vehicleYear');
+  var modelInput=document.getElementById('vehicleModel');
+  var modelList=document.getElementById('vehicleModels');
+  var modelStatus=document.getElementById('vehicleModelStatus');
+  var modelRequest=0;
+  function loadVehicleModels(){
+    if(!makeSelect||!yearSelect||!modelInput||!modelList)return;
+    var make=makeSelect.value, year=yearSelect.value, request=++modelRequest;
+    modelList.innerHTML=''; modelInput.value='';
+    if(!make||!year){if(modelStatus)modelStatus.textContent='Choose make and year to load available models.';return;}
+    if(modelStatus)modelStatus.textContent='Loading model names from NHTSA vPIC…';
+    var url='https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/'+encodeURIComponent(make)+'/modelyear/'+encodeURIComponent(year)+'?format=json';
+    fetch(url,{headers:{Accept:'application/json'}}).then(function(response){
+      if(!response.ok)throw new Error('Vehicle data service returned '+response.status);
+      return response.json();
+    }).then(function(data){
+      if(request!==modelRequest)return;
+      var results=Array.isArray(data.Results)?data.Results:[];
+      var seen={};
+      results.forEach(function(item){
+        var name=String(item.Model_Name||'').trim();
+        if(name&&!seen[name.toLowerCase()]){seen[name.toLowerCase()]=true;var option=document.createElement('option');option.value=name;modelList.appendChild(option);}
+      });
+      if(modelStatus)modelStatus.textContent=results.length
+        ? modelList.children.length+' model names loaded from NHTSA vPIC. If your exact EU model is missing, type it manually.'
+        : 'No models returned for this make/year. You can still type the exact model manually.';
+    }).catch(function(){
+      if(request!==modelRequest)return;
+      if(modelStatus)modelStatus.textContent='Vehicle model data is temporarily unavailable. You can type the exact model manually.';
+    });
+  }
+  if(makeSelect)makeSelect.addEventListener('change',loadVehicleModels);
+  if(yearSelect)yearSelect.addEventListener('change',loadVehicleModels);
   var fitment=document.getElementById('fitmentForm');
   if(fitment)fitment.addEventListener('submit',function(event){
     event.preventDefault();
