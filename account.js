@@ -18,7 +18,7 @@
   e.preventDefault();const button=storeForm.querySelector('button[type="submit"]'),msg=$('storeProductMsg');
   const payload={title:$('spTitle').value,category:$('spCategory').value,brand:$('spBrand').value,sku:$('spSku').value,oeReference:$('spOe').value,description:$('spDescription').value,make:$('spMake').value,model:$('spModel').value,yearFrom:$('spYearFrom').value,yearTo:$('spYearTo').value,engineCode:$('spEngine').value,price:$('spPrice').value,stock:$('spStock').value,imageUrl:$('spImage').value};
   button.disabled=true;msg.textContent='Publishing product…';
-  try{const d=await call('store/products',{method:'POST',body:JSON.stringify(payload)});msg.textContent=d.message||'Product published.';storeForm.reset();}
+  try{const d=await call('store/products',{method:'POST',body:JSON.stringify(payload)});msg.textContent=d.message||'Product submitted for moderation.';storeForm.reset();}
   catch(err){msg.textContent=err.message;}
   finally{button.disabled=false;}
  });
