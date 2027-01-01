@@ -87,8 +87,11 @@ batches of up to 10 ASINs. Credentials are never sent to the browser.
 
 Before enabling it, all of the following are required:
 
-1. The Amazon Associates account must be fully accepted and the primary
-   account owner must register the Creators API application.
+1. The Amazon Associates account must be fully accepted. Amazon's current
+   Creators API onboarding says API access requires qualifying sales in the
+   preceding 30 days; check the current eligibility shown in Associates
+   Central. The primary account owner must register the Creators API app.
+   Official guide: https://affiliate-program.amazon.com/creatorsapi/docs/en-us/onboarding/register-for-creators-api
 2. Add Cloudflare Pages secrets `AMAZON_CREATORS_CLIENT_ID`,
    `AMAZON_CREATORS_CLIENT_SECRET`, and `AMAZON_PARTNER_TAG` (the
    Netherlands tag is `mecanocarseu-21`).
