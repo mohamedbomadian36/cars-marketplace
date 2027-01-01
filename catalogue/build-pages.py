@@ -75,6 +75,11 @@ for cat, path, title, desc, icon, kw in CATS:
 catcards="".join(
  f'<a class="catcard" href="{path}"><span class="picon">{icon}</span><h3>{esc(cat)}</h3><p>{counts[cat]} keuzes · {esc(kw)}</p><span class="textlink">Bekijk categorie →</span></a>'
  for cat,path,_,_,icon,kw in CATS)
+makes=["Abarth","Alfa Romeo","Audi","BMW","Citroën","Dacia","Fiat","Ford","Honda","Hyundai","Iveco","Jaguar","Jeep","Kia","Land Rover","Lexus","MAN","Mazda","Mercedes-Benz","MINI","Mitsubishi","Nissan","Opel","Peugeot","Porsche","Renault","SEAT","Škoda","Smart","Subaru","Suzuki","Tesla","Toyota","Volkswagen","Volvo"]
+make_options="".join(f'<option>{esc(make)}</option>' for make in makes)
+year_options="".join(f'<option value="{year}">{year}</option>' for year in range(2027,1991,-1))
+parts=[("Brake discs","◉"),("Brake pads","◈"),("Brake caliper","⚙"),("Drum brake","◎"),("ABS sensor","⌁"),("Brake caliper repair kit","⚒"),("Oil filter","◉"),("Air filter","▤"),("Timing belt kit","⟳"),("Clutch kit","⚙"),("Shock absorber","↕"),("Alternator","⚡")]
+part_categories="".join(f'<button type="button" data-part="{esc(name)}">{icon} <span>{esc(name)}</span></button>' for name,icon in parts)
 rows=""
 for cat,path,title,desc,icon,kw in CATS:
     items=[e for e in entries if e["category"]==cat][:10]
