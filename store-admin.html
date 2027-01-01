@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Store moderation — MecanoCars</title><link rel="stylesheet" href="marketplace.css"></head><body>
+<header class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="store.html">Store</a><a href="account.html">Account</a></nav></div></header>
+<main class="shell" style="max-width:900px;padding:48px 20px"><span class="eyebrow">RESTRICTED ADMIN TOOL</span><h1>Product moderation</h1><p>Only administrators with the Cloudflare ADMIN_TOKEN can review product submissions. The token is held in this page's memory only and is not saved.</p>
+<form id="adminLogin" class="filterpanel"><label for="adminToken">Admin token</label><input id="adminToken" type="password" autocomplete="off" required><button class="btn" type="submit">Load pending products</button></form>
+<p id="adminStatus" role="status" aria-live="polite"></p><section id="pendingProducts" class="store-grid"></section></main>
+<script src="store-admin.js"></script></body></html>
