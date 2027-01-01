@@ -35,7 +35,7 @@ export async function onRequestGet({ request, env }) {
     const oe = clean(url.searchParams.get("oeReference"), 100);
     const yearRaw = clean(url.searchParams.get("year"), 4);
     const year = yearRaw ? Number(yearRaw) : null;
-    if (yearRaw && (!/^\\d{4}$/.test(yearRaw) || !Number.isInteger(year) || year < 1950 || year > 2100)) return json({ ok: false, code: "invalid_year", error: "Enter a valid model year between 1950 and 2100." }, 400);
+    if (yearRaw && (!/^[0-9]{4}$/.test(yearRaw) || !Number.isInteger(year) || year < 1950 || year > 2100)) return json({ ok: false, code: "invalid_year", error: "Enter a valid model year between 1950 and 2100." }, 400);
     const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 24));
     let sql = "SELECT id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,created_at FROM store_products WHERE status='active' AND stock_quantity>0";
     const args = [];
