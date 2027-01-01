@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MecanoCars — European car marketplace </title>
+<title>MecanoCars — Free European car marketplace </title>
 <style>
 :root{color-scheme:light;--ink:#17231d;--muted:#64736a;--line:#dfe8e1;--bg:#f4f7f4;--green:#176b4b;--green-dark:#10543b;--white:#fff;--shadow:0 10px 30px rgba(20,45,31,.08)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -22,14 +22,11 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
 <header>
   <h1>🚗 MecanoCars</h1>
   <p id="tagline">Buy &amp; sell cars across Europe — private sellers &amp; dealers.</p>
-  <p class="warn">Shared marketplace — no fake listings. Cars submitted by real sellers
-  are reviewed before they appear publicly. Your seller profile is saved on this device;
-  submitted listings and their photos are stored in the shared marketplace backend.</p>
+  <p class="warn">Free European car marketplace. Real seller listings only; each new listing is reviewed before appearing publicly. No listing fees and no commission on vehicle sales at launch.</p>
   <nav style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px">
     <a href="listings.html" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#fff;color:#10543b;font-weight:800;text-decoration:none">🚗 Cars for sale — view all listings</a>
     <a href="#sell" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none">➕ Sell your car</a>
-    <a href="#partnerServices" style="min-height:48px;display:inline-flex;align-items:center;padding:12px 18px;border-radius:9px;background:#ffffff1c;border:1px solid #ffffff45;color:#fff;font-weight:750;text-decoration:none">🤝 Partner services</a>
-  </nav>
+    </nav>
   <label>Language
     <select id="lang">
       <option value="en">English</option><option value="nl">Nederlands</option>
@@ -88,106 +85,6 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}#re
 </section>
 
 
-<section id="partnerServices">
-  <h2>Automotive partner services</h2>
-  <p>Useful services for buyers and sellers. Automano is approved and its partner link is active (40% commission, 60-day cookie). EUROCOC, carVertical, CertifyCar, VehicleScore and Motorscan applications are pending review; other partners are not yet joined. Commission counts only after a partner confirms a completed purchase — clicks earn €0.</p>
-  <div id="partnerGrid">
-    <article class="card">
-      <div>Vehicle history report — carVertical</div>
-      <p>Check available vehicle-history information before buying. Affiliate application is pending; this button opens the official partner application.</p>
-      <a data-partner="carvertical" href="https://www.carvertical.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to carVertical affiliate program ↗</a>
-      <small>Verified 2027-01-01: commission/report, rate on joining, 90-day cookie, monthly payout from €50. Tracking: not connected</small>
-    </article>
-    <article class="card">
-      <div>Certificate of Conformity — EUROCOC</div>
-      <p>COC documents can help with cross-border registration in Europe. Affiliate application is pending.</p>
-      <a data-partner="eurococ" href="https://www.eurococ.eu/en/affiliate/" target="_blank" rel="noopener noreferrer">Apply to EUROCOC affiliate program ↗</a>
-      <small>Verified 2027-01-01: up to €20/sale, 60-day cookie, free, min payout €100. Tracking: not connected</small>
-    </article>
-    <article class="card">
-      <div>Independent vehicle inspection — CertifyCar</div>
-      <p>Refer buyers who need an independent inspection. Partner code and commission are agreed after approval.</p>
-      <a data-partner="certifycar" href="https://certifycar.eu/en/affiliate-partners/" target="_blank" rel="noopener noreferrer">Apply to CertifyCar partner program ↗</a>
-      <small>Verified 2027-01-01: commission/order via ?partner=CODE (no cookies), amount on activation. Tracking: not connected</small>
-    </article>
-    <article class="card">
-      <div>Car parts — Euro Car Parts</div>
-      <p>Relevant parts shopping for customers in the UK and Ireland. Availability and terms depend on the buyer's market.</p>
-      <a data-partner="eurocarparts" href="https://www.eurocarparts.com/affiliate-program" target="_blank" rel="noopener noreferrer">Apply to Euro Car Parts affiliate program ↗</a>
-      <small>Verified 2027-01-01: commission/sale via Awin, free to join, approval required. Tracking: not connected</small>
-    </article>
-    <article class="card">
-      <div>Sell to a buyer (NL) — wijkopenautos.nl</div>
-      <p>Alternative for sellers who want a quick sale to a professional buyer in the Netherlands.</p>
-      <a data-partner="wijkopenautos" href="https://www.wijkopenautos.nl/affiliate-en/" target="_blank" rel="noopener noreferrer">Apply to wijkopenautos.nl partner program ↗</a>
-      <small>Verified 2027-01-01: €100 per valid booking that ends in a sale (Awin listing); 30-day cookie. Application emailed, reply pending. Tracking: not connected</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — VINpie</div>
-      <p>Global vehicle-history checks for buyers. Free affiliate registration; partner link is issued after signup.</p>
-      <a data-partner="vinpie" href="https://www.vinpie.com/partner-program" target="_blank" rel="noopener noreferrer">Join VINpie affiliate program ↗</a>
-      <small>Official terms: 50% per sale, cookie up to 90 days, monthly payouts from €30. Application/link: not connected.</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — Automano</div>
-      <p>Cross-border vehicle history reports covering EU, UK and US markets. Marketplace/listing sites are explicitly listed as suitable partners.</p>
-      <a data-partner="automano" href="https://automano.com/en-gb/affiliate" target="_blank" rel="noopener noreferrer">Get Automano affiliate link ↗</a>
-      <small>Official terms: 40% per sale, 60-day cookie, monthly bank transfer, no traffic or payout minimum. Partner link ACTIVE ✓ (?aff=cars-marketplace-pages-dev).</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — CarVerified (UK)</div>
-      <p>UK vehicle checks. Best suited to listings and buyers for UK-registered cars.</p>
-      <a data-partner="carverified" href="https://carverified.co.uk/affiliate" target="_blank" rel="noopener noreferrer">Apply to CarVerified ↗</a>
-      <small>Official terms: 20% launch rate for partners approved before 18 April 2027, 90-day attribution, payout from £100. UK-focused; approval required.</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — Motorscan (UK)</div>
-      <p>UK registration, tax and MOT history checks for customers buying UK vehicles.</p>
-      <a data-partner="motorscan" href="https://motorscan.co.uk/affiliate-programme" target="_blank" rel="noopener noreferrer">Apply to Motorscan ↗</a>
-      <small>Official terms: up to 40%, 90-day cookie, £30 minimum withdrawal. UK-focused; approval required.</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — VehicleScore (UK)</div>
-      <p>Potential partner for UK vehicle checks. The current programme page says terms are not yet live and commission is confirmed after review.</p>
-      <a data-partner="vehiclescore" href="https://vehiclescore.co.uk/affiliate-programme" target="_blank" rel="noopener noreferrer">Contact / apply to VehicleScore ↗</a>
-      <small>Commission rate and payout terms not publicly confirmed on the current programme page. No tracking link available yet.</small>
-    </article>
-    <article class="card">
-      <div>Vehicle history reports — CAR VX (Japan-focused)</div>
-      <p>Additional market only: the official page describes CAR VX as a Japan vehicle-history service. Not a priority for European listings.</p>
-      <a data-partner="carvx" href="https://carvx.jp/affiliate-program" target="_blank" rel="noopener noreferrer">View CAR VX affiliate programme ↗</a>
-      <small>Official page states free joining and commission per report sale; market fit for Europe is unconfirmed.</small>
-    </article>
-    <article class="card">
-      <div>Sell to a buyer (UK) — webuyanycar</div>
-      <p>Alternative for UK sellers: CPA commission when a referred customer sells their car.</p>
-      <a data-partner="webuyanycar" href="https://www.webuyanycar.com/we-buy-any-car-uk-affiliate-programme/" target="_blank" rel="noopener noreferrer">Apply to webuyanycar affiliate programme ↗</a>
-      <small>Verified 2027-01-01: CPA via Rakuten; brand-term bidding prohibited. Tracking: not connected</small>
-    </article>
-  </div>
-  <h3>Owner: affiliate tracking links</h3>
-  <p>After a partner approves you, paste YOUR tracking link. Stored on this device only until the backend exists — never paste passwords or API keys. A click earns €0; commission counts only after partner confirmation.</p>
-  <div id="partnerLinkForm"></div>
-  <button id="savePartnerLinks">Save tracking links</button><p id="partnerMsg"></p>
-  <h3>Affiliate tracking (this device)</h3><div id="affiliateStats"></div>
-  <h3>Record a partner-confirmed commission</h3>
-  <select id="acPartner"></select>
-  <input id="acAmount" type="number" placeholder="Confirmed amount €">
-  <input id="acRef" placeholder="Partner confirmation / order reference *">
-  <button id="acAdd">Add confirmed commission</button><p id="acMsg"></p>
-  <h3>Partner application activity (this device only)</h3><div id="partnerActivity" class="card">No partner application clicks recorded on this device.</div>
-  <p id="partnerDisclosure">Affiliate disclosure: if approved partner links are enabled later, the marketplace may earn a commission when a customer purchases through them. This does not change the customer's price unless the partner states otherwise.</p>
-</section>
-
-<section>
-  <h2 data-i="mine">My listings, messages &amp; sales</h2>
-  <div id="mine"></div>
-  <h3>Transactions &amp; commission records</h3><div id="txns"></div>
-  <h3>Fraud reports (admin view, local)</h3><div id="reports"></div>
-</section>
-
-<footer><p>Commission shown is PROPOSED (4% &lt;€5k · 3% &lt;€20k · 2% above, min €99, max €999)
-until the owner confirms pricing. Vehicle data: seller-declared unless RDW-verified.
-Verified OEM = 0.</p></footer>
+<footer><p>Free to list. No marketplace commission on vehicle sales at launch. Vehicle details are seller-declared unless an official source is explicitly identified.</p></footer>
 <script src="core.js"></script><script src="app.js"></script><script src="cloud-api.js"></script>
 </body></html>
