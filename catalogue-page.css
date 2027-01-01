@@ -1,0 +1,24 @@
+/* Catalogue pages: Amazon-like cards, MecanoCars branding, no stored product images */
+.cathead{padding:34px 0 10px}.cathead h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1px;margin:6px 0}
+.disclosure{background:#fff8e6;border:1px solid #f0dfae;border-radius:12px;padding:12px 16px;font-size:14px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:22px 0}
+.catcard{background:#fff;border:1px solid var(--line,#dce9df);border-radius:16px;padding:20px;text-decoration:none;color:inherit;display:block}
+.catcard:hover{border-color:var(--green,#0b6b3a)}.catcard h3{margin:8px 0 4px}
+.rowtitle{margin:28px 0 12px}.rowtitle a{color:inherit;text-decoration:none}
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
+.carousel .pcard{flex:0 0 240px;scroll-snap-align:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0 40px}
+.pcard{background:#fff;border:1px solid var(--line,#dce9df);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pimg{height:150px;background:linear-gradient(135deg,#0b3d24,#0b6b3a);color:#fff;display:grid;place-items:center;align-content:center;gap:2px;text-align:center}
+.picon{font-size:34px}.pinitials{font-size:26px;font-weight:900;letter-spacing:1px}.pimg small{opacity:.85;font-size:12px}
+.pbody{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pkicker{font-size:12px;font-weight:800;text-transform:uppercase;color:#5b6b60}
+.pbody h3{margin:0;font-size:16px;line-height:1.35}
+.pprice{margin:auto 0 0;color:#5b6b60;font-size:14px}
+.pbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:#f5a623;color:#1c1300;font-weight:900;text-decoration:none}
+.pbtn:hover{background:#ffb63e}.pbtn:focus-visible{outline:3px solid var(--green,#0b6b3a);outline-offset:2px}
+.catfilter{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:20px 0 4px}
+.catfilter label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px}
+.catfilter input,.catfilter select{min-height:48px;padding:10px 12px;border:1px solid #c9d8cd;border-radius:10px;font-size:16px;min-width:min(320px,80vw)}
+#catCount{margin:0;color:#5b6b60;font-weight:700}
+@media(max-width:650px){.carousel .pcard{flex-basis:200px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}

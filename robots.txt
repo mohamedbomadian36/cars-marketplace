@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cars-marketplace.pages.dev/sitemap.xml
