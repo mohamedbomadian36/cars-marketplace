@@ -1,7 +1,7 @@
 import { onRequestGet, onRequestPost } from './functions/api/marketplace/product-images.js';
 let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
 const saved=new Map(),records=[];
-const db={prepare(sql){let args=[];const st={bind(...a){args=a;return st;},async run(){records.push({sql,args});return{meta:{changes:1}};},async first(){if(sql.includes('FROM sessions s JOIN users'))return{id:'123e4567-e89b-12d3-a456-426614174000',account_type:'private'};if(sql.includes('COUNT(*) AS n'))return{n:0};if(sql.includes('marketplace_product_images i JOIN marketplace_products'))return{object_key:args[1],content_type:'image/png'};return null;}};return st;}};
+const db={prepare(sql){let args=[];const st={bind(...a){args=a;return st;},async run(){records.push({sql,args});return{meta:{changes:1}};},async first(){if(sql.includes('FROM sessions s JOIN users'))return{id:'123e4567-e89b-12d3-a456-426614174000',account_type:'private'};if(sql.includes('COUNT(*) AS n'))return{n:0};if(sql.includes('marketplace_product_images i JOIN marketplace_products'))return null;return null;}};return st;}};
 const env={DB:db,PHOTOS:{async put(k,b,o){saved.set(k,{bytes:b,opts:o});},async get(k){const x=saved.get(k);return x?{body:new Blob([x.bytes]).stream()}:null;},async delete(k){saved.delete(k);}}};
 const png=Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,0]);
 const makeRequest=(file=true)=>{const f=new FormData();if(file)f.append('image',new Blob([png],{type:'image/png'}),'part.png');return new Request('https://x/api/marketplace/product-images',{method:'POST',headers:{cookie:'mc_session=test'},body:f});};
