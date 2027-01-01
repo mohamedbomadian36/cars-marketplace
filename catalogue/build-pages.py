@@ -63,7 +63,9 @@ for cat, path, title, desc, icon, kw in CATS:
 <h2 class="rowtitle">Uitgelicht / Featured</h2><div class="carousel" aria-label="Featured {esc(cat)}">{featured}</div>
 <div class="catfilter"><label>Zoek / Search <input id="catSearch" type="search" placeholder="bijv. remblokken, Launch, Bosch…" autocomplete="off"></label>
 <label>Categorie <select id="catSub"><option value="">Alle / All</option>{opts}</select></label>
-<p id="catCount" aria-live="polite">{len(items)} resultaten</p></div>
+<label>Type <select id="catKind"><option value="">Alle resultaten</option><option value="product">Direct product</option><option value="search">Zoekresultaat</option></select></label>
+<label>Sorteren <select id="catSort"><option value="">Standaard</option><option value="az">Naam A–Z</option><option value="za">Naam Z–A</option></select></label>
+<p id="catCount" aria-live="polite">{len(items)} resultaten</p><button class="catclear" id="catClear" type="button" hidden>Wis filters</button></div>
 <div class="pgrid" id="catGrid">{grid}</div>
 <p class="empty" id="catEmpty" hidden>Geen resultaten — probeer een andere zoekterm.</p>
 '''+FOOT
