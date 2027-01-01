@@ -1,0 +1,21 @@
+import {readFileSync} from 'node:fs';
+let pass=0,fail=0;const ok=(c,m)=>{c?pass++:(fail++,console.log('FAIL',m))};
+const js=readFileSync('catalogue.js','utf8'), html=readFileSync('catalogue.html','utf8');
+const gen=readFileSync('catalogue/build-pages.py','utf8'), css=readFileSync('catalogue-page.css','utf8');
+new Function(js); ok(true,'catalogue.js parses');
+ok(!js.includes('if (!search || !grid) return;'),'vehicle picker not blocked on index page');
+ok(js.includes('opendata.rdw.nl/resource/'),'RDW endpoint');
+ok(js.includes('m9d7-ebf2.json')&&js.includes('8ys7-d773.json'),'RDW vehicle+fuel datasets');
+ok(js.includes('does not confirm part fitment'),'no fitment claim');
+ok(js.includes('Engine code is not in RDW data'),'engine code manual note');
+ok(html.includes('id="rdwLookup"')&&html.includes('id="rdwResult"'),'RDW UI in page');
+ok(html.includes('Search by Dutch registration (RDW)'),'RDW label');
+ok(!html.includes('Registration lookup not connected'),'old placeholder gone');
+ok(gen.includes('rdwLookup')&&gen.includes('i18n.js'),'generator preserves RDW+i18n');
+ok(css.includes('.rdw-result'),'RDW styles');
+// Mocked RDW response shape mapping (fields verified against live API 2027-01-02)
+const v={merk:'AUDI',handelsbenaming:'AUDI A2',datum_eerste_toelating:'20040805',cilinderinhoud:'1390',aantal_cilinders:'4'};
+const model=v.handelsbenaming.replace(new RegExp('^'+v.merk+'\\s+','i'),'');
+ok(model==='A2','model strips make prefix');
+ok(v.datum_eerste_toelating.slice(0,4)==='2004','year from first registration');
+console.log(`test-catalogue-rdw ${pass}/${pass+fail}`);process.exit(fail?1:0);

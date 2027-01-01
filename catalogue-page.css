@@ -80,3 +80,9 @@
 .parts-categories button:hover,.parts-categories button:focus-visible{border-color:#b9cbbf;background:#f4f8f5}
 @media(max-width:720px){.vehicle-parts-layout{grid-template-columns:1fr;gap:8px}.vehicle-parts-promo{display:none}.parts-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.reg-note{max-width:95px}}
 @media(max-width:420px){.parts-categories{grid-template-columns:1fr 1fr}.parts-categories button{font-size:20px}.parts-categories button span{font-size:13px}}
+.rdw-btn{align-self:stretch;padding:0 14px;margin-left:8px;border:0;border-radius:8px;background:#0870c9;color:#fff;font-weight:900;cursor:pointer;white-space:nowrap}
+.rdw-result{margin:10px 0;padding:12px;border:1px solid #cbdccf;border-radius:10px;background:#f6faf7;font-size:14px}
+.rdw-result dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.rdw-result dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#53645a}
+.rdw-result dd{margin:0;font-weight:800}
+.rdw-result p{margin:6px 0 0;color:#53645a;font-size:12px}

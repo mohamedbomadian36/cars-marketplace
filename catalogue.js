@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var search = document.getElementById('catSearch'), grid = document.getElementById('catGrid');
-  if (!search || !grid) return;
+  if (search && grid) {
   var sub=document.getElementById('catSub'), kind=document.getElementById('catKind');
   var sort=document.getElementById('catSort'), clear=document.getElementById('catClear');
   var count=document.getElementById('catCount'), empty=document.getElementById('catEmpty');
@@ -29,6 +29,7 @@
     search.value='';if(sub)sub.value='';if(kind)kind.value='';if(sort)sort.value='';apply();search.focus();
   });
   apply();
+  }
   var makeSelect=document.getElementById('vehicleMake');
   var yearSelect=document.getElementById('vehicleYear');
   var modelInput=document.getElementById('vehicleModel');
@@ -63,6 +64,52 @@
   }
   if(makeSelect)makeSelect.addEventListener('change',loadVehicleModels);
   if(yearSelect)yearSelect.addEventListener('change',loadVehicleModels);
+
+  // RDW open data kenteken lookup (opendata.rdw.nl, free, no key).
+  // Fills make/model/year + shows fuel/engine facts. Never a fitment claim.
+  var regInput=document.getElementById('vehicleReg'), rdwBtn=document.getElementById('rdwLookup');
+  var rdwStatus=document.getElementById('rdwStatus'), rdwResult=document.getElementById('rdwResult');
+  function rdwPlate(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+  function rdwTitle(v){return String(v||'').toLowerCase().replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}
+  function rdwEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function rdwLookup(){
+    if(!regInput)return;
+    var plate=rdwPlate(regInput.value);
+    if(plate.length<4||plate.length>8){if(rdwStatus)rdwStatus.textContent='Enter a valid Dutch registration plate first.';return;}
+    regInput.value=plate;
+    if(rdwStatus)rdwStatus.textContent='Looking up '+plate+' in RDW open data…';
+    if(rdwResult)rdwResult.hidden=true;
+    var base='https://opendata.rdw.nl/resource/';
+    var q='?kenteken='+encodeURIComponent(plate);
+    Promise.all([
+      fetch(base+'m9d7-ebf2.json'+q,{headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
+      fetch(base+'8ys7-d773.json'+q,{headers:{Accept:'application/json'}}).then(function(r){return r.ok?r.json():[];}).catch(function(){return [];})
+    ]).then(function(all){
+      var v=(all[0]||[])[0], fuels=all[1]||[];
+      if(!v){if(rdwStatus)rdwStatus.textContent='No RDW record found for '+plate+'. Check the plate or select the vehicle manually.';return;}
+      var make=rdwTitle(v.merk), model=rdwTitle(String(v.handelsbenaming||'').replace(new RegExp('^'+String(v.merk||'')+'\\s+','i'),''));
+      var year=String(v.datum_eerste_toelating||'').slice(0,4);
+      if(makeSelect){for(var i=0;i<makeSelect.options.length;i++){if(makeSelect.options[i].value.toLowerCase()===make.toLowerCase()){makeSelect.value=makeSelect.options[i].value;break;}}}
+      if(yearSelect&&/^\d{4}$/.test(year))yearSelect.value=year;
+      if(modelInput&&model)modelInput.value=model;
+      var f=fuels[0]||{};
+      var facts=[['Make',make],['Model',model],['First registration',year],['Fuel',f.brandstof_omschrijving],
+        ['Engine capacity',v.cilinderinhoud?v.cilinderinhoud+' cc':''],['Cylinders',v.aantal_cilinders],
+        ['Power',f.nettomaximumvermogen?Math.round(parseFloat(f.nettomaximumvermogen))+' kW':''],
+        ['Body',v.inrichting],['Colour',rdwTitle(v.eerste_kleur)],
+        ['APK expiry',String(v.vervaldatum_apk||'').replace(/(\d{4})(\d{2})(\d{2})/,'$3-$2-$1')]];
+      if(rdwResult){rdwResult.innerHTML='<strong>RDW: '+rdwEsc(plate)+'</strong><dl>'+
+        facts.filter(function(x){return x[1];}).map(function(x){return '<div><dt>'+rdwEsc(x[0])+'</dt><dd>'+rdwEsc(x[1])+'</dd></div>';}).join('')+
+        '</dl><p>Source: RDW open data. Engine code is not in RDW data — type it manually below. This does not confirm part fitment; always check the OE number.</p>';
+        rdwResult.hidden=false;}
+      if(rdwStatus)rdwStatus.textContent='RDW vehicle found — make, model and year filled in. Add the part name or OE number to search.';
+      var part=document.getElementById('vehiclePart'); if(part)part.focus();
+    }).catch(function(){
+      if(rdwStatus)rdwStatus.textContent='RDW lookup is temporarily unavailable. Select the vehicle manually.';
+    });
+  }
+  if(rdwBtn)rdwBtn.addEventListener('click',rdwLookup);
+  if(regInput)regInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();rdwLookup();}});
   var fitment=document.getElementById('fitmentForm');
   if(fitment)fitment.addEventListener('submit',function(event){
     event.preventDefault();

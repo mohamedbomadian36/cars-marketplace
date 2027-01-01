@@ -41,10 +41,10 @@ def head(title, desc, path):
 <meta property="og:url" content="{BASE}/{path}">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="marketplace.css"><link rel="stylesheet" href="catalogue-page.css"></head><body>
-<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="index.html#sell">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
+<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="sell.html">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
 <main class="shell">'''
 FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> A free European car marketplace at launch.</small></div><small>Real seller listings only · No listing fees · No sale commission</small></div></footer>
-<script src="catalogue.js"></script></body></html>'''
+<script src="catalogue.js"></script><script src="i18n.js" defer></script></body></html>'''
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '
  'Prices, ratings and availability are shown by Amazon.nl at click time and can change. '
  'For spare parts, always check fitment for your exact make, model, year, engine and OE number before buying.</p>')
@@ -93,10 +93,10 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
   <div class="parts-alert"><strong>Important:</strong> Select your exact vehicle before searching. Search results do not guarantee compatibility. Always confirm the OE number.</div>
   <div class="vehicle-parts-layout">
     <div class="vehicle-picker"><h2 id="vehiclePartsTitle">Find car parts for your vehicle</h2><p class="parts-muted">Choose your vehicle details to build a more precise parts search.</p>
-      <form id="fitmentForm"><div class="reg-search"><label for="vehicleReg">Search by registration number</label><div class="reg-row"><span class="reg-country">NL</span><input id="vehicleReg" name="reg" placeholder="Enter registration (optional)" autocomplete="off" maxlength="12"><span class="reg-note">Registration lookup not connected</span></div></div>
+      <form id="fitmentForm"><div class="reg-search"><label for="vehicleReg">Search by Dutch registration (RDW)</label><div class="reg-row"><span class="reg-country">NL</span><input id="vehicleReg" name="reg" placeholder="e.g. AB-123-C" autocomplete="off" maxlength="12"><button type="button" id="rdwLookup" class="rdw-btn">Look up RDW</button></div><p class="parts-muted" id="rdwStatus" aria-live="polite">Free RDW open data (opendata.rdw.nl). Fills make, model and year — it does not confirm part fitment.</p><div id="rdwResult" class="rdw-result" hidden></div></div>
       <p class="parts-step">1 <span>Select make</span></p><select id="vehicleMake" name="make" required><option value="">Select make</option>{make_options}</select>
       <p class="parts-step">2 <span>Select model</span></p><input id="vehicleModel" name="model" placeholder="Enter exact model (e.g. Sprinter)" list="vehicleModels" autocomplete="off" required><datalist id="vehicleModels"></datalist><p class="parts-muted" id="vehicleModelStatus" aria-live="polite">Choose make and year to load available models.</p>
-      <p class="parts-step">3 <span>Select engine</span></p><input id="vehicleEngine" name="engine" placeholder="Engine / code (e.g. OM651, 2.2 CDI)" autocomplete="off">
+      <p class="parts-step">3 <span>Select engine</span></p><input id="vehicleEngine" name="engine" placeholder="Engine code — type manually (e.g. OM651, 2.2 CDI)" autocomplete="off">
       <p class="parts-step">4 <span>Year</span></p><select id="vehicleYear" name="year" required><option value="">Select year</option>{year_options}</select>
       <label class="part-number-label" for="vehiclePart">Part name or OE number</label><input id="vehiclePart" name="part" placeholder="e.g. brake pads / OE number" required>
       <button class="fitment-submit" type="submit">Search parts</button></form>
@@ -108,11 +108,11 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
 </section>
 <div class="catgrid">{catcards}</div>
 {rows}
-<section class="sellband"><div><h2>Auto verkopen? Gratis adverteren</h2><p>Publish your car for free across Europe — no listing fee, no sale commission at launch.</p></div><a class="btn" href="index.html#sell">Create a free listing →</a></section>
+<section class="sellband"><div><h2>Auto verkopen? Gratis adverteren</h2><p>Publish your car for free across Europe — no listing fee, no sale commission at launch.</p></div><a class="btn" href="sell.html">Create a free listing →</a></section>
 '''+FOOT
 (ROOT/"catalogue.html").write_text(index); print("catalogue.html", len(index))
 # sitemap + robots
-urls=["","listings.html","catalogue.html"]+[c[1] for c in CATS]+["vehicle-report.html","services.html","account.html"]
+urls=["","listings.html","catalogue.html"]+[c[1] for c in CATS]+["vehicle-report.html","services.html","account.html","sell.html","marketplace.html","marketplace-products.html","assisted-listing.html"]
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 for u in urls: sm+=f"<url><loc>{BASE}/{u}</loc><changefreq>weekly</changefreq></url>\n"
 sm+="</urlset>\n"; (ROOT/"sitemap.xml").write_text(sm)
