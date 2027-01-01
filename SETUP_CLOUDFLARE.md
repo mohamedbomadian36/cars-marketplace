@@ -33,7 +33,8 @@ If bindings are missing, the API returns HTTP 503 rather than pretending to save
 - Buyers can start a private conversation from eligible approved listings. Only the buyer and listing owner can read or send messages in that conversation.
 - Email ownership is not verified yet. Do not treat account emails as verified identities. Password reset, email verification and message email/push notifications are not implemented yet.
 - Signed-in sellers can review their own listings in Seller centre and mark approved cars as sold. Sold cars disappear from public search.
-- Signed-in users can report approved listings for suspected scams, incorrect details, duplicates, prohibited content or other concerns. Each user can report a listing once. Admins can view reports at `GET /api/admin/reports` with the private `ADMIN_TOKEN`.
+- Signed-in users can report approved listings for suspected scams, incorrect details, duplicates, prohibited content or other concerns. Each user can report a listing once. Admins can review and resolve reports in `admin.html` or use `GET /api/admin/reports`, protected by the private `ADMIN_TOKEN`.
+- Private moderation page: `https://cars-marketplace.pages.dev/admin.html`. The token is held in page memory only and is not stored in browser storage.
 - Older listings without an account owner cannot use the new private messaging flow.
 
 ## 5. Moderate submissions
