@@ -35,7 +35,9 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY,conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,sender_id TEXT NOT NULL REFERENCES users(id),body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id,created_at)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_attempts (ip_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
-  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_auth_attempts_time ON auth_attempts(ip_hash,created_at)")
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_auth_attempts_time ON auth_attempts(ip_hash,created_at)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_reports (id TEXT PRIMARY KEY,listing_id TEXT NOT NULL REFERENCES listings(id),reporter_id TEXT NOT NULL REFERENCES users(id),reason TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','reviewed','dismissed')),created_at TEXT NOT NULL DEFAULT(datetime('now')),UNIQUE(listing_id,reporter_id))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listing_reports_status ON listing_reports(status,created_at)")
  ]);
 })().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
 async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
@@ -93,6 +95,22 @@ async function handler({request,env}){
    await env.DB.prepare("INSERT INTO listings(id,make,model,year,price,km,country,city,user_id,fuel,gear,vin,description,seller_name,seller_type,seller_email,photos_json,status,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,make,model,year,price,km,country,city,user.id,fuel,gear,vin||null,description,user.name,user.account_type,user.email,JSON.stringify(keys),hash).run();
   }catch(e){await Promise.all(keys.map(k=>env.PHOTOS.delete(k)));return fail(e.message||"Could not save listing.");}
   return json({ok:true,id,status:"pending",message:"Submitted and waiting for moderation."},201);
+ }
+ if(path==="reports"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to report a listing.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const listingId=clean(b.listingId,64),reason=clean(b.reason,40),details=clean(b.details,1200);
+  if(!["suspected-scam","incorrect-details","duplicate","prohibited-content","other"].includes(reason))return fail("Choose a valid report reason.");
+  const listing=await env.DB.prepare("SELECT id,user_id FROM listings WHERE id=? AND status='approved'").bind(listingId).first();
+  if(!listing)return fail("Listing not found.",404);if(listing.user_id===user.id)return fail("You cannot report your own listing.");
+  const prior=await env.DB.prepare("SELECT id FROM listing_reports WHERE listing_id=? AND reporter_id=?").bind(listingId,user.id).first();if(prior)return fail("You have already reported this listing.",409);
+  await env.DB.prepare("INSERT INTO listing_reports(id,listing_id,reporter_id,reason,details) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),listingId,user.id,reason,details).run();
+  return json({ok:true,message:"Thank you. Your report has been sent to the moderation team."},201);
+ }
+ if(path==="admin/reports"&&request.method==="GET"){
+  if(!isAdmin(request,env))return fail("Unauthorized.",401);
+  const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.reason,r.details,r.status,r.created_at,u.name AS reporter_name,u.email AS reporter_email,l.make,l.model,l.country,l.city FROM listing_reports r JOIN users u ON u.id=r.reporter_id JOIN listings l ON l.id=r.listing_id WHERE r.status='open' ORDER BY r.created_at ASC LIMIT 100").all();
+  return json({ok:true,reports:rows.results||[]});
  }
  if(path==="my-listings"&&request.method==="GET"){
   const user=await getUser(request,env);if(!user)return fail("Sign in to view your listings.",401);
