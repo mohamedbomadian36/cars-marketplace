@@ -34,6 +34,11 @@ export async function onRequestGet({ request, env }) {
       const rows = await env.DB.prepare("SELECT id,title,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,stock_quantity,seller_id,created_at FROM store_products WHERE status='draft' ORDER BY created_at ASC LIMIT 100").all();
       return json({ ok: true, products: rows.results || [] });
     }
+    if (url.searchParams.get("admin") === "pending") {
+      if (!isAdmin(request, env)) return json({ ok: false, error: "Unauthorized." }, 401);
+      const rows = await env.DB.prepare("SELECT id,title,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,stock_quantity,seller_id,created_at FROM store_products WHERE status='draft' ORDER BY created_at ASC LIMIT 100").all();
+      return json({ ok: true, products: rows.results || [] });
+    }
     const vin = clean(url.searchParams.get("vin"), 32).toUpperCase();
     if (vin) {
       if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return json({ ok: false, code: "invalid_vin", error: "VIN must contain exactly 17 valid characters." }, 400);
@@ -79,11 +84,20 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Store database is unavailable." }, 503);
   try {
     await ensureStore(env);
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid product details." }, 400); }
+    if (body.adminAction) {
+      if (!isAdmin(request, env)) return json({ ok: false, error: "Unauthorized." }, 401);
+      const action = body.adminAction;
+      if (!["approve", "reject"].includes(action) || !/^[a-f0-9-]{36}$/i.test(String(body.productId || ""))) return json({ ok: false, error: "Invalid moderation action." }, 400);
+      const status = action === "approve" ? "active" : "removed";
+      const result = await env.DB.prepare("UPDATE store_products SET status=?,updated_at=datetime('now') WHERE id=? AND status='draft'").bind(status, body.productId).run();
+      if (!result.meta?.changes) return json({ ok: false, error: "Pending product not found." }, 404);
+      return json({ ok: true, id: body.productId, status });
+    }
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: "Sign in to publish a product." }, 401);
     if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
-    let body;
-    try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid product details." }, 400); }
     const title = clean(body.title, 160), description = clean(body.description, 5000);
     const category = clean(body.category, 80), brand = clean(body.brand, 100);
     const sku = clean(body.sku, 80), oe = clean(body.oeReference, 100);
