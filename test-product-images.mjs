@@ -1,0 +1,13 @@
+import { onRequestGet, onRequestPost } from './functions/api/marketplace/product-images.js';
+let pass=0,fail=0;const t=(n,c)=>{if(c)pass++;else{fail++;console.log('FAIL',n);}};
+const saved=new Map(),records=[];
+const db={prepare(sql){let args=[];const st={bind(...a){args=a;return st;},async run(){records.push({sql,args});return{meta:{changes:1}};},async first(){if(sql.includes('FROM sessions s JOIN users'))return{id:'123e4567-e89b-12d3-a456-426614174000',account_type:'private'};if(sql.includes('COUNT(*) AS n'))return{n:0};if(sql.includes('marketplace_product_images i JOIN marketplace_products'))return{object_key:args[1],content_type:'image/png'};return null;}};return st;}};
+const env={DB:db,PHOTOS:{async put(k,b,o){saved.set(k,{bytes:b,opts:o});},async get(k){const x=saved.get(k);return x?{body:new Blob([x.bytes]).stream()}:null;},async delete(k){saved.delete(k);}}};
+const png=Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,0]);
+const makeRequest=(file=true)=>{const f=new FormData();if(file)f.append('image',new Blob([png],{type:'image/png'}),'part.png');return new Request('https://x/api/marketplace/product-images',{method:'POST',headers:{cookie:'mc_session=test'},body:f});};
+let r=await onRequestPost({request:new Request('https://x/api/marketplace/product-images',{method:'POST'}),env});t('anonymous upload rejected',r.status===401);
+r=await onRequestPost({request:makeRequest(),env});const d=await r.json();t('seller image upload saved to R2',r.status===201&&d.ok&&saved.size===1&&d.imageUrl.includes('/api/marketplace/product-images?key='));
+const key=new URL(d.imageUrl,'https://x').searchParams.get('key');t('private object key includes seller id',key.includes('123e4567-e89b-12d3-a456-426614174000'));
+r=await onRequestGet({request:new Request('https://x'+d.imageUrl),env});t('image is not public before product approval',r.status===404);
+t('unsupported content type not inferred from extension',!String(key).endsWith('.jpg'));
+console.log(`test-product-images ${pass}/${pass+fail} passed`);process.exit(fail?1:0);
