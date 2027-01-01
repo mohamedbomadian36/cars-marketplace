@@ -1,4 +1,6 @@
-# Cloudflare setup — shared real car listings
+# Cloudflare setup — free Europe-only shared car listings
+
+Launch policy: listing a car is free for private sellers and dealers. The marketplace charges no commission on vehicle sales at launch. Only supported European country codes are accepted by the API.
 
 The new Pages Function serves shared listings from D1 and genuine photos from R2.
 All seller submissions start as pending; only approved listings are public.
@@ -7,8 +9,7 @@ All seller submissions start as pending; only approved listings are public.
 In the Cloudflare account that owns cars-marketplace.pages.dev:
 Done on 2027-01-01: D1 database `marketplace` and R2 bucket `marketplace`
 (free tier) were created in the account that owns cars-marketplace.pages.dev.
-The function also creates the schema idempotently on first use
-(same SQL as migrations/0001_init.sql).
+The function creates the schema idempotently on first use and adds the city column for location-aware search. The matching SQL migration is `migrations/0002_add_city.sql`.
 
 ## 2. Bind resources
 Bindings are declared in wrangler.toml (source of truth):
@@ -25,7 +26,15 @@ After merging the code to main, wait for the connected Pages deployment.
 Test GET https://cars-marketplace.pages.dev/api/listings .
 If bindings are missing, the API returns HTTP 503 rather than pretending to save.
 
-## 4. Moderate submissions
+## 4. Accounts and private messaging
+- Buyers, private sellers and dealers can create accounts with an email and a password of at least 12 characters.
+- Passwords are stored as PBKDF2-SHA-256 hashes with per-user random salts; session cookies are Secure, HttpOnly and SameSite=Lax, with a 30-day lifetime.
+- Sellers must be signed in with a private seller or dealer account to publish. The listing owner is linked to the account; seller email is not public.
+- Buyers can start a private conversation from eligible approved listings. Only the buyer and listing owner can read or send messages in that conversation.
+- Email ownership is not verified yet. Do not treat account emails as verified identities. Password reset, email verification, message notifications, and abuse-report tooling are not implemented yet.
+- Older listings without an account owner cannot use the new private messaging flow.
+
+## 5. Moderate submissions
 Use a trusted terminal. Keep the token private:
 ```bash
 export SITE="https://cars-marketplace.pages.dev"
@@ -39,14 +48,17 @@ unset ADMIN_TOKEN
 
 The pending endpoint includes private seller email. Do not publish or share its response.
 
-## 5. Cross-device test
+## 6. Cross-device test
 Submit a real vehicle with genuine photos on one device, approve it, then open
 /listings.html on another device or private browser session. The approved car
 and its R2-hosted photo should appear.
 
 ## Scope and safeguards
+- Europe-only launch; the API rejects country codes outside the supported European country allowlist.
+- No listing fees and no marketplace commission on vehicle sales at launch.
 - Public responses do not include seller email or full VIN.
 - JPG, PNG and WebP only; maximum 4 MB each and 8 photos per listing.
+- City-level search and approximate city map markers; exact seller addresses are never collected or shown.
 - Basic rate limit: five submissions per IP per hour.
 - This MVP has moderation, but not yet account login, secure messaging,
   dealer/VAT verification, payments, or legal launch readiness.

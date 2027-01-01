@@ -1,74 +1,139 @@
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const fail=(error,status=400)=>json({ok:false,error},status);
-const MAX_PHOTOS=8, MAX_IMAGE_BYTES=4*1024*1024;
+const MAX_PHOTOS=8,MAX_IMAGE_BYTES=4*1024*1024,PASSWORD_ITERATIONS=210000;
 const ALLOWED_TYPES=new Set(["image/jpeg","image/png","image/webp"]);
+const EUROPE_COUNTRIES=new Set(["AL","AD","AT","BY","BE","BA","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","MD","MC","ME","NL","MK","NO","PL","PT","RO","SM","RS","SK","SI","ES","SE","CH","UA","GB","VA"]);
 const clean=(v,n=180)=>String(v??"").trim().slice(0,n);
 const validVin=v=>{v=String(v||"").toUpperCase().replace(/[\s-]/g,"");return !v||/^[A-HJ-NPR-Z0-9]{17}$/.test(v);};
-const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
-async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));};
+const randomToken=()=>{const a=crypto.getRandomValues(new Uint8Array(32));return b64(a);};
+const digest=async s=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:PASSWORD_ITERATIONS,hash:"SHA-256"},key,256);return b64(bits);}
+async function makePassword(password){const salt=crypto.getRandomValues(new Uint8Array(16));return {salt:b64(salt),hash:await passwordHash(password,salt)};}
+async function verifyPassword(password,salt,expected){const got=await passwordHash(password,unb64(salt));if(got.length!==expected.length)return false;let diff=0;for(let i=0;i<got.length;i++)diff|=got.charCodeAt(i)^expected.charCodeAt(i);return diff===0;}
+const parseCookies=req=>Object.fromEntries((req.headers.get("cookie")||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),x.slice(i+1)];}));
+const cookie=(token,maxAge)=>"mc_session="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge;
 const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
+const publicUser=u=>({id:u.id,name:u.name,email:u.email,accountType:u.account_type,createdAt:u.created_at});
+const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,city:row.city||"",fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,hasMessaging:!!row.user_id,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
+async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";return digest(ip);}
 let schemaReady=null;
-async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{await env.DB.batch([
- env.DB.prepare("CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL, price REAL NOT NULL CHECK(price>0), km INTEGER NOT NULL CHECK(km>=0), country TEXT NOT NULL CHECK(length(country)=2), fuel TEXT NOT NULL, gear TEXT NOT NULL, vin TEXT, description TEXT NOT NULL DEFAULT '', seller_name TEXT NOT NULL, seller_type TEXT NOT NULL CHECK(seller_type IN ('private','dealer')), seller_email TEXT NOT NULL, photos_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','sold')), ip_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT(datetime('now')), reviewed_at TEXT)"),
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status,created_at DESC)"),
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_filters ON listings(country,make,model,fuel,price)"),
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_rate_limit ON listings(ip_hash,created_at)")]);})().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
+async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL, price REAL NOT NULL CHECK(price>0), km INTEGER NOT NULL CHECK(km>=0), country TEXT NOT NULL CHECK(length(country)=2), city TEXT NOT NULL DEFAULT '', user_id TEXT, fuel TEXT NOT NULL, gear TEXT NOT NULL, vin TEXT, description TEXT NOT NULL DEFAULT '', seller_name TEXT NOT NULL, seller_type TEXT NOT NULL CHECK(seller_type IN ('private','dealer')), seller_email TEXT NOT NULL, photos_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','sold')), ip_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT(datetime('now')), reviewed_at TEXT)").run();
+ const info=await env.DB.prepare("PRAGMA table_info(listings)").all();
+ if(!(info.results||[]).some(c=>c.name==="city"))await env.DB.prepare("ALTER TABLE listings ADD COLUMN city TEXT NOT NULL DEFAULT ''").run();
+ if(!(info.results||[]).some(c=>c.name==="user_id"))await env.DB.prepare("ALTER TABLE listings ADD COLUMN user_id TEXT").run();
+ await env.DB.batch([
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL COLLATE NOCASE UNIQUE,account_type TEXT NOT NULL CHECK(account_type IN ('buyer','private','dealer')),password_salt TEXT NOT NULL,password_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY,listing_id TEXT NOT NULL REFERENCES listings(id),buyer_id TEXT NOT NULL REFERENCES users(id),seller_id TEXT NOT NULL REFERENCES users(id),created_at TEXT NOT NULL DEFAULT(datetime('now')),UNIQUE(listing_id,buyer_id,seller_id),CHECK(buyer_id<>seller_id))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_conversations_buyer ON conversations(buyer_id,created_at DESC)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_conversations_seller ON conversations(seller_id,created_at DESC)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY,conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,sender_id TEXT NOT NULL REFERENCES users(id),body TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id,created_at)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_attempts (ip_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_auth_attempts_time ON auth_attempts(ip_hash,created_at)")
+ ]);
+})().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
+async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
+async function newSession(userId,env){const token=randomToken(),hash=await digest(token);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+30 days'))").bind(hash,userId).run();return token;}
+async function checkAuthRate(req,env){const hash=await ipHash(req);const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();if((r?.n||0)>=12)return false;await env.DB.prepare("INSERT INTO auth_attempts(ip_hash) VALUES(?)").bind(hash).run();return true;}
 async function handler({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"");
  if(!env.DB||!env.PHOTOS)return fail("Backend not configured: add D1 binding DB and R2 binding PHOTOS in Cloudflare Pages settings.",503);
  await ensureSchema(env);
  if(request.method==="GET"&&path==="listings"){
-  const w=["status='approved'"],v=[];
-  const make=clean(url.searchParams.get("make"),60),model=clean(url.searchParams.get("model"),60),country=clean(url.searchParams.get("country"),2).toUpperCase(),fuel=clean(url.searchParams.get("fuel"),20);
+  const w=["l.status='approved'"],v=[];
+  const make=clean(url.searchParams.get("make"),60),model=clean(url.searchParams.get("model"),60),country=clean(url.searchParams.get("country"),2).toUpperCase(),city=clean(url.searchParams.get("city"),80),fuel=clean(url.searchParams.get("fuel"),20);
   const max=Number(url.searchParams.get("priceMax")||0),year=Number(url.searchParams.get("yearMin")||0),km=Number(url.searchParams.get("kmMax")||0);
-  if(make){w.push("LOWER(make) LIKE ?");v.push("%"+make.toLowerCase()+"%");}
-  if(model){w.push("LOWER(model) LIKE ?");v.push("%"+model.toLowerCase()+"%");}
-  if(country){w.push("country=?");v.push(country);}
-  if(fuel){w.push("fuel=?");v.push(fuel);}
-  if(max>0){w.push("price<=?");v.push(max);}
-  if(year>0){w.push("year>=?");v.push(year);}
-  if(km>0){w.push("km<=?");v.push(km);}
-  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,fuel,gear,description,seller_name,seller_type,created_at,photos_json FROM listings WHERE "+w.join(" AND ")+" ORDER BY created_at DESC LIMIT 100").bind(...v).all();
+  if(make){w.push("LOWER(l.make) LIKE ?");v.push("%"+make.toLowerCase()+"%");}if(model){w.push("LOWER(l.model) LIKE ?");v.push("%"+model.toLowerCase()+"%");}if(country){w.push("l.country=?");v.push(country);}if(city){w.push("LOWER(l.city) LIKE ?");v.push("%"+city.toLowerCase()+"%");}if(fuel){w.push("l.fuel=?");v.push(fuel);}if(max>0){w.push("l.price<=?");v.push(max);}if(year>0){w.push("l.year>=?");v.push(year);}if(km>0){w.push("l.km<=?");v.push(km);}
+  const rows=await env.DB.prepare("SELECT l.id,l.make,l.model,l.year,l.price,l.km,l.country,l.city,l.user_id,l.fuel,l.gear,l.description,l.seller_name,l.seller_type,l.created_at,l.photos_json FROM listings l WHERE "+w.join(" AND ")+" ORDER BY l.created_at DESC LIMIT 100").bind(...v).all();
   return json({ok:true,listings:(rows.results||[]).map(safe)},200,{"cache-control":"public, max-age=30"});
  }
- if(request.method==="POST"&&path==="listings"){
+ if(path==="auth/register"&&request.method==="POST"){
+  if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const name=clean(b.name,80),email=clean(b.email,254).toLowerCase(),password=String(b.password||""),type=clean(b.accountType,20);
+  if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Enter a name and valid email address.");
+  if(password.length<12||password.length>128)return fail("Password must be 12–128 characters.");
+  if(!["buyer","private","dealer"].includes(type))return fail("Choose buyer, private seller or dealer account.");
+  const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();if(existing)return fail("An account already exists for this email. Please sign in.",409);
+  const pw=await makePassword(password),id=crypto.randomUUID();
+  try{await env.DB.prepare("INSERT INTO users(id,name,email,account_type,password_salt,password_hash) VALUES(?,?,?,?,?,?)").bind(id,name,email,type,pw.salt,pw.hash).run();}catch(e){return fail("Could not create account. Please try signing in.",409);}
+  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type},notice:"Account created. Email ownership is not verified yet; do not treat the email address as verified."},201,{"set-cookie":cookie(token,2592000)});
+ }
+ if(path==="auth/login"&&request.method==="POST"){
+  if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const email=clean(b.email,254).toLowerCase(),password=String(b.password||"");
+  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
+  const valid=user?await verifyPassword(password,user.password_salt,user.password_hash):false;
+  if(!valid)return fail("Email or password is incorrect.",401);
+  const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});
+ }
+ if(path==="auth/logout"&&request.method==="POST"){
+  const token=parseCookies(request).mc_session;if(token)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
+  return json({ok:true},200,{"set-cookie":cookie("",0)});
+ }
+ if(path==="me"&&request.method==="GET"){const user=await getUser(request,env);return json({ok:true,user:user?publicUser(user):null});}
+ if(path==="listings"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Create a seller account or sign in before publishing a car.",401);
+  if(!["private","dealer"].includes(user.account_type))return fail("A buyer account cannot publish listings. Create a private seller or dealer account.",403);
   let b;try{b=await request.json();}catch{return fail("Invalid JSON body.");}
-  const make=clean(b.make,60),model=clean(b.model,60),year=Number(b.year),price=Number(b.price),km=Number(b.km),country=clean(b.country,2).toUpperCase(),fuel=clean(b.fuel,20).toLowerCase(),gear=clean(b.gear,20).toLowerCase(),name=clean(b.seller?.name,100),type=b.seller?.type==="dealer"?"dealer":"private",email=clean(b.seller?.email,254).toLowerCase(),vin=clean(b.vin,17).toUpperCase(),description=clean(b.description,2500),photos=Array.isArray(b.photos)?b.photos:[];
-  if(!make||!model||!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Make, model, seller name and valid seller email are required.");
-  if(!Number.isInteger(year)||year<1950||year>new Date().getUTCFullYear()+1||!Number.isFinite(price)||price<=0||!Number.isFinite(km)||km<0)return fail("Check year, price and mileage.");
-  if(!/^[A-Z]{2}$/.test(country)||!["petrol","diesel","hybrid","electric","lpg"].includes(fuel)||!["manual","automatic"].includes(gear))return fail("Invalid country, fuel or gearbox.");
-  if(!validVin(vin))return fail("VIN must contain 17 valid characters; I, O and Q are not allowed.");
+  const make=clean(b.make,60),model=clean(b.model,60),year=Number(b.year),price=Number(b.price),km=Number(b.km),country=clean(b.country,2).toUpperCase(),city=clean(b.city,80),fuel=clean(b.fuel,20).toLowerCase(),gear=clean(b.gear,20).toLowerCase(),vin=clean(b.vin,17).toUpperCase(),description=clean(b.description,2500),photos=Array.isArray(b.photos)?b.photos:[];
+  if(!make||!model||!city)return fail("Make, model and city are required.");if(!Number.isInteger(year)||year<1950||year>new Date().getUTCFullYear()+1||!Number.isFinite(price)||price<=0||!Number.isFinite(km)||km<0)return fail("Check year, price and mileage.");
+  if(!EUROPE_COUNTRIES.has(country)||!["petrol","diesel","hybrid","electric","lpg"].includes(fuel)||!["manual","automatic"].includes(gear))return fail("Choose a supported European country and valid fuel/gearbox.");if(!validVin(vin))return fail("VIN must contain 17 valid characters; I, O and Q are not allowed.");
   if(!photos.length||photos.length>MAX_PHOTOS)return fail("Upload between 1 and 8 genuine car photos.");
-  const hash=await ipHash(request),recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();
-  if((recent?.n||0)>=5)return fail("Submission limit reached. Try again later.",429);
+  const hash=await ipHash(request),recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();if((recent?.n||0)>=5)return fail("Submission limit reached. Try again later.",429);
   const id=crypto.randomUUID(),keys=[];
-  try{
-   for(const [i,item] of photos.entries()){
-    const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(item));
-    if(!m||!ALLOWED_TYPES.has(m[1]))throw new Error("Photo "+(i+1)+" must be JPG, PNG or WebP.");
-    const bin=atob(m[2]);if(bin.length>MAX_IMAGE_BYTES)throw new Error("Each photo must be 4 MB or smaller.");
-    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)),ext=m[1].split("/")[1].replace("jpeg","jpg"),key=id+"-"+crypto.randomUUID()+"."+ext;
-    await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:m[1]}});keys.push(key);
-   }
-   await env.DB.prepare("INSERT INTO listings(id,make,model,year,price,km,country,fuel,gear,vin,description,seller_name,seller_type,seller_email,photos_json,status,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,make,model,year,price,km,country,fuel,gear,vin||null,description,name,type,email,JSON.stringify(keys),hash).run();
+  try{for(const [i,item] of photos.entries()){const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(item));if(!m||!ALLOWED_TYPES.has(m[1]))throw new Error("Photo "+(i+1)+" must be JPG, PNG or WebP.");const bin=atob(m[2]);if(bin.length>MAX_IMAGE_BYTES)throw new Error("Each photo must be 4 MB or smaller.");const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)),ext=m[1].split("/")[1].replace("jpeg","jpg"),key=id+"-"+crypto.randomUUID()+"."+ext;await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:m[1]}});keys.push(key);}
+   await env.DB.prepare("INSERT INTO listings(id,make,model,year,price,km,country,city,user_id,fuel,gear,vin,description,seller_name,seller_type,seller_email,photos_json,status,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,make,model,year,price,km,country,city,user.id,fuel,gear,vin||null,description,user.name,user.account_type,user.email,JSON.stringify(keys),hash).run();
   }catch(e){await Promise.all(keys.map(k=>env.PHOTOS.delete(k)));return fail(e.message||"Could not save listing.");}
   return json({ok:true,id,status:"pending",message:"Submitted and waiting for moderation."},201);
  }
+ if(path==="inbox"&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to view your messages.",401);
+  const rows=await env.DB.prepare("SELECT c.id,c.listing_id,c.created_at,l.make,l.model,l.year,l.photos_json,CASE WHEN c.buyer_id=? THEN s.name ELSE b.name END AS other_name,CASE WHEN c.buyer_id=? THEN 'seller' ELSE 'buyer' END AS other_role,(SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,(SELECT created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_at FROM conversations c JOIN listings l ON l.id=c.listing_id JOIN users b ON b.id=c.buyer_id JOIN users s ON s.id=c.seller_id WHERE c.buyer_id=? OR c.seller_id=? ORDER BY COALESCE(last_at,c.created_at) DESC LIMIT 100").bind(user.id,user.id,user.id,user.id).all();
+  return json({ok:true,conversations:rows.results||[]});
+ }
+ if(path==="conversations"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to contact the seller.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const listingId=clean(b.listingId,64),body=clean(b.body,4000);if(!listingId||body.length<1)return fail("Write a message first.");
+  const listing=await env.DB.prepare("SELECT id,user_id,status FROM listings WHERE id=?").bind(listingId).first();
+  if(!listing||listing.status!=="approved"||!listing.user_id)return fail("This seller is not yet available for secure messaging.",404);
+  if(listing.user_id===user.id)return fail("You cannot message yourself about your own listing.",400);
+  let conv=await env.DB.prepare("SELECT id FROM conversations WHERE listing_id=? AND buyer_id=? AND seller_id=?").bind(listingId,user.id,listing.user_id).first();
+  if(!conv){const id=crypto.randomUUID();try{await env.DB.prepare("INSERT INTO conversations(id,listing_id,buyer_id,seller_id) VALUES(?,?,?,?)").bind(id,listingId,user.id,listing.user_id).run();conv={id};}catch(e){conv=await env.DB.prepare("SELECT id FROM conversations WHERE listing_id=? AND buyer_id=? AND seller_id=?").bind(listingId,user.id,listing.user_id).first();if(!conv)throw e;}}
+  const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE sender_id=? AND created_at>=datetime('now','-10 minutes')").bind(user.id).first();if((count?.n||0)>=30)return fail("Message limit reached. Please try again later.",429);
+  await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(crypto.randomUUID(),conv.id,user.id,body).run();
+  return json({ok:true,conversationId:conv.id},201);
+ }
+ const convoMatch=/^conversations\/([a-f0-9-]+)\/messages$/.exec(path);
+ if(convoMatch&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to view messages.",401);
+  const conv=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND (buyer_id=? OR seller_id=?)").bind(convoMatch[1],user.id,user.id).first();if(!conv)return fail("Conversation not found.",404);
+  const rows=await env.DB.prepare("SELECT m.id,m.body,m.created_at,m.sender_id,u.name AS sender_name FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? ORDER BY m.created_at ASC LIMIT 300").bind(conv.id).all();return json({ok:true,messages:rows.results||[]});
+ }
+ if(convoMatch&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to send messages.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const body=clean(b.body,4000);if(!body)return fail("Message cannot be empty.");
+  const conv=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND (buyer_id=? OR seller_id=?)").bind(convoMatch[1],user.id,user.id).first();if(!conv)return fail("Conversation not found.",404);
+  const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE sender_id=? AND created_at>=datetime('now','-10 minutes')").bind(user.id).first();if((count?.n||0)>=30)return fail("Message limit reached. Please try again later.",429);
+  await env.DB.prepare("INSERT INTO messages(id,conversation_id,sender_id,body) VALUES(?,?,?,?)").bind(crypto.randomUUID(),conv.id,user.id,body).run();return json({ok:true});
+ }
  if(path.startsWith("media/")&&request.method==="GET"){
-  const key=decodeURIComponent(path.slice(6));if(!key||key.includes("..")||key.startsWith("/"))return fail("Invalid image key.",404);
-  const obj=await env.PHOTOS.get(key);if(!obj)return fail("Image not found.",404);
-  const h=new Headers();obj.writeHttpMetadata(h);h.set("etag",obj.httpEtag);h.set("cache-control","public, max-age=86400");h.set("x-content-type-options","nosniff");return new Response(obj.body,{headers:h});
+  const key=decodeURIComponent(path.slice(6));if(!key||key.includes("..")||key.startsWith("/"))return fail("Invalid image key.",404);const obj=await env.PHOTOS.get(key);if(!obj)return fail("Image not found.",404);const h=new Headers();obj.writeHttpMetadata(h);h.set("etag",obj.httpEtag);h.set("cache-control","public, max-age=86400");h.set("x-content-type-options","nosniff");return new Response(obj.body,{headers:h});
  }
  if(path==="admin/pending"&&request.method==="GET"){
-  if(!isAdmin(request,env))return fail("Unauthorized.",401);
-  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||'[]').map(k=>'/api/media/'+encodeURIComponent(k)),photos_json:undefined}))});
+  if(!isAdmin(request,env))return fail("Unauthorized.",401);const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,city,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k)),photos_json:undefined}))});
  }
  const approval=/^admin\/listings\/([a-f0-9-]+)\/(approve|reject)$/.exec(path);
- if(approval&&request.method==="POST"){
-  if(!isAdmin(request,env))return fail("Unauthorized.",401);
-  const next=approval[2]==='approve'?'approved':'rejected';const r=await env.DB.prepare("UPDATE listings SET status=?,reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(next,approval[1]).run();
-  if(!r.meta?.changes)return fail("Pending listing not found.",404);return json({ok:true,id:approval[1],status:next});
- }
+ if(approval&&request.method==="POST"){if(!isAdmin(request,env))return fail("Unauthorized.",401);const next=approval[2]==="approve"?"approved":"rejected";const r=await env.DB.prepare("UPDATE listings SET status=?,reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(next,approval[1]).run();if(!r.meta?.changes)return fail("Pending listing not found.",404);return json({ok:true,id:approval[1],status:next});}
  return fail("Not found.",404);
 }
 const guarded=async ctx=>{try{return await handler(ctx);}catch(e){return fail("Server error: "+(e&&e.message?e.message:"unknown"),500);}};

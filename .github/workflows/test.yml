@@ -11,4 +11,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node test-core.mjs
+      - run: node --check 'functions/api/[[path]].js' && node --check account.js && node --check core.js && node --check app.js && node --check cloud-api.js && node --check cloud-listings.js && node --check listings.js && node test-core.mjs
