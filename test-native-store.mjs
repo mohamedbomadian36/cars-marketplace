@@ -28,6 +28,11 @@ assert.ok(productsApi.includes("lower(engine_code)=lower(?)"), "Engine-code filt
 assert.ok(productsApi.includes("year_from<=? AND year_to>=?"), "Year filtering must respect the seller-supplied range");
 assert.ok(productsApi.includes("upper(replace(replace(oe_reference"), "OE reference filtering must normalize spaces and hyphens");
 assert.ok(storePage.includes("id=\"fitVin\"") && storePage.includes("id=\"fitOe\""), "Fitment search must expose VIN and OE fields");
+assert.ok(productsApi.includes("WHERE status='draft' ORDER BY created_at ASC"), "Admin queue must show pending products only");
+assert.ok(productsApi.includes("body.adminAction"), "Product moderation actions must be supported");
+assert.ok(productsApi.includes('status: "pending_review"'), "Seller submission must wait for moderation");
+assert.ok(fs.readFileSync("store-admin.html", "utf8").includes("RESTRICTED ADMIN TOOL"), "Moderation page must be clearly restricted");
+assert.ok(!fs.readFileSync("store-admin.js", "utf8").includes("localStorage"), "Admin token must not be persisted in browser storage");
 assert.ok(cartPage.includes('id="checkoutButton"'));
 assert.ok(cartJs.includes("/api/checkout/session"));
 assert.ok(!cartJs.includes("window.location.href = 'https://"), "Cart must not redirect to an external seller");
