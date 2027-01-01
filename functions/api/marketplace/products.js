@@ -7,11 +7,13 @@ const uuid=()=>crypto.randomUUID();
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,"0")).join("");
 function cookie(req){const raw=req.headers.get("cookie")||"";for(const item of raw.split(";")){const i=item.trim().indexOf("=");if(i>0&&item.trim().slice(0,i)==="mc_session")return item.trim().slice(i+1);}return "";}
 async function userFor(req,env){const token=cookie(req);if(!token)return null;return env.DB.prepare("SELECT u.id,u.account_type FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();}
+function isAdmin(req,env){const got=req.headers.get("authorization")||"",want="Bearer "+(env.ADMIN_TOKEN||"");if(!env.ADMIN_TOKEN||got.length!==want.length)return false;let d=0;for(let i=0;i<want.length;i++)d|=got.charCodeAt(i)^want.charCodeAt(i);return d===0;}
 function product(r){return {id:r.id,category:r.category,title:r.title,description:r.description,brand:r.brand,partNumber:r.part_number,condition:r.condition,priceCents:r.price_cents,currency:r.currency,stock:r.stock,make:r.make,model:r.model,yearFrom:r.year_from,yearTo:r.year_to,engineCode:r.engine_code,oeReference:r.oe_reference,fitmentStatus:r.fitment_status,imageUrl:r.image_url,status:r.status,createdAt:r.created_at};}
 export async function onRequestGet({request,env}){try{
  const url=new URL(request.url),mine=url.searchParams.get("mine")==="1",category=clean(url.searchParams.get("category"),40);
  if(category&&!categories.has(category))return fail("Unknown category.");
  let rows;
+ if(url.searchParams.get("admin")==="pending"){if(!isAdmin(request,env))return fail("Unauthorized.",401);rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE status='pending' ORDER BY created_at ASC LIMIT 100").all();return json({ok:true,products:(rows.results||[]).map(product)});}
  if(mine){const user=await userFor(request,env);if(!user)return fail("Sign in to view your products.",401);if(!["private","dealer"].includes(user.account_type))return fail("Seller account required.",403);
  rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE seller_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
  }else{
@@ -24,9 +26,10 @@ export async function onRequestGet({request,env}){try{
  return json({ok:true,products:(rows.results||[]).map(product)});
  }catch(e){return fail("Could not load products.",500);}}
 export async function onRequestPost({request,env}){try{
+ let b;try{b=await request.json();}catch{return fail("Invalid JSON.");}
+ if(b.adminAction){if(!isAdmin(request,env))return fail("Unauthorized.",401);if(!["approve","reject"].includes(b.adminAction))return fail("Invalid moderation action.");const status=b.adminAction==="approve"?"active":"rejected";const r=await env.DB.prepare("UPDATE marketplace_products SET status=?,reviewed_at=datetime('now'),updated_at=datetime('now') WHERE id=? AND status='pending'").bind(status,clean(b.productId,64)).run();if(!r.meta?.changes)return fail("Pending product not found.",404);return json({ok:true,status});}
  const user=await userFor(request,env);if(!user)return fail("Sign in with a seller account first.",401);
  if(!["private","dealer"].includes(user.account_type))return fail("Only private sellers and dealers can publish products.",403);
- let b;try{b=await request.json();}catch{return fail("Invalid JSON.");}
  const category=clean(b.category,40),title=clean(b.title,120),description=clean(b.description,3000),brand=clean(b.brand,80),partNumber=clean(b.partNumber,80),condition=clean(b.condition,30),price=Number(b.priceCents),stock=Number(b.stock),make=clean(b.make,60),model=clean(b.model,60),yearFrom=b.yearFrom==null?null:Number(b.yearFrom),yearTo=b.yearTo==null?null:Number(b.yearTo),engineCode=clean(b.engineCode,40),oeReference=clean(b.oeReference,80),imageUrl=clean(b.imageUrl,1000);
  if(!categories.has(category)||!conditions.has(condition)||title.length<3)return fail("Choose a valid category and condition and enter a product title.");
  if(!Number.isSafeInteger(price)||price<1||price>100000000||!Number.isInteger(stock)||stock<0||stock>100000)return fail("Enter a valid price in cents and stock quantity.");
