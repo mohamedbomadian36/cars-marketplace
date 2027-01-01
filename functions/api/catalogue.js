@@ -126,7 +126,7 @@ export async function onRequestGet({ request, env }) {
       ok: true,
       marketplace: "www.amazon.nl",
       fetchedAt: new Date().toISOString(),
-      disclaimer: "Certain content displayed on this site comes from Amazon. This content is provided as is and is subject to change or removal at any time. Product prices and availability are accurate as of the date/time indicated and are subject to change.",
+      disclaimer: "CERTAIN CONTENT THAT APPEARS ON THIS SITE COMES FROM AMAZON. THIS CONTENT IS PROVIDED ‘AS IS’ AND IS SUBJECT TO CHANGE OR REMOVAL AT ANY TIME. Product prices and availability are accurate as of the date/time indicated and are subject to change.",
       items
     });
   } catch (error) {
