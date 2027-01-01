@@ -9,8 +9,7 @@ All seller submissions start as pending; only approved listings are public.
 In the Cloudflare account that owns cars-marketplace.pages.dev:
 Done on 2027-01-01: D1 database `marketplace` and R2 bucket `marketplace`
 (free tier) were created in the account that owns cars-marketplace.pages.dev.
-The function also creates the schema idempotently on first use
-(same SQL as migrations/0001_init.sql).
+The function creates the schema idempotently on first use and adds the city column for location-aware search. The matching SQL migration is `migrations/0002_add_city.sql`.
 
 ## 2. Bind resources
 Bindings are declared in wrangler.toml (source of truth):
@@ -51,6 +50,7 @@ and its R2-hosted photo should appear.
 - No listing fees and no marketplace commission on vehicle sales at launch.
 - Public responses do not include seller email or full VIN.
 - JPG, PNG and WebP only; maximum 4 MB each and 8 photos per listing.
+- City-level search and approximate city map markers; exact seller addresses are never collected or shown.
 - Basic rate limit: five submissions per IP per hour.
 - This MVP has moderation, but not yet account login, secure messaging,
   dealer/VAT verification, payments, or legal launch readiness.
