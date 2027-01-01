@@ -22,6 +22,7 @@ async function userFor(req,env){const token=cookie(req);if(!token)return null;re
 function isAdmin(req,env){const got=req.headers.get("authorization")||"",want="Bearer "+(env.ADMIN_TOKEN||"");if(!env.ADMIN_TOKEN||got.length!==want.length)return false;let d=0;for(let i=0;i<want.length;i++)d|=got.charCodeAt(i)^want.charCodeAt(i);return d===0;}
 function product(r){return {id:r.id,category:r.category,title:r.title,description:r.description,brand:r.brand,partNumber:r.part_number,condition:r.condition,priceCents:r.price_cents,currency:r.currency,stock:r.stock,make:r.make,model:r.model,yearFrom:r.year_from,yearTo:r.year_to,engineCode:r.engine_code,oeReference:r.oe_reference,fitmentStatus:r.fitment_status,imageUrl:r.image_url,status:r.status,createdAt:r.created_at};}
 export async function onRequestGet({request,env}){try{
+ await ensureProductsSchema(env);
  const url=new URL(request.url),mine=url.searchParams.get("mine")==="1",category=clean(url.searchParams.get("category"),40);
  if(category&&!categories.has(category))return fail("Unknown category.");
  let rows;
@@ -38,6 +39,7 @@ export async function onRequestGet({request,env}){try{
  return json({ok:true,products:(rows.results||[]).map(product)});
  }catch(e){return fail("Could not load products.",500);}}
 export async function onRequestPost({request,env}){try{
+ await ensureProductsSchema(env);
  let b;try{b=await request.json();}catch{return fail("Invalid JSON.");}
  if(b.sellerAction){const owner=await userFor(request,env);if(!owner)return fail("Sign in first.",401);if(!["private","dealer"].includes(owner.account_type))return fail("Seller account required.",403);const transitions={pause:["active","paused"],resume:["paused","active"],remove:["pending,active,paused","removed"]};const t=transitions[b.sellerAction];if(!t)return fail("Invalid seller action.");const from=t[0].split(",");const placeholders=from.map(()=>"?").join(",");const result=await env.DB.prepare("UPDATE marketplace_products SET status=?,updated_at=datetime('now') WHERE id=? AND seller_id=? AND status IN ("+placeholders+")").bind(t[1],clean(b.productId,64),owner.id,...from).run();if(!result.meta?.changes)return fail("Product not found or status transition not allowed.",404);return json({ok:true,status:t[1]});}
  if(b.adminAction){if(!isAdmin(request,env))return fail("Unauthorized.",401);if(!["approve","reject"].includes(b.adminAction))return fail("Invalid moderation action.");const status=b.adminAction==="approve"?"active":"rejected";const r=await env.DB.prepare("UPDATE marketplace_products SET status=?,reviewed_at=datetime('now'),updated_at=datetime('now') WHERE id=? AND status='pending'").bind(status,clean(b.productId,64)).run();if(!r.meta?.changes)return fail("Pending product not found.",404);return json({ok:true,status});}
