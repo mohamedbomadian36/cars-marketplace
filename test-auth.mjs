@@ -11,7 +11,7 @@ t('OTP max attempts 5', __test.OTP_MAX_ATTEMPTS === 5);
 t('OTP code is 6 digits', /^\d{6}$/.test(__test.otpCode()));
 
 function fakeDb() {
-  const users = new Map(), sessions = new Map(), otps = [], twofa = new Map(), backups = [], challenges = new Map();
+  const users = new Map(), sessions = new Map(), otps = [], twofa = new Map(), backups = [], challenges = new Map(), waitlist = new Map();
   const now = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
   function stmt(sql) {
     return {
@@ -33,6 +33,7 @@ function fakeDb() {
         else if (s.startsWith('INSERT INTO backup_codes')) backups.push({ id: v[0], user_id: v[1], code_hash: v[2], salt: v[3], used_at: null });
         else if (s.startsWith('DELETE FROM backup_codes')) { for (let i = backups.length - 1; i >= 0; i--) if (backups[i].user_id === v[0]) backups.splice(i, 1); }
         else if (s.includes('UPDATE backup_codes SET used_at')) backups.forEach(b => { if (b.id === v[0]) b.used_at = now(); });
+        else if (s.includes('INSERT OR IGNORE INTO waitlist')) { if (!waitlist.has(v[1])) waitlist.set(v[1], { id: v[0], email: v[1], account_type: v[2] }); }
         else if (s.startsWith('INSERT INTO auth_challenges')) challenges.set(v[0], { token_hash: v[0], user_id: v[1], attempts: 0, expires_at: new Date(Date.now() + 600000).toISOString().replace('T', ' ').slice(0, 19) });
         else if (s.includes('UPDATE auth_challenges SET attempts')) { const c = challenges.get(v[0]); if (c) c.attempts++; }
         else if (s.startsWith('DELETE FROM auth_challenges')) challenges.delete(v[0]);
@@ -55,7 +56,7 @@ function fakeDb() {
       async all() { const s=this.sql,v=this.v; if (s.includes('purpose<>?')) return { results: [...otps].reverse().filter(o => o.email === v[0] && o.purpose !== v[1] && !o.used_at).slice(0,3) }; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }, { name: 'purpose' }, { name: 'email_verified_at' }] }; }
     };
   }
-  return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps, _twofa: twofa, _backups: backups, _challenges: challenges };
+  return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps, _twofa: twofa, _backups: backups, _challenges: challenges, _waitlist: waitlist };
 }
 
 const db = fakeDb();
@@ -219,6 +220,25 @@ t('verify-purpose code request for existing unverified user', r.status === 200 &
 const verifyCode = (sentBody.text.match(/\b(\d{6})\b/) || [])[1];
 r = await post('auth/verify-email', { code: verifyCode }, email3Session);
 t('existing user verifies email from dashboard', r.status === 200 && r.data.emailVerified === true && !!db._users.get(email3).email_verified_at);
+
+// --- Verified-domain readiness: owner-only delivery must not dead-end registration ---
+env.OTP_FROM_EMAIL = 'onboarding@resend.dev';
+let gr = await onRequestGet({ request: new Request('https://example.test/api/auth/email-status'), env });
+let gd = await gr.json();
+t('email-status reports owner-only, mandatory not yet enforceable', gr.status === 200 && gd.mode === 'owner-only' && gd.mandatoryVerification === false);
+const email5 = 'test-owner-only@example.com';
+r = await post('auth/register', { name: 'Owner Only', email: email5, password: 'correct-horse-12', accountType: 'dealer' });
+t('register without code allowed in owner-only mode, pending notice', r.status === 201 && r.data.user.emailVerified === false && /mandatory and still pending/.test(r.data.notice));
+r = await post('waitlist', { email: 'wait@example.com', accountType: 'private' });
+t('waitlist join ok', r.status === 201 && db._waitlist.has('wait@example.com'));
+r = await post('waitlist', { email: 'wait@example.com', accountType: 'dealer' });
+t('waitlist dedupe keeps one row', r.status === 201 && db._waitlist.size === 1);
+r = await post('waitlist', { email: 'not-an-email' });
+t('waitlist invalid email rejected', r.status === 400);
+env.OTP_FROM_EMAIL = 'MecanoCars <noreply@example.test>';
+gr = await onRequestGet({ request: new Request('https://example.test/api/auth/email-status'), env });
+gd = await gr.json();
+t('email-status reports verified-domain, mandatory enforceable', gd.mode === 'verified-domain' && gd.mandatoryVerification === true);
 
 console.log(`${pass}/${pass + fail} auth tests passed`);
 process.exit(fail ? 1 : 0);

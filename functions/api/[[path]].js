@@ -34,6 +34,8 @@ const cookie=(token,maxAge)=>"mc_session="+token+"; Path=/; HttpOnly; Secure; Sa
 const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
 const publicUser=u=>({id:u.id,name:u.name,email:u.email,accountType:u.account_type,createdAt:u.created_at,emailVerified:!!u.email_verified_at});
 const emailDeliveryConfigured=env=>!!(env.RESEND_API_KEY&&env.OTP_FROM_EMAIL);
+// onboarding@resend.dev only delivers to the Resend account owner; a verified-domain sender delivers to everyone.
+const emailDeliveryMode=env=>!emailDeliveryConfigured(env)?"not-configured":String(env.OTP_FROM_EMAIL).includes("onboarding@resend.dev")?"owner-only":"verified-domain";
 const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:row.price,km:row.km,country:row.country,city:row.city||"",fuel:row.fuel,gear:row.gear,description:row.description,sellerName:row.seller_name,sellerType:row.seller_type,hasMessaging:!!row.user_id,created:row.created_at,photos:JSON.parse(row.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k))});
 async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";return digest(ip);}
 let schemaReady=null;
@@ -60,6 +62,7 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE TABLE IF NOT EXISTS user_2fa (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,secret TEXT,pending_secret TEXT,enabled INTEGER NOT NULL DEFAULT 0,last_step INTEGER NOT NULL DEFAULT -1,created_at TEXT NOT NULL DEFAULT(datetime('now')),updated_at TEXT)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS backup_codes (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,salt TEXT NOT NULL,used_at TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_backup_user ON backup_codes(user_id,used_at)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY,email TEXT NOT NULL COLLATE NOCASE UNIQUE,account_type TEXT NOT NULL DEFAULT 'buyer',ip_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
  const otpInfo=await env.DB.prepare("PRAGMA table_info(otp_codes)").all();
@@ -96,6 +99,18 @@ async function handler({request,env}){
   const rows=await env.DB.prepare("SELECT l.id,l.make,l.model,l.year,l.price,l.km,l.country,l.city,l.user_id,l.fuel,l.gear,l.description,l.seller_name,l.seller_type,l.created_at,l.photos_json FROM listings l WHERE "+w.join(" AND ")+" ORDER BY l.created_at DESC LIMIT 100").bind(...v).all();
   return json({ok:true,listings:(rows.results||[]).map(safe)},200,{"cache-control":"public, max-age=30"});
  }
+ if(path==="auth/email-status"&&request.method==="GET"){
+  const mode=emailDeliveryMode(env);
+  return json({ok:true,mode,mandatoryVerification:mode==="verified-domain",message:mode==="verified-domain"?"Email verification codes are delivered to all addresses.":mode==="owner-only"?"Email verification is mandatory, but codes can currently only be delivered to the site owner's email. You can still create your account now and verify from your dashboard when delivery opens, or join the waitlist.":"Email verification is mandatory and activates as soon as email sending is configured."});
+ }
+ if(path==="waitlist"&&request.method==="POST"){
+  if(!await checkAuthRate(request,env))return fail("Too many attempts. Try again in an hour.",429);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const email=clean(b.email,254).toLowerCase(),type=["buyer","private","dealer"].includes(b.accountType)?b.accountType:"buyer";
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Enter a valid email address.");
+  await env.DB.prepare("INSERT OR IGNORE INTO waitlist(id,email,account_type,ip_hash) VALUES(?,?,?,?)").bind(crypto.randomUUID(),email,type,await ipHash(request)).run();
+  return json({ok:true,message:"You are on the waitlist. We will email you when registration verification opens for everyone."},201);
+ }
  if(path==="auth/register"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
@@ -105,11 +120,11 @@ async function handler({request,env}){
   if(!["buyer","private","dealer"].includes(type))return fail("Choose buyer, private seller or dealer account.");
   const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();if(existing)return fail("An account already exists for this email. Please sign in.",409);
   const regCode=clean(b.code,6);let emailVerified=false;
-  if(emailDeliveryConfigured(env)&&!regCode)return fail("Email verification is mandatory. Press Send code in the registration form and enter the 6-digit code from your email.",422);
+  if(emailDeliveryMode(env)==="verified-domain"&&!regCode)return fail("Email verification is mandatory. Press Send code in the registration form and enter the 6-digit code from your email.",422);
   if(regCode){const v=await consumeOtp(env,email,regCode,"register");if(!v.ok)return fail(v.error,v.status);emailVerified=true;}
   const pw=await makePassword(password),id=crypto.randomUUID();
   try{await env.DB.prepare("INSERT INTO users(id,name,email,account_type,password_salt,password_hash,email_verified_at) VALUES(?,?,?,?,?,?,?)").bind(id,name,email,type,pw.salt,pw.hash,emailVerified?new Date().toISOString().replace("T"," ").slice(0,19):null).run();}catch(e){return fail("Could not create account. Please try signing in.",409);}
-  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type,emailVerified},notice:emailVerified?"Account created and email verified with your code.":"Account created, but email verification is mandatory and still pending: it activates as soon as email sending is configured, then verify from your dashboard."},201,{"set-cookie":cookie(token,2592000)});
+  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type,emailVerified},notice:emailVerified?"Account created and email verified with your code.":"Account created. Email verification is mandatory and still pending: verification codes cannot be delivered to your email yet, so verify from your dashboard as soon as email delivery opens."},201,{"set-cookie":cookie(token,2592000)});
  }
  if(path==="auth/login"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
