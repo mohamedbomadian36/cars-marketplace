@@ -1,4 +1,6 @@
-# Cloudflare setup — shared real car listings
+# Cloudflare setup — free Europe-only shared car listings
+
+Launch policy: listing a car is free for private sellers and dealers. The marketplace charges no commission on vehicle sales at launch. Only supported European country codes are accepted by the API.
 
 The new Pages Function serves shared listings from D1 and genuine photos from R2.
 All seller submissions start as pending; only approved listings are public.
@@ -45,6 +47,8 @@ Submit a real vehicle with genuine photos on one device, approve it, then open
 and its R2-hosted photo should appear.
 
 ## Scope and safeguards
+- Europe-only launch; the API rejects country codes outside the supported European country allowlist.
+- No listing fees and no marketplace commission on vehicle sales at launch.
 - Public responses do not include seller email or full VIN.
 - JPG, PNG and WebP only; maximum 4 MB each and 8 photos per listing.
 - Basic rate limit: five submissions per IP per hour.
