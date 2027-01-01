@@ -31,8 +31,8 @@
       ? `<img src="${escapeHtml(detail.image)}" alt="${escapeHtml(title)}" loading="lazy">`
       : `<div class="catalogue-photo-placeholder"><span aria-hidden="true">▧</span><small>Official Amazon image pending API approval and connection</small></div>`;
     const features = Array.isArray(detail?.features) ? detail.features.slice(0, 3) : [];
-    const price = detail?.price ? `<div>Amazon price: ${escapeHtml(detail.price)}</div>` : "<div>Price: check current Amazon listing</div>";
-    const availability = detail?.availability ? `<div>Availability: ${escapeHtml(detail.availability)}</div>` : "<div>Availability: not confirmed</div>";
+    const price = detail?.price ? `<div>Amazon price: ${escapeHtml(detail.price)} <small>(as of ${escapeHtml(detail.fetchedAt || "retrieval time")})</small></div>` : "<div>Price: check current Amazon listing</div>";
+    const availability = detail?.availability ? `<div>Availability: ${escapeHtml(detail.availability)} <small>(as of ${escapeHtml(detail.fetchedAt || "retrieval time")})</small></div>` : "<div>Availability: not confirmed</div>";
     const featuresMarkup = features.length ? `<p class="catalogue-description">${features.map(escapeHtml).join(" • ")}</p>` : "";
     return `
       <article class="catalogue-card">
@@ -105,7 +105,7 @@
           state.apiMessage = data.message || "Amazon product images and details are not enabled yet.";
           continue;
         }
-        for (const item of data.items || []) state.productDetails.set(item.asin, item);
+        for (const item of data.items || []) state.productDetails.set(item.asin, { ...item, fetchedAt: data.fetchedAt });
         const notice = document.getElementById("amazonContentDisclaimer");
         if (notice && data.disclaimer) notice.textContent = data.disclaimer + " Updated " + data.fetchedAt + ".";
       } catch {
