@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MecanoCars — European car marketplace (local first deliverable)</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <h1>🚗 MecanoCars</h1>
+  <p id="tagline">Buy &amp; sell cars across Europe — private sellers &amp; dealers.</p>
+  <p class="warn">LOCAL FIRST DELIVERABLE — not deployed. No fake listings: the marketplace
+  starts empty and only shows cars real sellers add. Accounts/messages are stored on this
+  device only until the isolated backend is approved.</p>
+  <label>Language
+    <select id="lang">
+      <option value="en">English</option><option value="nl">Nederlands</option>
+      <option value="fr">Français</option><option value="es">Español</option>
+      <option value="de">Deutsch</option>
+    </select></label>
+</header>
+
+<section id="profileBox">
+  <h2 data-i="profile">My profile</h2>
+  <input id="pName" placeholder="Name / dealership">
+  <select id="pType"><option value="private">Private seller</option>
+    <option value="dealer">Professional dealership</option></select>
+  <select id="pCountry"></select>
+  <input id="pEmail" type="email" placeholder="Email">
+  <button id="saveProfile" data-i="save">Save profile</button>
+  <p id="profileMsg"></p>
+</section>
+
+<section>
+  <h2 data-i="search">Search cars</h2>
+  <input id="fMake" placeholder="Make (e.g. Volkswagen)">
+  <input id="fModel" placeholder="Model (e.g. Golf)">
+  <select id="fCountry"><option value="">All countries</option></select>
+  <select id="fFuel"><option value="">Any fuel</option><option>petrol</option>
+    <option>diesel</option><option>hybrid</option><option>electric</option><option>lpg</option></select>
+  <input id="fYearMin" type="number" placeholder="Year from">
+  <input id="fPriceMax" type="number" placeholder="Max price €">
+  <input id="fKmMax" type="number" placeholder="Max km">
+  <button id="doSearch" data-i="searchBtn">Search</button>
+  <div id="results"></div>
+</section>
+
+<section>
+  <h2 data-i="sell">Sell your car</h2>
+  <input id="cMake" placeholder="Make *"><input id="cModel" placeholder="Model *">
+  <input id="cYear" type="number" placeholder="Year *">
+  <input id="cPrice" type="number" placeholder="Price € *">
+  <input id="cKm" type="number" placeholder="Mileage km *">
+  <select id="cCountry"></select>
+  <select id="cFuel"><option>petrol</option><option>diesel</option><option>hybrid</option>
+    <option>electric</option><option>lpg</option></select>
+  <select id="cGear"><option>manual</option><option>automatic</option></select>
+  <input id="cVin" placeholder="VIN (17 chars, optional but recommended)">
+  <p id="vinMsg"></p>
+  <input id="cPlate" placeholder="NL plate for RDW check (optional)">
+  <button id="rdwBtn">Verify NL plate via RDW (official, CC0)</button>
+  <pre id="rdwOut"></pre>
+  <label>Genuine photos of YOUR car * <input id="cPhotos" type="file" accept="image/*" multiple></label>
+  <div id="photoPrev"></div>
+  <textarea id="cDesc" placeholder="Description, service history, defects — be honest"></textarea>
+  <p id="commissionOut"></p>
+  <button id="publish" data-i="publish">Publish listing</button>
+  <p id="sellMsg"></p>
+</section>
+
+<section>
+  <h2 data-i="mine">My listings, messages &amp; sales</h2>
+  <div id="mine"></div>
+  <h3>Transactions &amp; commission records</h3><div id="txns"></div>
+  <h3>Fraud reports (admin view, local)</h3><div id="reports"></div>
+</section>
+
+<footer><p>Commission shown is PROPOSED (4% &lt;€5k · 3% &lt;€20k · 2% above, min €99, max €999)
+until the owner confirms pricing. Vehicle data: seller-declared unless RDW-verified.
+Verified OEM = 0.</p></footer>
+<script src="core.js"></script><script src="app.js"></script>
+</body></html>
