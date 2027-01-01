@@ -40,7 +40,7 @@ async function handler({request,env}){
     const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(item));
     if(!m||!ALLOWED_TYPES.has(m[1]))throw new Error("Photo "+(i+1)+" must be JPG, PNG or WebP.");
     const bin=atob(m[2]);if(bin.length>MAX_IMAGE_BYTES)throw new Error("Each photo must be 4 MB or smaller.");
-    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)),ext=m[1].split("/")[1].replace("jpeg","jpg"),key=id+"/"+crypto.randomUUID()+"."+ext;
+    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0)),ext=m[1].split("/")[1].replace("jpeg","jpg"),key=id+"-"+crypto.randomUUID()+"."+ext;
     await env.PHOTOS.put(key,bytes,{httpMetadata:{contentType:m[1]}});keys.push(key);
    }
    await env.DB.prepare("INSERT INTO listings(id,make,model,year,price,km,country,fuel,gear,vin,description,seller_name,seller_type,seller_email,photos_json,status,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,make,model,year,price,km,country,fuel,gear,vin||null,description,name,type,email,JSON.stringify(keys),hash).run();
