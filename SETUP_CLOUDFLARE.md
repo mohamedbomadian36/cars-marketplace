@@ -26,7 +26,15 @@ After merging the code to main, wait for the connected Pages deployment.
 Test GET https://cars-marketplace.pages.dev/api/listings .
 If bindings are missing, the API returns HTTP 503 rather than pretending to save.
 
-## 4. Moderate submissions
+## 4. Accounts and private messaging
+- Buyers, private sellers and dealers can create accounts with an email and a password of at least 12 characters.
+- Passwords are stored as PBKDF2-SHA-256 hashes with per-user random salts; session cookies are Secure, HttpOnly and SameSite=Lax, with a 30-day lifetime.
+- Sellers must be signed in with a private seller or dealer account to publish. The listing owner is linked to the account; seller email is not public.
+- Buyers can start a private conversation from eligible approved listings. Only the buyer and listing owner can read or send messages in that conversation.
+- Email ownership is not verified yet. Do not treat account emails as verified identities. Password reset, email verification, message notifications, and abuse-report tooling are not implemented yet.
+- Older listings without an account owner cannot use the new private messaging flow.
+
+## 5. Moderate submissions
 Use a trusted terminal. Keep the token private:
 ```bash
 export SITE="https://cars-marketplace.pages.dev"
@@ -40,7 +48,7 @@ unset ADMIN_TOKEN
 
 The pending endpoint includes private seller email. Do not publish or share its response.
 
-## 5. Cross-device test
+## 6. Cross-device test
 Submit a real vehicle with genuine photos on one device, approve it, then open
 /listings.html on another device or private browser session. The approved car
 and its R2-hosted photo should appear.
