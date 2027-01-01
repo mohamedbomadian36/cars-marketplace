@@ -13,7 +13,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Sell page for private sellers/dealers, JSON-LD, listing share links, phone photo compression.
 - Email-status + waitlist: registration is not a dead-end while code delivery is owner-only.
 - Native marketplace products with secure R2 photo uploads (ChatGPT PR #9 integrated by Rosco, migration renumbered 0010): seller-only upload, genuine JPEG/PNG/WebP, private until product approved.
-- Dealer Batch 1 approved by Mohamed and sent 2027-01-01 to 3 dealers (Autobedrijf Alert and Autobedrijf de Pee by email, Autobedrijf Dromen by contact form); remaining dealers are phone-only or their sites/forms were unreachable.
+- Dealer Batch 1 sent 2027-01-01 to Autobedrijf Alert + de Pee (email) and Dromen (form); 2027-01-02 Hyundai Motorprim Mataró via Movento info@movento.es. No replies yet (Gmail checked 2027-01-02). WhatsApp-ready links prepared for 2B-Car, Car One BCN, Rmotion (docs/DEALER-TARGETS-BATCH1.md); Willemsbrug/Tijmons/QUADIS/ŠKODA/MM Grup phone-or-form only, no general email published.
 - ADMIN_TOKEN rotated by Mohamed in Cloudflare Pages Production on 2027-01-01; redeploy triggered so the new secret takes effect for admin moderation.
 
 ## Phase 1 — Verified domain + OTP for all users
@@ -30,7 +30,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Phase 3 — Seller/dealer recruitment NL/ES
 - Goal: small/medium garages and private sellers in Netherlands and Spain list real cars free.
-- Next step: wait for replies from the three contacts already approached; do not send further batches until Mohamed reviews results and approves the next batch.
+- Next step: Mohamed taps WhatsApp links for 2B-Car/Car One BCN/Rmotion; form retries for QUADIS/ŠKODA/Willemsbrug via live browser if approved; wait for replies from Alert/de Pee/Dromen/Movento.
 - Who: Mohamed/Rosco handle replies and follow-up; one follow-up maximum.
 - Blocker: awaiting dealer responses.
 
