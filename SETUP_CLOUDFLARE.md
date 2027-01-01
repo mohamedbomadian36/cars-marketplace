@@ -9,7 +9,7 @@ All seller submissions start as pending; only approved listings are public.
 In the Cloudflare account that owns cars-marketplace.pages.dev:
 Done on 2027-01-01: D1 database `marketplace` and R2 bucket `marketplace`
 (free tier) were created in the account that owns cars-marketplace.pages.dev.
-The function creates the schema idempotently on first use and adds the city column for location-aware search. The matching SQL migration is `migrations/0002_add_city.sql`.
+The function creates the account, listing, conversation, message and report tables idempotently on first use, and adds missing city and owner columns for existing deployments. SQL migrations are supplied in `migrations/0001_init.sql` through `migrations/0004_listing_reports.sql`.
 
 ## 2. Bind resources
 Bindings are declared in wrangler.toml (source of truth):
@@ -31,7 +31,9 @@ If bindings are missing, the API returns HTTP 503 rather than pretending to save
 - Passwords are stored as PBKDF2-SHA-256 hashes with per-user random salts; session cookies are Secure, HttpOnly and SameSite=Lax, with a 30-day lifetime.
 - Sellers must be signed in with a private seller or dealer account to publish. The listing owner is linked to the account; seller email is not public.
 - Buyers can start a private conversation from eligible approved listings. Only the buyer and listing owner can read or send messages in that conversation.
-- Email ownership is not verified yet. Do not treat account emails as verified identities. Password reset, email verification, message notifications, and abuse-report tooling are not implemented yet.
+- Email ownership is not verified yet. Do not treat account emails as verified identities. Password reset, email verification and message email/push notifications are not implemented yet.
+- Signed-in sellers can review their own listings in Seller centre and mark approved cars as sold. Sold cars disappear from public search.
+- Signed-in users can report approved listings for suspected scams, incorrect details, duplicates, prohibited content or other concerns. Each user can report a listing once. Admins can view reports at `GET /api/admin/reports` with the private `ADMIN_TOKEN`.
 - Older listings without an account owner cannot use the new private messaging flow.
 
 ## 5. Moderate submissions
@@ -60,5 +62,4 @@ and its R2-hosted photo should appear.
 - JPG, PNG and WebP only; maximum 4 MB each and 8 photos per listing.
 - City-level search and approximate city map markers; exact seller addresses are never collected or shown.
 - Basic rate limit: five submissions per IP per hour.
-- This MVP has moderation, but not yet account login, secure messaging,
-  dealer/VAT verification, payments, or legal launch readiness.
+- This MVP has accounts, private messaging, seller listing management and report intake. Email verification, password recovery, notifications, dealer/VAT verification, payments, and legal launch readiness remain outstanding.
