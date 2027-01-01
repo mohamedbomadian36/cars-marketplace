@@ -29,4 +29,17 @@
     search.value='';if(sub)sub.value='';if(kind)kind.value='';if(sort)sort.value='';apply();search.focus();
   });
   apply();
+  var fitment=document.getElementById('fitmentForm');
+  if(fitment)fitment.addEventListener('submit',function(event){
+    event.preventDefault();
+    var values=new FormData(fitment), make=String(values.get('make')||'').trim();
+    var model=String(values.get('model')||'').trim(), year=String(values.get('year')||'').trim();
+    var engine=String(values.get('engine')||'').trim(), part=String(values.get('part')||'').trim();
+    if(!make||!model||!/^\\d{4}$/.test(year)||!part)return;
+    var query=[make,model,year,engine,part,'auto onderdeel','onderdeelnummer OE'].filter(Boolean).join(' ');
+    var url='https://www.amazon.nl/s?k='+encodeURIComponent(query)+'&tag=mecanocarseu-21';
+    var status=document.getElementById('fitmentStatus');
+    if(status)status.textContent='Search prepared. Check OE number and exact fitment before ordering.';
+    window.open(url,'_blank','noopener,noreferrer');
+  });
 })();
