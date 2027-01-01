@@ -11,6 +11,63 @@ MecanoCars launches as a customer-first marketplace. The initial objective is ad
 - Show the customer the complete price before payment, including shipping and any legally required taxes/fees.
 - Revisit monetisation only after the marketplace has meaningful usage and the decision is communicated transparently. Never introduce retroactive fees.
 
+## The full automotive marketplace scope
+
+MecanoCars is not only a spare-parts shop. It is a broad automotive marketplace with dedicated, searchable categories:
+
+### Vehicles
+- New and used passenger cars.
+- Vans and light commercial vehicles.
+- Pickups, 4x4s and SUVs.
+- Motorcycles and scooters, if enabled as a separate vehicle type.
+- Electric and hybrid vehicles.
+- Classic, project and damaged vehicles, clearly labelled with condition and legal status.
+- Vehicle listings include make, model, trim, year, VIN where appropriate, mileage, fuel, transmission, engine, emissions class, condition, ownership/document status, location, seller and genuine photos.
+
+### Parts and mechanical components
+- Engine, cylinder head, block, pistons, crankshaft, timing components and gaskets.
+- Turbochargers, injectors, fuel pumps, filters and intake/exhaust components.
+- Gearboxes, clutches, driveshafts, differentials and drivetrain parts.
+- Brakes, steering, suspension, bearings, hubs and axles.
+- Cooling, radiators, water pumps, thermostats and hoses.
+- Electrical and electronic components: ECUs, sensors, modules, alternators, starters, wiring harnesses, switches and relays.
+- Body panels, doors, bumpers, mirrors, lights, glass and trim.
+- Interior parts, seats, dashboards, controls and safety components.
+- Used, refurbished, remanufactured and new parts, each with a clear condition label and warranty/returns terms.
+
+### Wheels, tyres and consumables
+- Tyres, rims, alloy wheels, wheel bolts and TPMS.
+- Batteries, oils, fluids, coolants, additives and filters.
+- Belts, bulbs, wipers, spark plugs and service kits.
+- Clearly display dimensions, specifications, brand, condition and compatibility.
+
+### Tools, diagnostics and workshop equipment
+- OBD2 scanners, professional diagnostic devices and licensed software/hardware where resale is authorised.
+- Coding/programming equipment, battery testers and chargers.
+- Hand tools, power tools, lifts, jacks, compressors and workshop machines.
+- Garage consumables, PPE and workshop storage.
+- No counterfeit, stolen, unsafe or unlawfully restricted products.
+
+### Accessories and upgrades
+- Infotainment, navigation, cameras, sensors and audio.
+- Roof racks, tow bars, mats, seat covers and cargo accessories.
+- Lighting, styling, performance and off-road accessories.
+- Clearly identify road-legal status, certification and vehicle compatibility.
+
+### Automotive services
+- Garage repairs, maintenance, diagnostics, tyres, bodywork, detailing and inspections.
+- Service listings can support appointment requests/bookings and payment through the platform when the provider and service terms are verified.
+- Show provider location, availability, scope, price basis, cancellation policy and customer reviews. Do not invent availability or fixed prices for quote-based work.
+
+## Product and vehicle data quality
+
+- Search by category, make, model, year, engine code, OE/OEM reference, part number, dimensions and verified VIN decode when a real data provider is connected.
+- Use exact vehicle generation/variant and engine code where available; do not treat a make/model text match as proof of fitment.
+- Distinguish verified catalogue/provider fitment from seller-supplied compatibility and buyer-confirmed fitment.
+- For used parts, capture donor vehicle details where legally and practically available, condition, tested status, defects and warranty.
+- For vehicle listings, never publish a fabricated history, mileage, inspection, ownership or damage claim.
+- Keep a clear distinction between new, used, refurbished, remanufactured and for-parts/not-roadworthy condition.
+
 ## Customer journey: keep the purchase on MecanoCars
 
 1. Search and filter genuine products by category, make, model, year, engine code, OE reference and verified VIN decode when a real data provider is connected.
