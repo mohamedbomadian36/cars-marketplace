@@ -6,7 +6,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem('mecanocars-' + k)) ?? d; } catch { return d; } },
   set(k, v) { localStorage.setItem('mecanocars-' + k, JSON.stringify(v)); }
 };
-let affClicks=store.get('affClicks',[]),affCommissions=store.get('affCommissions',[]),affLinks=store.get('affLinks',{});
+let affClicks=store.get('affClicks',[]),affCommissions=store.get('affCommissions',[]),affLinks=Object.assign({automano:'https://automano.com/en-gb/vin-decoder?aff=cars-marketplace-pages-dev'},store.get('affLinks',{}));
 let listings = store.get('listings', []), txns = store.get('txns', []),
     reports = store.get('reports', []), msgs = store.get('msgs', []), photos = [];
 for (const id of ['pCountry','cCountry','fCountry'])
