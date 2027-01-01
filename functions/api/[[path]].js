@@ -13,6 +13,12 @@ const digest=async s=>hex(await crypto.subtle.digest("SHA-256",new TextEncoder()
 const OTP_TTL_MINUTES=10,OTP_MAX_ATTEMPTS=5,OTP_MAX_PER_HOUR=3;
 const otpCode=()=>{let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0];}while(n>=4294000000);return String(n%1000000).padStart(6,"0");};
 const otpHash=async(email,code,salt)=>digest(salt+":"+email+":"+code);
+const B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const base32Encode=bytes=>{let bits=0,val=0,out="";for(const b of bytes){val=(val<<8)|b;bits+=8;while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;}}if(bits>0)out+=B32[(val<<(5-bits))&31];return out;};
+const base32Decode=str=>{let bits=0,val=0;const out=[];for(const c of str.toUpperCase().replace(/=+$/,"")){const i=B32.indexOf(c);if(i<0)continue;val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}return new Uint8Array(out);};
+async function totpAt(secretB32,step){const key=await crypto.subtle.importKey("raw",base32Decode(secretB32),{name:"HMAC",hash:"SHA-1"},false,["sign"]);const buf=new ArrayBuffer(8);new DataView(buf).setBigUint64(0,BigInt(step));const sig=new Uint8Array(await crypto.subtle.sign("HMAC",key,buf));const o=sig[19]&15;const n=((sig[o]&127)<<24)|((sig[o+1]&255)<<16)|((sig[o+2]&255)<<8)|(sig[o+3]&255);return String(n%1000000).padStart(6,"0");}
+async function verifyTotp(secretB32,code,lastStep){const step=Math.floor(Date.now()/30000);for(const d of[0,-1,1]){const st=step+d;if(st<=(lastStep??-1))continue;if(timingSafeEqual(await totpAt(secretB32,st),code))return st;}return -1;}
+const backupCodePlain=()=>{const a=crypto.getRandomValues(new Uint8Array(8));return hex(a).toUpperCase().replace(/(.{4})(?=.)/g,"$1-");};
 const timingSafeEqual=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;};
 async function sendOtpEmail(env,email,code){
  if(!env.RESEND_API_KEY)return false;
@@ -49,11 +55,18 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_reports (id TEXT PRIMARY KEY,listing_id TEXT NOT NULL REFERENCES listings(id),reporter_id TEXT NOT NULL REFERENCES users(id),reason TEXT NOT NULL,details TEXT NOT NULL DEFAULT '',status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','reviewed','dismissed')),created_at TEXT NOT NULL DEFAULT(datetime('now')),UNIQUE(listing_id,reporter_id))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listing_reports_status ON listing_reports(status,created_at)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS otp_codes (id TEXT PRIMARY KEY,email TEXT NOT NULL COLLATE NOCASE,code_hash TEXT NOT NULL,salt TEXT NOT NULL,expires_at TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,used_at TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
-  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_otp_email ON otp_codes(email,created_at)")
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_otp_email ON otp_codes(email,created_at)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS user_2fa (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,secret TEXT,pending_secret TEXT,enabled INTEGER NOT NULL DEFAULT 0,last_step INTEGER NOT NULL DEFAULT -1,created_at TEXT NOT NULL DEFAULT(datetime('now')),updated_at TEXT)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS backup_codes (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,salt TEXT NOT NULL,used_at TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_backup_user ON backup_codes(user_id,used_at)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
 })().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
 async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
 async function newSession(userId,env){const token=randomToken(),hash=await digest(token);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+30 days'))").bind(hash,userId).run();return token;}
+const challengeCookie=(token,maxAge)=>"mc_2fa="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge;
+async function finishLogin(user,env){const t=await env.DB.prepare("SELECT enabled FROM user_2fa WHERE user_id=?").bind(user.id).first();if(t&&t.enabled){const token=randomToken();await env.DB.prepare("INSERT INTO auth_challenges(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+10 minutes'))").bind(await digest(token),user.id).run();return json({ok:true,requires2fa:true,message:"Enter the 6-digit code from your authenticator app, or a backup code."},200,{"set-cookie":challengeCookie(token,600)});}const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});}
+async function checkSecondFactor(env,userId,code){const t=await env.DB.prepare("SELECT secret,enabled,last_step FROM user_2fa WHERE user_id=?").bind(userId).first();if(!t||!t.enabled||!t.secret)return false;const cleanCode=String(code||"").trim().toUpperCase();if(/^\d{6}$/.test(cleanCode)){const st=await verifyTotp(t.secret,cleanCode,t.last_step);if(st>=0){await env.DB.prepare("UPDATE user_2fa SET last_step=? WHERE user_id=?").bind(st,userId).run();return true;}return false;}const rows=await env.DB.prepare("SELECT id,code_hash,salt FROM backup_codes WHERE user_id=? AND used_at IS NULL").bind(userId).all();for(const r of rows.results||[]){if(timingSafeEqual(await digest(r.salt+":"+userId+":"+cleanCode),r.code_hash)){await env.DB.prepare("UPDATE backup_codes SET used_at=datetime('now') WHERE id=?").bind(r.id).run();return true;}}return false;}
 async function checkAuthRate(req,env){const hash=await ipHash(req);const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();if((r?.n||0)>=12)return false;await env.DB.prepare("INSERT INTO auth_attempts(ip_hash) VALUES(?)").bind(hash).run();return true;}
 async function handler({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"");
@@ -86,7 +99,7 @@ async function handler({request,env}){
   const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at,password_salt,password_hash FROM users WHERE email=?").bind(email).first();
   const valid=user?await verifyPassword(password,user.password_salt,user.password_hash):false;
   if(!valid)return fail("Email or password is incorrect.",401);
-  const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});
+  return finishLogin(user,env);
  }
  if(path==="auth/otp/request"&&request.method==="POST"){
   if(!env.RESEND_API_KEY)return fail("Email code sign-in is not available yet: no verified sending domain is configured. Please sign in with your password.",503);
@@ -121,7 +134,60 @@ async function handler({request,env}){
   await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();
   const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at FROM users WHERE email=?").bind(email).first();
   if(!user)return fail("Code is incorrect or has expired. Request a new code.",401);
-  const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});
+  return finishLogin(user,env);
+ }
+ if(path==="auth/2fa/verify"&&request.method==="POST"){
+  if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const token=parseCookies(request).mc_2fa;if(!token)return fail("Sign in first, then enter your authenticator code.",401);
+  const ch=await env.DB.prepare("SELECT token_hash,user_id,attempts,expires_at FROM auth_challenges WHERE token_hash=?").bind(await digest(token)).first();
+  if(!ch)return fail("Sign in first, then enter your authenticator code.",401);
+  const expired=await env.DB.prepare("SELECT CASE WHEN ?<=datetime('now') THEN 1 ELSE 0 END AS expired").bind(ch.expires_at).first();
+  if(expired?.expired||ch.attempts>=5){await env.DB.prepare("DELETE FROM auth_challenges WHERE token_hash=?").bind(ch.token_hash).run();return fail("Too many attempts or challenge expired. Sign in again.",429);}
+  const ok=await checkSecondFactor(env,ch.user_id,b.code);
+  if(!ok){await env.DB.prepare("UPDATE auth_challenges SET attempts=attempts+1 WHERE token_hash=?").bind(ch.token_hash).run();return fail("Authenticator or backup code is incorrect.",401);}
+  await env.DB.prepare("DELETE FROM auth_challenges WHERE token_hash=?").bind(ch.token_hash).run();
+  const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at FROM users WHERE id=?").bind(ch.user_id).first();if(!user)return fail("Account not found.",401);
+  const session=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(session,2592000)});
+ }
+ if(path==="auth/2fa/status"&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  const t=await env.DB.prepare("SELECT enabled FROM user_2fa WHERE user_id=?").bind(user.id).first();
+  const bc=await env.DB.prepare("SELECT COUNT(*) AS n FROM backup_codes WHERE user_id=? AND used_at IS NULL").bind(user.id).first();
+  return json({ok:true,enabled:!!(t&&t.enabled),backupCodesRemaining:bc?.n||0});
+ }
+ if(path==="auth/2fa/enroll"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const row=await env.DB.prepare("SELECT password_salt,password_hash,email FROM users WHERE id=?").bind(user.id).first();
+  if(!row||!await verifyPassword(String(b.password||""),row.password_salt,row.password_hash))return fail("Password is incorrect.",401);
+  const t=await env.DB.prepare("SELECT enabled FROM user_2fa WHERE user_id=?").bind(user.id).first();if(t&&t.enabled)return fail("Two-factor authentication is already enabled. Disable it first to re-enroll.",409);
+  const secret=base32Encode(crypto.getRandomValues(new Uint8Array(20)));
+  await env.DB.prepare("INSERT INTO user_2fa(user_id,pending_secret,enabled) VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET pending_secret=excluded.pending_secret,enabled=0").bind(user.id,secret).run();
+  const uri="otpauth://totp/MecanoCars:"+encodeURIComponent(row.email)+"?secret="+secret+"&issuer=MecanoCars&digits=6&period=30";
+  return json({ok:true,secret,otpauthUri:uri,message:"Add this secret to your authenticator app (shown once), then enter a code to activate."});
+ }
+ if(path==="auth/2fa/activate"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const code=clean(b.code,6);if(!/^\d{6}$/.test(code))return fail("Enter the 6-digit authenticator code.");
+  const t=await env.DB.prepare("SELECT pending_secret,last_step FROM user_2fa WHERE user_id=?").bind(user.id).first();
+  if(!t||!t.pending_secret)return fail("Start 2FA enrollment first.",400);
+  const st=await verifyTotp(t.pending_secret,code,-1);if(st<0)return fail("Authenticator code is incorrect.",401);
+  await env.DB.prepare("UPDATE user_2fa SET secret=pending_secret,pending_secret=NULL,enabled=1,last_step=?,updated_at=datetime('now') WHERE user_id=?").bind(st,user.id).run();
+  await env.DB.prepare("DELETE FROM backup_codes WHERE user_id=?").bind(user.id).run();
+  const codes=[];for(let i=0;i<8;i++){const plain=backupCodePlain(),salt=randomToken();codes.push(plain);await env.DB.prepare("INSERT INTO backup_codes(id,user_id,code_hash,salt) VALUES(?,?,?,?)").bind(crypto.randomUUID(),user.id,await digest(salt+":"+user.id+":"+plain),salt).run();}
+  return json({ok:true,enabled:true,backupCodes:codes,message:"Two-factor authentication is on. Save these backup codes now; they are shown once and each works once."});
+ }
+ if(path==="auth/2fa/disable"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const row=await env.DB.prepare("SELECT password_salt,password_hash FROM users WHERE id=?").bind(user.id).first();
+  if(!row||!await verifyPassword(String(b.password||""),row.password_salt,row.password_hash))return fail("Password is incorrect.",401);
+  if(!await checkSecondFactor(env,user.id,b.code))return fail("Authenticator or backup code is incorrect.",401);
+  await env.DB.prepare("DELETE FROM user_2fa WHERE user_id=?").bind(user.id).run();
+  await env.DB.prepare("DELETE FROM backup_codes WHERE user_id=?").bind(user.id).run();
+  return json({ok:true,enabled:false,message:"Two-factor authentication is off."});
  }
  if(path==="auth/logout"&&request.method==="POST"){
   const token=parseCookies(request).mc_session;if(token)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
@@ -223,6 +289,6 @@ async function handler({request,env}){
  return fail("Not found.",404);
 }
 const guarded=async ctx=>{try{return await handler(ctx);}catch(e){return fail("Server error: "+(e&&e.message?e.message:"unknown"),500);}};
-export const __test={PASSWORD_ITERATIONS,OTP_TTL_MINUTES,OTP_MAX_ATTEMPTS,OTP_MAX_PER_HOUR,otpCode};
+export const __test={PASSWORD_ITERATIONS,OTP_TTL_MINUTES,OTP_MAX_ATTEMPTS,OTP_MAX_PER_HOUR,otpCode,totpAt,base32Encode,base32Decode};
 export const onRequestGet=guarded;
 export const onRequestPost=guarded;

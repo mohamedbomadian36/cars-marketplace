@@ -1,6 +1,6 @@
 // Auth tests with an in-memory fake D1. Covers the Cloudflare Workers
 // PBKDF2 iteration limit (<=100000) and email OTP expiry/attempts/single-use.
-import { onRequestPost, __test } from './functions/api/[[path]].js';
+import { onRequestPost, onRequestGet, __test } from './functions/api/[[path]].js';
 
 let pass = 0, fail = 0;
 const t = (name, cond) => { cond ? pass++ : (fail++, console.log('FAIL', name)); };
@@ -11,7 +11,7 @@ t('OTP max attempts 5', __test.OTP_MAX_ATTEMPTS === 5);
 t('OTP code is 6 digits', /^\d{6}$/.test(__test.otpCode()));
 
 function fakeDb() {
-  const users = new Map(), sessions = new Map(), otps = [];
+  const users = new Map(), sessions = new Map(), otps = [], twofa = new Map(), backups = [], challenges = new Map();
   const now = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
   function stmt(sql) {
     return {
@@ -25,6 +25,16 @@ function fakeDb() {
         else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE email=?')) otps.forEach(o => { if (o.email === v[0] && !o.used_at) o.used_at = now(); });
         else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE id=?')) otps.forEach(o => { if (o.id === v[0]) o.used_at = now(); });
         else if (s.includes('UPDATE otp_codes SET attempts=attempts+1')) otps.forEach(o => { if (o.id === v[0]) o.attempts++; });
+        else if (s.startsWith('INSERT INTO user_2fa')) { const cur = twofa.get(v[0]) || { user_id: v[0], secret: null, enabled: 0, last_step: -1 }; cur.pending_secret = v[1]; cur.enabled = 0; twofa.set(v[0], cur); }
+        else if (s.includes('UPDATE user_2fa SET secret=pending_secret')) { const cur = twofa.get(v[1]); cur.secret = cur.pending_secret; cur.pending_secret = null; cur.enabled = 1; cur.last_step = v[0]; }
+        else if (s.includes('UPDATE user_2fa SET last_step')) { twofa.get(v[1]).last_step = v[0]; }
+        else if (s.startsWith('DELETE FROM user_2fa')) twofa.delete(v[0]);
+        else if (s.startsWith('INSERT INTO backup_codes')) backups.push({ id: v[0], user_id: v[1], code_hash: v[2], salt: v[3], used_at: null });
+        else if (s.startsWith('DELETE FROM backup_codes')) { for (let i = backups.length - 1; i >= 0; i--) if (backups[i].user_id === v[0]) backups.splice(i, 1); }
+        else if (s.includes('UPDATE backup_codes SET used_at')) backups.forEach(b => { if (b.id === v[0]) b.used_at = now(); });
+        else if (s.startsWith('INSERT INTO auth_challenges')) challenges.set(v[0], { token_hash: v[0], user_id: v[1], attempts: 0, expires_at: new Date(Date.now() + 600000).toISOString().replace('T', ' ').slice(0, 19) });
+        else if (s.includes('UPDATE auth_challenges SET attempts')) { const c = challenges.get(v[0]); if (c) c.attempts++; }
+        else if (s.startsWith('DELETE FROM auth_challenges')) challenges.delete(v[0]);
         return { meta: { changes: 1 } };
       },
       async first() {
@@ -34,22 +44,28 @@ function fakeDb() {
         if (s.includes('CASE WHEN ?<=datetime')) return { expired: v[0] <= now() ? 1 : 0 };
         if (s.includes('FROM otp_codes WHERE email=?')) return [...otps].reverse().find(o => o.email === v[0] && !o.used_at) || null;
         if (s.includes('FROM users WHERE email=?')) return users.get(v[0]) || null;
+        if (s.includes('FROM users WHERE id=?')) return [...users.values()].find(u => u.id === v[0]) || null;
+        if (s.includes('FROM user_2fa WHERE user_id=?')) return twofa.get(v[0]) || null;
+        if (s.includes('COUNT(*) AS n FROM backup_codes')) return { n: backups.filter(b => b.user_id === v[0] && !b.used_at).length };
+        if (s.includes('FROM auth_challenges WHERE token_hash=?')) return challenges.get(v[0]) || null;
+        if (s.includes('FROM sessions s JOIN users')) { const uid = sessions.get(v[0]); return uid ? [...users.values()].find(u => u.id === uid) || null : null; }
         return null;
       },
-      async all() { return { results: [{ name: 'city' }, { name: 'user_id' }] }; }
+      async all() { const s=this.sql,v=this.v; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }] }; }
     };
   }
-  return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps };
+  return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps, _twofa: twofa, _backups: backups, _challenges: challenges };
 }
 
 const db = fakeDb();
 const env = { DB: db, PHOTOS: {}, RESEND_API_KEY: 'test-key' };
 let sentBody = null;
 globalThis.fetch = async (url, opts) => { sentBody = JSON.parse(opts.body); return { ok: true }; };
-const post = async (path, body) => {
-  const r = await onRequestPost({ request: new Request('https://example.test/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), env });
+const post = async (path, body, cookieHdr = '') => {
+  const r = await onRequestPost({ request: new Request('https://example.test/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(cookieHdr ? { cookie: cookieHdr } : {}) }, body: JSON.stringify(body) }), env });
   return { status: r.status, data: await r.json(), cookie: r.headers.get('set-cookie') || '' };
 };
+const cookiePair = c => c.split(';')[0];
 
 const email = 'test-otp@example.com';
 let r = await post('auth/register', { name: 'Test User', email, password: 'correct-horse-12', accountType: 'buyer' });
@@ -94,6 +110,65 @@ t('otp locked after 5 attempts', r.status === 429 || r.status === 401);
 const envNoMail = { DB: fakeDb(), PHOTOS: {} };
 const r2 = await onRequestPost({ request: new Request('https://example.test/api/auth/otp/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) }), env: envNoMail });
 t('otp without email config returns 503', r2.status === 503);
+
+// --- Optional TOTP 2FA ---
+// Fresh login to get a session cookie for enrollment.
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+const sessionCookie = cookiePair(r.cookie);
+t('session cookie issued pre-2FA', sessionCookie.startsWith('mc_session='));
+r = await post('auth/2fa/enroll', { password: 'wrong-password-1' }, sessionCookie);
+t('2fa enroll requires correct password', r.status === 401);
+r = await post('auth/2fa/enroll', { password: 'correct-horse-12' }, sessionCookie);
+t('2fa enroll returns secret + otpauth uri once', r.status === 200 && /^[A-Z2-7]{32}$/.test(r.data.secret) && r.data.otpauthUri.startsWith('otpauth://totp/MecanoCars:'));
+const secret = r.data.secret;
+const stepNow = Math.floor(Date.now() / 30000);
+const goodCode = await __test.totpAt(secret, stepNow);
+const badCode = goodCode === '000000' ? '000001' : '000000';
+r = await post('auth/2fa/activate', { code: badCode }, sessionCookie);
+t('2fa activate rejects wrong code', r.status === 401);
+r = await post('auth/2fa/activate', { code: goodCode }, sessionCookie);
+t('2fa activate succeeds + 8 backup codes shown once', r.status === 200 && r.data.enabled && r.data.backupCodes.length === 8);
+const backupCodes = r.data.backupCodes;
+t('backup codes stored hashed only', db._backups.length === 8 && db._backups.every(b => b.code_hash.length === 64 && !backupCodes.includes(b.code_hash)));
+
+// Login now requires second factor; activation code is replay-blocked.
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+t('login with 2FA returns challenge, no session', r.status === 200 && r.data.requires2fa === true && r.cookie.startsWith('mc_2fa='));
+const challengeCookie = cookiePair(r.cookie);
+r = await post('auth/2fa/verify', { code: goodCode }, challengeCookie);
+t('replayed activation TOTP rejected', r.status === 401);
+const nextCode = await __test.totpAt(secret, stepNow + 1);
+r = await post('auth/2fa/verify', { code: nextCode }, challengeCookie);
+t('fresh TOTP passes second factor', r.status === 200 && r.cookie.includes('mc_session=') && r.cookie.includes('HttpOnly'));
+
+// Backup code: single-use.
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+const ch2 = cookiePair(r.cookie);
+r = await post('auth/2fa/verify', { code: backupCodes[0] }, ch2);
+t('backup code passes second factor', r.status === 200);
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+const ch3 = cookiePair(r.cookie);
+r = await post('auth/2fa/verify', { code: backupCodes[0] }, ch3);
+t('backup code single-use', r.status === 401);
+
+// Email OTP first factor also gates on 2FA. (clear earlier codes: hourly cap already used)
+db._otps.length = 0;
+await post('auth/otp/request', { email });
+const otpNow = (sentBody.text.match(/\b(\d{6})\b/) || [])[1];
+r = await post('auth/otp/verify', { email, code: otpNow });
+t('email OTP login also requires 2FA', r.status === 200 && r.data.requires2fa === true);
+
+// Disable requires password + code; then login is direct again.
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+const ch4 = cookiePair(r.cookie);
+r = await post('auth/2fa/verify', { code: backupCodes[1] }, ch4);
+const session2 = cookiePair(r.cookie);
+r = await post('auth/2fa/disable', { password: 'correct-horse-12', code: '000000' === backupCodes[2] ? '111111' : '000000' }, session2);
+t('2fa disable rejects wrong code', r.status === 401);
+r = await post('auth/2fa/disable', { password: 'correct-horse-12', code: backupCodes[2] }, session2);
+t('2fa disable with password + backup code', r.status === 200 && r.data.enabled === false);
+r = await post('auth/login', { email, password: 'correct-horse-12' });
+t('login direct again after 2FA off', r.status === 200 && !!r.data.user && r.cookie.startsWith('mc_session='));
 
 console.log(`${pass}/${pass + fail} auth tests passed`);
 process.exit(fail ? 1 : 0);
