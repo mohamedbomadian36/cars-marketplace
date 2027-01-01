@@ -98,7 +98,18 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true, id: body.productId, status });
     }
     const user = await currentUser(request, env);
-    if (!user) return json({ ok: false, error: "Sign in to publish a product." }, 401);
+    if (!user) return json({ ok: false, error: "Sign in to manage products." }, 401);
+    if (body.sellerAction) {
+      if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
+      const action = body.sellerAction, productId = String(body.productId || "");
+      if (!["pause", "resume", "withdraw"].includes(action) || !/^[a-f0-9-]{36}$/i.test(productId)) return json({ ok: false, error: "Invalid product action." }, 400);
+      const transitions = { pause: { from: ["active"], to: "paused" }, resume: { from: ["paused"], to: "active" }, withdraw: { from: ["draft", "active", "paused"], to: "removed" } };
+      const transition = transitions[action];
+      const result = await env.DB.prepare("UPDATE store_products SET status=?,updated_at=datetime('now') WHERE id=? AND seller_id=? AND status IN (" + transition.from.map(() => "?").join(",") + ")")
+        .bind(transition.to, productId, user.id, ...transition.from).run();
+      if (!result.meta?.changes) return json({ ok: false, error: "Product not found or its status no longer allows this action." }, 409);
+      return json({ ok: true, id: productId, status: transition.to });
+    }
     if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
     const title = clean(body.title, 160), description = clean(body.description, 5000);
     const category = clean(body.category, 80), brand = clean(body.brand, 100);
