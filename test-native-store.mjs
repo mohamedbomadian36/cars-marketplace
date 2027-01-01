@@ -30,6 +30,12 @@ assert.ok(productsApi.includes("upper(replace(replace(oe_reference"), "OE refere
 assert.ok(storePage.includes("id=\"fitVin\"") && storePage.includes("id=\"fitOe\""), "Fitment search must expose VIN and OE fields");
 assert.ok(productsApi.includes("WHERE status='draft' ORDER BY created_at ASC"), "Admin queue must show pending products only");
 assert.ok(productsApi.includes("body.adminAction"), "Product moderation actions must be supported");
+assert.ok(productsApi.includes('url.searchParams.get("mine") === "1"'), "Seller inventory endpoint must be available");
+assert.ok(productsApi.includes("export async function onRequestPut"), "Seller product editing must be supported");
+assert.ok(productsApi.includes("WHERE id=? AND seller_id=?"), "Seller edits must be restricted to the product owner");
+assert.ok(productsApi.includes("status='draft',updated_at=datetime('now')"), "Edited products must return to moderation");
+assert.ok(fs.readFileSync("account.html", "utf8").includes('id="myStoreProducts"'), "Seller account must show store products");
+assert.ok(fs.readFileSync("account.js", "utf8").includes("method:'PUT'"), "Seller account must submit product edits");
 assert.ok(productsApi.includes('status: "pending_review"'), "Seller submission must wait for moderation");
 assert.ok(fs.readFileSync("store-admin.html", "utf8").includes("RESTRICTED ADMIN TOOL"), "Moderation page must be clearly restricted");
 assert.ok(!fs.readFileSync("store-admin.js", "utf8").includes("localStorage"), "Admin token must not be persisted in browser storage");
