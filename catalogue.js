@@ -42,4 +42,12 @@
     if(status)status.textContent='Search prepared. Check OE number and exact fitment before ordering.';
     window.open(url,'_blank','noopener,noreferrer');
   });
+  document.querySelectorAll('[data-part]').forEach(function(button){
+    button.addEventListener('click',function(){
+      var input=document.getElementById('vehiclePart');
+      if(input){input.value=button.dataset.part||'';input.focus();}
+      var form=document.getElementById('fitmentForm');
+      if(form)form.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  });
 })();
