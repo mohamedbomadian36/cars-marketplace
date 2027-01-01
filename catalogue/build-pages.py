@@ -84,6 +84,20 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
  "catalogue.html")+f'''
 <section class="cathead"><span class="kicker">MecanoCars catalogue</span><h1>Auto onderdelen, OBD2 &amp; gereedschap</h1>
 <p>{len(entries)} keuzes om te vergelijken op Amazon.nl — remblokken, oliefilters, OBD2 scanners, doppensets en meer. Car parts, diagnostics, tools and accessories.</p>{DISC}</section>
+<section class="fitment-finder" aria-labelledby="fitmentTitle">
+<div><span class="kicker">Parts finder</span><h2 id="fitmentTitle">Find parts for your exact car</h2>
+<p>Build a targeted Amazon.nl search using your vehicle details. This is a search helper, not a compatibility check.</p></div>
+<form id="fitmentForm" class="fitment-form">
+<label>Make <input name="make" autocomplete="off" placeholder="e.g. Mercedes-Benz" required></label>
+<label>Model <input name="model" autocomplete="off" placeholder="e.g. Sprinter" required></label>
+<label>Year <input name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="e.g. 2019" required></label>
+<label>Engine / code <input name="engine" autocomplete="off" placeholder="e.g. 2.2 CDI / OM651"></label>
+<label>Part or OE number <input name="part" autocomplete="off" placeholder="e.g. brake pads / OE number" required></label>
+<button class="fitment-submit" type="submit">Search matching parts on Amazon.nl ↗</button>
+</form>
+<p class="fitment-warning">Important: Amazon search results do not prove fitment. Before purchase, confirm the exact OE number and compatibility with the seller or manufacturer. No vehicle compatibility is claimed by MecanoCars.</p>
+<p id="fitmentStatus" class="fitment-status" role="status" aria-live="polite"></p>
+</section>
 <div class="catgrid">{catcards}</div>
 {rows}
 <section class="sellband"><div><h2>Auto verkopen? Gratis adverteren</h2><p>Publish your car for free across Europe — no listing fee, no sale commission at launch.</p></div><a class="btn" href="index.html#sell">Create a free listing →</a></section>
