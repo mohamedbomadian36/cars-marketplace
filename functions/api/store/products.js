@@ -12,6 +12,13 @@ async function ensureStore(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_store_products_seller ON store_products(seller_id,status,updated_at DESC)")
   ]);
 }
+function isAdmin(request, env) {
+  const expected = env.ADMIN_TOKEN ? "Bearer " + env.ADMIN_TOKEN : "";
+  const actual = request.headers.get("authorization") || "";
+  if (!expected || actual.length !== expected.length) return false;
+  let diff = 0; for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ actual.charCodeAt(i);
+  return diff === 0;
+}
 async function currentUser(request, env) {
   const token = parseCookies(request).mc_session;
   if (!token) return null;
@@ -67,6 +74,14 @@ export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Store database is unavailable." }, 503);
   try {
     await ensureStore(env);
+    const adminAction = /^\/api\/store\/admin\/products\/([a-f0-9-]+)\/(approve|reject)$/.exec(new URL(request.url).pathname);
+    if (adminAction) {
+      if (!isAdmin(request, env)) return json({ ok: false, error: "Unauthorized." }, 401);
+      const status = adminAction[2] === "approve" ? "active" : "removed";
+      const result = await env.DB.prepare("UPDATE store_products SET status=?,updated_at=datetime('now') WHERE id=? AND status='draft'").bind(status, adminAction[1]).run();
+      if (!result.meta?.changes) return json({ ok: false, error: "Pending product not found." }, 404);
+      return json({ ok: true, id: adminAction[1], status });
+    }
     const user = await currentUser(request, env);
     if (!user) return json({ ok: false, error: "Sign in to publish a product." }, 401);
     if (!["private", "dealer"].includes(user.account_type)) return json({ ok: false, error: "A seller or dealer account is required." }, 403);
@@ -85,9 +100,9 @@ export async function onRequestPost({ request, env }) {
     if (yearTo && (!Number.isInteger(yearTo) || yearTo < 1950 || yearTo > 2100 || (yearFrom && yearTo < yearFrom))) return json({ ok: false, error: "Invalid last model year." }, 400);
     if (image && !/^https:\/\//i.test(image)) return json({ ok: false, error: "Product image must use HTTPS." }, 400);
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO store_products(id,seller_id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'EUR',?,?,'active')")
+    await env.DB.prepare("INSERT INTO store_products(id,seller_id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'EUR',?,?,'draft')")
       .bind(id, user.id, title, description, category, brand, sku, oe, make, model, yearFrom, yearTo, engine, Math.round(price * 100), stock, JSON.stringify(image ? [image] : [])).run();
-    return json({ ok: true, id, status: "active", message: "Product published in the MecanoCars native store." }, 201);
+    return json({ ok: true, id, status: "pending_review", message: "Product submitted. It will appear in the store after moderation approval." }, 201);
   } catch {
     return json({ ok: false, error: "Could not publish product. Please try again." }, 500);
   }
