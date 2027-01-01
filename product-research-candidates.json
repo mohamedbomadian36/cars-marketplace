@@ -1,0 +1,79 @@
+{
+  "_readme": "Research queue only. These are NOT published catalogue products. Do not set verified=true or add them to affiliate-products.js until the exact Amazon.nl listing, ASIN, product image, affiliate URL, and current details are checked.",
+  "marketplace": "Amazon.nl",
+  "lastResearchDate": "2027-01-01",
+  "candidates": [
+    {
+      "id": "launch-cr319-research",
+      "brand": "LAUNCH",
+      "model": "CR319",
+      "category": "diagnostics",
+      "title": "LAUNCH CR319 OBD2 Scanner",
+      "asin": "B07N6H7VH9",
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "pending_amazon_nl_listing_and_image_check",
+      "evidence": [
+        {
+          "url": "https://device.report/launch/cr319",
+          "supports": "Model identity and a reported ASIN; third-party product-data page, not proof of Amazon.nl availability."
+        },
+        {
+          "url": "https://www.beslist.nl/products/autos/autos_6158030_6283055/r/garage/?page=2",
+          "supports": "Search result shows a LAUNCH CR319 listing at Amazon.nl, but does not expose a matching ASIN."
+        }
+      ]
+    },
+    {
+      "id": "ancel-ad310-research",
+      "brand": "ANCEL",
+      "model": "AD310",
+      "category": "diagnostics",
+      "title": "ANCEL AD310 OBD2 Diagnostic Scanner",
+      "asin": "B01G5EA74I",
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "pending_amazon_nl_listing_and_image_check",
+      "evidence": [
+        {
+          "url": "https://scanchoiceguide.com/scanners/ancel-ad310/",
+          "supports": "Reports the exact ASIN for the ANCEL AD310; not proof of Amazon.nl availability."
+        },
+        {
+          "url": "https://vehiclefitauto.com/product/B01G5EA74I",
+          "supports": "Confirms the model/ASIN reference and describes its engine-code-reader scope; not proof of Amazon.nl availability."
+        }
+      ]
+    },
+    {
+      "id": "launch-cr529-research",
+      "brand": "LAUNCH",
+      "model": "CR529",
+      "category": "diagnostics",
+      "title": "LAUNCH CR529 OBD2 Diagnostic Scanner",
+      "asin": "B082MCG82X",
+      "amazonNlVerified": false,
+      "imageVerified": false,
+      "priceVerified": false,
+      "availabilityVerified": false,
+      "ratingVerifiedForAmazonNl": false,
+      "researchStatus": "pending_amazon_nl_listing_and_image_check",
+      "evidence": [
+        {
+          "url": "https://czech.desertcart.com/products/175639008-launch-cr529-obd2-diagnostic-scan-tool-code-reader-for-car",
+          "supports": "Reports the product model, ASIN and rating; third-party listing, not proof of Amazon.nl availability."
+        },
+        {
+          "url": "https://www.beslist.nl/products/autos/c/merk~23941754",
+          "supports": "Search result shows a LAUNCH CR529 listing at Amazon.nl, but does not expose a matching ASIN."
+        }
+      ]
+    }
+  ]
+}
