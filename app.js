@@ -92,5 +92,26 @@ function render() { const f = {make:$('fMake').value, model:$('fModel').value, c
   $('reports').textContent = reports.length ? reports.map(r => `${r.at.slice(0,10)} listing ${r.carId}: ${r.why}`).join('\n') : 'No reports.';
   if (msgs.length) $('mine').append(Object.assign(document.createElement('pre'),
     {textContent:'Messages:\n' + msgs.map(m => m.at.slice(0,10) + ' listing ' + m.carId + ': ' + m.text).join('\n')})); }
+
+// Partner application click log: local to this browser only.
+// This is NOT affiliate conversion tracking and does not record sales or commissions.
+const partnerEvents = store.get('partnerEvents', []);
+document.querySelectorAll('#partnerServices a[data-partner]').forEach(link => {
+  link.addEventListener('click', () => {
+    partnerEvents.unshift({partner:link.dataset.partner, event:'application_page_opened', at:new Date().toISOString()});
+    store.set('partnerEvents', partnerEvents.slice(0, 100));
+    renderPartnerActivity();
+  });
+});
+function renderPartnerActivity() {
+  const box = $('partnerActivity');
+  if (!box) return;
+  const events = store.get('partnerEvents', []);
+  box.textContent = events.length
+    ? events.slice(0, 20).map(e => e.at.slice(0, 10) + ' · ' + e.partner + ' · ' + e.event).join('\\n')
+    : 'No partner application clicks recorded on this device.';
+}
+renderPartnerActivity();
+
 $('doSearch').onclick = render;
 render();
