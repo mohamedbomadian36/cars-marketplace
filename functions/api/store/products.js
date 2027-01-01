@@ -22,8 +22,20 @@ export async function onRequestGet({ request, env }) {
   try {
     await ensureStore(env);
     const url = new URL(request.url);
+    const vin = clean(url.searchParams.get("vin"), 32).toUpperCase();
+    if (vin) {
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return json({ ok: false, code: "invalid_vin", error: "VIN must contain exactly 17 valid characters." }, 400);
+      return json({ ok: false, code: "vin_decoder_unavailable", error: "VIN decoding is not connected yet. No vehicle or compatibility result has been assumed. Search using the vehicle details or OE number instead." }, 422);
+    }
     const category = clean(url.searchParams.get("category"), 80);
     const query = clean(url.searchParams.get("q"), 100);
+    const make = clean(url.searchParams.get("make"), 60);
+    const model = clean(url.searchParams.get("model"), 60);
+    const engine = clean(url.searchParams.get("engineCode"), 60);
+    const oe = clean(url.searchParams.get("oeReference"), 100);
+    const yearRaw = clean(url.searchParams.get("year"), 4);
+    const year = yearRaw ? Number(yearRaw) : null;
+    if (yearRaw && (!/^\\d{4}$/.test(yearRaw) || !Number.isInteger(year) || year < 1950 || year > 2100)) return json({ ok: false, code: "invalid_year", error: "Enter a valid model year between 1950 and 2100." }, 400);
     const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 24));
     let sql = "SELECT id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,created_at FROM store_products WHERE status='active' AND stock_quantity>0";
     const args = [];
@@ -33,6 +45,11 @@ export async function onRequestGet({ request, env }) {
       const term = "%" + query.replace(/[\\%_]/g, c => "\\" + c) + "%";
       args.push(term, term, term, term, term, term);
     }
+    if (make) { sql += " AND lower(make)=lower(?)"; args.push(make); }
+    if (model) { sql += " AND lower(model)=lower(?)"; args.push(model); }
+    if (year !== null) { sql += " AND year_from IS NOT NULL AND year_to IS NOT NULL AND year_from<=? AND year_to>=?"; args.push(year, year); }
+    if (engine) { sql += " AND lower(engine_code)=lower(?)"; args.push(engine); }
+    if (oe) { sql += " AND upper(replace(replace(oe_reference,' ',''),'-',''))=upper(replace(replace(?,' ',''),'-',''))"; args.push(oe); }
     sql += " ORDER BY created_at DESC LIMIT ?";
     args.push(limit);
     const result = await env.DB.prepare(sql).bind(...args).all();
@@ -41,7 +58,7 @@ export async function onRequestGet({ request, env }) {
       try { images = JSON.parse(row.images_json || "[]"); } catch { images = []; }
       return { ...row, images: Array.isArray(images) ? images.filter(x => typeof x === "string" && /^https:\/\//i.test(x)).slice(0, 8) : [] };
     });
-    return json({ ok: true, products });
+    return json({ ok: true, products, fitment: (make || model || year !== null || engine || oe) ? "seller_supplied_match_unverified" : null });
   } catch {
     return json({ ok: false, error: "Could not load native store products. Check the Cloudflare D1 binding." }, 500);
   }
@@ -66,7 +83,7 @@ export async function onRequestPost({ request, env }) {
     if (!Number.isFinite(price) || price <= 0 || price > 1000000 || !Number.isInteger(stock) || stock < 0 || stock > 100000) return json({ ok: false, error: "Enter a valid EUR price and stock quantity." }, 400);
     if (yearFrom && (!Number.isInteger(yearFrom) || yearFrom < 1950 || yearFrom > 2100)) return json({ ok: false, error: "Invalid first model year." }, 400);
     if (yearTo && (!Number.isInteger(yearTo) || yearTo < 1950 || yearTo > 2100 || (yearFrom && yearTo < yearFrom))) return json({ ok: false, error: "Invalid last model year." }, 400);
-    if (image && (!/^https:\/\//i.test(image) || !["https://"].some(prefix => image.startsWith(prefix)))) return json({ ok: false, error: "Product image must use HTTPS." }, 400);
+    if (image && !/^https:\/\//i.test(image)) return json({ ok: false, error: "Product image must use HTTPS." }, 400);
     const id = crypto.randomUUID();
     await env.DB.prepare("INSERT INTO store_products(id,seller_id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'EUR',?,?,'active')")
       .bind(id, user.id, title, description, category, brand, sku, oe, make, model, yearFrom, yearTo, engine, Math.round(price * 100), stock, JSON.stringify(image ? [image] : [])).run();
