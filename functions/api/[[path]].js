@@ -9,12 +9,17 @@ const safe=row=>({id:row.id,make:row.make,model:row.model,year:row.year,price:ro
 async function ipHash(req){const ip=req.headers.get("CF-Connecting-IP")||"unknown";const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
 let schemaReady=null;
-async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{await env.DB.batch([
- env.DB.prepare("CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL, price REAL NOT NULL CHECK(price>0), km INTEGER NOT NULL CHECK(km>=0), country TEXT NOT NULL CHECK(length(country)=2), city TEXT NOT NULL DEFAULT '', fuel TEXT NOT NULL, gear TEXT NOT NULL, vin TEXT, description TEXT NOT NULL DEFAULT '', seller_name TEXT NOT NULL, seller_type TEXT NOT NULL CHECK(seller_type IN ('private','dealer')), seller_email TEXT NOT NULL, photos_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','sold')), ip_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT(datetime('now')), reviewed_at TEXT)"),
- const info=await env.DB.prepare("PRAGMA table_info(listings)").all();if(!(info.results||[]).some(c=>c.name==='city'))await env.DB.prepare("ALTER TABLE listings ADD COLUMN city TEXT NOT NULL DEFAULT ''").run();
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status,created_at DESC)"),
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_filters ON listings(country,make,model,fuel,price)"),
- env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_rate_limit ON listings(ip_hash,created_at)")]);})().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
+async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, make TEXT NOT NULL, model TEXT NOT NULL, year INTEGER NOT NULL, price REAL NOT NULL CHECK(price>0), km INTEGER NOT NULL CHECK(km>=0), country TEXT NOT NULL CHECK(length(country)=2), city TEXT NOT NULL DEFAULT '', fuel TEXT NOT NULL, gear TEXT NOT NULL, vin TEXT, description TEXT NOT NULL DEFAULT '', seller_name TEXT NOT NULL, seller_type TEXT NOT NULL CHECK(seller_type IN ('private','dealer')), seller_email TEXT NOT NULL, photos_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','sold')), ip_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT(datetime('now')), reviewed_at TEXT)").run();
+ const info=await env.DB.prepare("PRAGMA table_info(listings)").all();
+ if(!(info.results||[]).some(c=>c.name==='city'))await env.DB.prepare("ALTER TABLE listings ADD COLUMN city TEXT NOT NULL DEFAULT ''").run();
+ await env.DB.batch([
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status,created_at DESC)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_filters ON listings(country,make,model,fuel,price)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_rate_limit ON listings(ip_hash,created_at)"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listings_city_country ON listings(country,city)")
+ ]);
+})().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
 async function handler({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"");
  if(!env.DB||!env.PHOTOS)return fail("Backend not configured: add D1 binding DB and R2 binding PHOTOS in Cloudflare Pages settings.",503);
