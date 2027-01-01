@@ -43,3 +43,7 @@ assert.ok(cartPage.includes('id="checkoutButton"'));
 assert.ok(cartJs.includes("/api/checkout/session"));
 assert.ok(!cartJs.includes("window.location.href = 'https://"), "Cart must not redirect to an external seller");
 console.log("Native store tests passed: product visibility, integer EUR pricing, order idempotency, webhook deduplication, and disabled-payment safety gate.");
+
+assert.ok(productsApi.includes("body.sellerAction"), "Seller pause, resume and withdraw actions must be supported");
+assert.ok(productsApi.includes("seller_id=? AND status IN"), "Seller product actions must enforce ownership and valid status transitions");
+assert.ok(fs.readFileSync("account.js", "utf8").includes("Pause listing"), "Seller inventory must expose product pause controls");
