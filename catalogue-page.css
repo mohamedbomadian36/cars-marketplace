@@ -35,3 +35,16 @@
 .pbtn{padding:8px 12px;text-align:center}
 @media(max-width:650px){.catfilter{display:grid;grid-template-columns:1fr}.catfilter label{width:100%}.catfilter .catclear{width:100%}}
 @media(prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}}
+
+/* Vehicle-specific part search helper: search only, never a compatibility claim */
+.fitment-finder{margin:28px 0;padding:22px;border:1px solid #cbdccf;border-radius:18px;background:linear-gradient(145deg,#f6faf7,#fff)}
+.fitment-finder h2{margin:5px 0;font-size:clamp(22px,3vw,30px)}
+.fitment-finder>div>p{margin:6px 0 16px;color:#53645a}
+.fitment-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fitment-form label{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px}
+.fitment-form input{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #c9d8cd;border-radius:10px;background:#fff;font:inherit;font-weight:400}
+.fitment-submit{grid-column:1/-1;min-height:50px;border:0;border-radius:10px;padding:10px 16px;background:#f5a623;color:#1c1300;font-weight:900;font-size:15px;cursor:pointer}
+.fitment-warning{margin:12px 0 0;padding:12px;border-left:4px solid #d59a25;background:#fff8e6;font-size:13px;line-height:1.5}
+.fitment-status{min-height:1em;font-size:13px;color:#315b40}
+@media(max-width:700px){.fitment-form{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.fitment-form{grid-template-columns:1fr}}
