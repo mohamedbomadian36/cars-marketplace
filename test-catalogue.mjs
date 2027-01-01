@@ -44,6 +44,8 @@ assert.ok(page.includes("Live Amazon search results"));
 assert.ok(api.includes("AMAZON_CREATORS_CLIENT_SECRET"));
 assert.ok(api.includes('AMAZON_CREATORS_MOBILE_APPROVED !== "true"'));
 assert.ok(api.includes('"cache-control": "no-store"'));
+assert.ok(api.includes("Product prices and availability are accurate as of the date/time indicated"));
+assert.ok(page.includes("fetchedAt || \"retrieval time\""));
 assert.ok(api.includes('"images.primary.large"'));
 
 console.log("Catalogue tests passed: 1,942 entries (17 ASIN candidates, 1,925 Amazon searches), affiliate tags, categories, and image/API safety gates.");
