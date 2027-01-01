@@ -30,3 +30,10 @@
 @media(min-width:1000px){.vr-dashboard{grid-template-columns:minmax(0,1.03fr) minmax(0,1.72fr) minmax(0,.95fr)}}
 @media(max-width:850px){.vr-hero{grid-template-columns:1fr;gap:14px}.vr-dashboard{grid-template-columns:1fr 1.25fr}.vr-rightcol{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.vr-provider{grid-template-columns:1fr}}
 @media(max-width:560px){.vr-shell{padding-top:10px}.vr-hero{padding:14px 0 18px}.vr-hero h1{font-size:32px}.vr-reportbar{align-items:flex-start;flex-direction:column;gap:7px}.vr-dashboard{grid-template-columns:1fr;gap:10px}.vr-leftcol,.vr-centrecol,.vr-rightcol{display:grid;grid-template-columns:1fr;gap:10px}.vr-rightcol{grid-column:auto}.vr-card{padding:14px}.vr-chart-wrap{height:150px}.vr-provider{padding:16px}.vr-provider aside{border-left:0;border-top:1px solid #d3dfd6;padding:12px 0 0}.vr-inputline{flex-direction:column}.vr-inputline button{min-height:42px}.vr-damage-bottom{gap:5px}.vr-damage-bottom>div{padding:7px 5px}}
+
+/* Vehicle report honesty/accessibility fixes 2027-01-01 */
+.vr-alert-neutral{background:#f1f4f2}.vr-alert-neutral>b{background:#dde5df;color:#52635a}.vr-alert-neutral small{color:#718078}
+.vr-inputline input{font-size:16px;min-height:48px}
+.vr-inputline button,.vr-provider-button{min-height:48px}
+.vr-emission-bars{opacity:.45;filter:saturate(.35)}
+.vr-inputline input:focus-visible,.vr-inputline button:focus-visible,.vr-provider-button:focus-visible{outline:3px solid #23865f;outline-offset:2px}
