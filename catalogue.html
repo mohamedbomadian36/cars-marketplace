@@ -27,7 +27,7 @@
           <option>Abarth</option><option>Alfa Romeo</option><option>Audi</option><option>BMW</option><option>Citroën</option><option>Dacia</option><option>Fiat</option><option>Ford</option><option>Honda</option><option>Hyundai</option><option>Iveco</option><option>Jaguar</option><option>Jeep</option><option>Kia</option><option>Land Rover</option><option>Lexus</option><option>MAN</option><option>Mazda</option><option>Mercedes-Benz</option><option>MINI</option><option>Mitsubishi</option><option>Nissan</option><option>Opel</option><option>Peugeot</option><option>Porsche</option><option>Renault</option><option>SEAT</option><option>Škoda</option><option>Smart</option><option>Subaru</option><option>Suzuki</option><option>Tesla</option><option>Toyota</option><option>Volkswagen</option><option>Volvo</option>
         </select>
         <p class="parts-step">2 <span>Select model</span></p>
-        <input id="vehicleModel" name="model" placeholder="Enter exact model (e.g. Sprinter)" autocomplete="off" required>
+        <input id="vehicleModel" name="model" placeholder="Enter exact model (e.g. Sprinter)" list="vehicleModels" autocomplete="off" required><datalist id="vehicleModels"></datalist><p class="parts-muted" id="vehicleModelStatus" aria-live="polite">Choose make and year to load available models.</p>
         <p class="parts-step">3 <span>Select engine</span></p>
         <input id="vehicleEngine" name="engine" placeholder="Engine / code (e.g. OM651, 2.2 CDI)" autocomplete="off">
         <p class="parts-step">4 <span>Year</span></p>
