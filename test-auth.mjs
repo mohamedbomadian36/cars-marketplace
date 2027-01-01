@@ -19,10 +19,10 @@ function fakeDb() {
       bind(...v) { this.v = v; return this; },
       async run() {
         const s = this.sql, v = this.v;
-        if (s.startsWith('INSERT INTO users')) users.set(v[2], { id: v[0], name: v[1], email: v[2], account_type: v[3], password_salt: v[4], password_hash: v[5], created_at: now() });
+        if (s.startsWith('INSERT INTO users')) users.set(v[2], { id: v[0], name: v[1], email: v[2], account_type: v[3], password_salt: v[4], password_hash: v[5], email_verified_at: v[6] || null, created_at: now() });
         else if (s.startsWith('INSERT INTO sessions')) sessions.set(v[0], v[1]);
-        else if (s.startsWith('INSERT INTO otp_codes')) otps.push({ id: v[0], email: v[1], code_hash: v[2], salt: v[3], expires_at: new Date(Date.now() + 10 * 60000).toISOString().replace('T', ' ').slice(0, 19), attempts: 0, used_at: null, created_at: now() });
-        else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE email=?')) otps.forEach(o => { if (o.email === v[0] && !o.used_at) o.used_at = now(); });
+        else if (s.startsWith('INSERT INTO otp_codes')) otps.push({ id: v[0], email: v[1], code_hash: v[2], salt: v[3], purpose: v[4] || 'login', expires_at: new Date(Date.now() + 10 * 60000).toISOString().replace('T', ' ').slice(0, 19), attempts: 0, used_at: null, created_at: now() });
+        else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE email=?')) otps.forEach(o => { if (o.email === v[0] && o.purpose === v[1] && !o.used_at) o.used_at = now(); });
         else if (s.includes('UPDATE otp_codes SET used_at') && s.includes('WHERE id=?')) otps.forEach(o => { if (o.id === v[0]) o.used_at = now(); });
         else if (s.includes('UPDATE otp_codes SET attempts=attempts+1')) otps.forEach(o => { if (o.id === v[0]) o.attempts++; });
         else if (s.startsWith('INSERT INTO user_2fa')) { const cur = twofa.get(v[0]) || { user_id: v[0], secret: null, enabled: 0, last_step: -1 }; cur.pending_secret = v[1]; cur.enabled = 0; twofa.set(v[0], cur); }
@@ -42,7 +42,7 @@ function fakeDb() {
         if (s.includes('COUNT(*) AS n FROM auth_attempts')) return { n: 0 };
         if (s.includes('COUNT(*) AS n FROM otp_codes')) return { n: otps.filter(o => o.email === v[0]).length };
         if (s.includes('CASE WHEN ?<=datetime')) return { expired: v[0] <= now() ? 1 : 0 };
-        if (s.includes('FROM otp_codes WHERE email=?')) return [...otps].reverse().find(o => o.email === v[0] && !o.used_at) || null;
+        if (s.includes('FROM otp_codes WHERE email=?')) return [...otps].reverse().find(o => o.email === v[0] && o.purpose === v[1] && !o.used_at) || null;
         if (s.includes('FROM users WHERE email=?')) return users.get(v[0]) || null;
         if (s.includes('FROM users WHERE id=?')) return [...users.values()].find(u => u.id === v[0]) || null;
         if (s.includes('FROM user_2fa WHERE user_id=?')) return twofa.get(v[0]) || null;
@@ -51,7 +51,7 @@ function fakeDb() {
         if (s.includes('FROM sessions s JOIN users')) { const uid = sessions.get(v[0]); return uid ? [...users.values()].find(u => u.id === uid) || null : null; }
         return null;
       },
-      async all() { const s=this.sql,v=this.v; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }] }; }
+      async all() { const s=this.sql,v=this.v; if (s.includes('FROM backup_codes')) return { results: backups.filter(b => b.user_id === v[0] && !b.used_at) }; return { results: [{ name: 'city' }, { name: 'user_id' }, { name: 'purpose' }, { name: 'email_verified_at' }] }; }
     };
   }
   return { prepare: stmt, batch: async ss => { for (const x of ss) await x.run(); }, _users: users, _otps: otps, _twofa: twofa, _backups: backups, _challenges: challenges };
@@ -169,6 +169,29 @@ r = await post('auth/2fa/disable', { password: 'correct-horse-12', code: backupC
 t('2fa disable with password + backup code', r.status === 200 && r.data.enabled === false);
 r = await post('auth/login', { email, password: 'correct-horse-12' });
 t('login direct again after 2FA off', r.status === 200 && !!r.data.user && r.cookie.startsWith('mc_session='));
+
+// --- Integrated Send code in registration ---
+const email2 = 'test-register-code@example.com';
+r = await post('auth/otp/request', { email: email2, purpose: 'register' });
+t('register-purpose code request ok', r.status === 200 && r.data.ok);
+const regCode = (sentBody.text.match(/\b(\d{6})\b/) || [])[1];
+t('register code emailed, not in response', /^\d{6}$/.test(regCode || '') && !JSON.stringify(r.data).includes(regCode));
+// A register code must not work as a login code (purpose separation).
+r = await post('auth/otp/verify', { email: email2, code: regCode });
+t('register code rejected for login', r.status === 401);
+const wrongReg = regCode === '000000' ? '000001' : '000000';
+r = await post('auth/register', { name: 'Reg Code', email: email2, password: 'correct-horse-12', accountType: 'private', code: wrongReg });
+t('register with wrong code rejected, no account', r.status === 401 && !db._users.has(email2));
+r = await post('auth/register', { name: 'Reg Code', email: email2, password: 'correct-horse-12', accountType: 'private', code: regCode });
+t('register with correct code creates verified account', r.status === 201 && r.data.user.emailVerified === true && !!db._users.get(email2).email_verified_at);
+// Registration without code still works (delivery not configured must not block).
+const email3 = 'test-register-nocode@example.com';
+r = await post('auth/register', { name: 'No Code', email: email3, password: 'correct-horse-12', accountType: 'buyer' });
+t('register without code still works, unverified notice', r.status === 201 && r.data.user.emailVerified === false && /not verified/.test(r.data.notice));
+// Login-purpose request for unknown email: generic ok, nothing sent.
+sentBody = null;
+r = await post('auth/otp/request', { email: 'nobody@example.com', purpose: 'login' });
+t('login code request anti-enumeration', r.status === 200 && sentBody === null);
 
 console.log(`${pass}/${pass + fail} auth tests passed`);
 process.exit(fail ? 1 : 0);

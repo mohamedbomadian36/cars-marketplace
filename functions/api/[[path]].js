@@ -20,10 +20,10 @@ async function totpAt(secretB32,step){const key=await crypto.subtle.importKey("r
 async function verifyTotp(secretB32,code,lastStep){const step=Math.floor(Date.now()/30000);for(const d of[0,-1,1]){const st=step+d;if(st<=(lastStep??-1))continue;if(timingSafeEqual(await totpAt(secretB32,st),code))return st;}return -1;}
 const backupCodePlain=()=>{const a=crypto.getRandomValues(new Uint8Array(8));return hex(a).toUpperCase().replace(/(.{4})(?=.)/g,"$1-");};
 const timingSafeEqual=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;};
-async function sendOtpEmail(env,email,code){
+async function sendOtpEmail(env,email,code,purpose="login"){
  if(!env.RESEND_API_KEY)return false;
  const from=env.OTP_FROM_EMAIL||"MecanoCars <onboarding@resend.dev>";
- const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{authorization:"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({from,to:[email],subject:"Your MecanoCars sign-in code",text:"Your MecanoCars sign-in code is "+code+". It expires in "+OTP_TTL_MINUTES+" minutes. If you did not request it, ignore this email."})});
+ const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{authorization:"Bearer "+env.RESEND_API_KEY,"content-type":"application/json"},body:JSON.stringify({from,to:[email],subject:"Your MecanoCars verification code",text:"Your MecanoCars "+(purpose==="register"?"account verification":"sign-in")+" code is "+code+". It expires in "+OTP_TTL_MINUTES+" minutes. If you did not request it, ignore this email."})});
  return r.ok;
 }
 async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:PASSWORD_ITERATIONS,hash:"SHA-256"},key,256);return b64(bits);}
@@ -61,6 +61,10 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_backup_user ON backup_codes(user_id,used_at)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
+ const otpInfo=await env.DB.prepare("PRAGMA table_info(otp_codes)").all();
+ if(!(otpInfo.results||[]).some(c=>c.name==="purpose"))await env.DB.prepare("ALTER TABLE otp_codes ADD COLUMN purpose TEXT NOT NULL DEFAULT 'login'").run();
+ const userInfo=await env.DB.prepare("PRAGMA table_info(users)").all();
+ if(!(userInfo.results||[]).some(c=>c.name==="email_verified_at"))await env.DB.prepare("ALTER TABLE users ADD COLUMN email_verified_at TEXT").run();
 })().catch(e=>{schemaReady=null;throw e;});return schemaReady;}
 async function getUser(req,env){const token=parseCookies(req).mc_session;if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.name,u.email,u.account_type,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')").bind(await digest(token)).first();return row||null;}
 async function newSession(userId,env){const token=randomToken(),hash=await digest(token);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+30 days'))").bind(hash,userId).run();return token;}
@@ -68,6 +72,17 @@ const challengeCookie=(token,maxAge)=>"mc_2fa="+token+"; Path=/; HttpOnly; Secur
 async function finishLogin(user,env){const t=await env.DB.prepare("SELECT enabled FROM user_2fa WHERE user_id=?").bind(user.id).first();if(t&&t.enabled){const token=randomToken();await env.DB.prepare("INSERT INTO auth_challenges(token_hash,user_id,expires_at) VALUES(?,?,datetime('now','+10 minutes'))").bind(await digest(token),user.id).run();return json({ok:true,requires2fa:true,message:"Enter the 6-digit code from your authenticator app, or a backup code."},200,{"set-cookie":challengeCookie(token,600)});}const token=await newSession(user.id,env);return json({ok:true,user:publicUser(user)},200,{"set-cookie":cookie(token,2592000)});}
 async function checkSecondFactor(env,userId,code){const t=await env.DB.prepare("SELECT secret,enabled,last_step FROM user_2fa WHERE user_id=?").bind(userId).first();if(!t||!t.enabled||!t.secret)return false;const cleanCode=String(code||"").trim().toUpperCase();if(/^\d{6}$/.test(cleanCode)){const st=await verifyTotp(t.secret,cleanCode,t.last_step);if(st>=0){await env.DB.prepare("UPDATE user_2fa SET last_step=? WHERE user_id=?").bind(st,userId).run();return true;}return false;}const rows=await env.DB.prepare("SELECT id,code_hash,salt FROM backup_codes WHERE user_id=? AND used_at IS NULL").bind(userId).all();for(const r of rows.results||[]){if(timingSafeEqual(await digest(r.salt+":"+userId+":"+cleanCode),r.code_hash)){await env.DB.prepare("UPDATE backup_codes SET used_at=datetime('now') WHERE id=?").bind(r.id).run();return true;}}return false;}
 async function checkAuthRate(req,env){const hash=await ipHash(req);const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_attempts WHERE ip_hash=? AND created_at>=datetime('now','-1 hour')").bind(hash).first();if((r?.n||0)>=12)return false;await env.DB.prepare("INSERT INTO auth_attempts(ip_hash) VALUES(?)").bind(hash).run();return true;}
+async function consumeOtp(env,email,code,purpose){
+ if(!/^\d{6}$/.test(code))return {ok:false,error:"Enter the 6-digit code from your email.",status:400};
+ const row=await env.DB.prepare("SELECT id,code_hash,salt,expires_at,attempts FROM otp_codes WHERE email=? AND purpose=? AND used_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(email,purpose).first();
+ if(!row)return {ok:false,error:"Code is incorrect or has expired. Request a new code.",status:401};
+ if(row.attempts>=OTP_MAX_ATTEMPTS){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return {ok:false,error:"Too many incorrect attempts. Request a new code.",status:429};}
+ const expired=await env.DB.prepare("SELECT CASE WHEN ?<=datetime('now') THEN 1 ELSE 0 END AS expired").bind(row.expires_at).first();
+ if(expired?.expired){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return {ok:false,error:"Code has expired. Request a new code.",status:401};}
+ if(!timingSafeEqual(await otpHash(email,code,row.salt),row.code_hash)){await env.DB.prepare("UPDATE otp_codes SET attempts=attempts+1 WHERE id=?").bind(row.id).run();return {ok:false,error:"Code is incorrect or has expired. Request a new code.",status:401};}
+ await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();
+ return {ok:true};
+}
 async function handler({request,env}){
  const url=new URL(request.url),path=url.pathname.replace(/^\/api\/?/,"");
  if(!env.DB||!env.PHOTOS)return fail("Backend not configured: add D1 binding DB and R2 binding PHOTOS in Cloudflare Pages settings.",503);
@@ -88,9 +103,11 @@ async function handler({request,env}){
   if(password.length<12||password.length>128)return fail("Password must be 12–128 characters.");
   if(!["buyer","private","dealer"].includes(type))return fail("Choose buyer, private seller or dealer account.");
   const existing=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();if(existing)return fail("An account already exists for this email. Please sign in.",409);
+  const regCode=clean(b.code,6);let emailVerified=false;
+  if(regCode){const v=await consumeOtp(env,email,regCode,"register");if(!v.ok)return fail(v.error,v.status);emailVerified=true;}
   const pw=await makePassword(password),id=crypto.randomUUID();
-  try{await env.DB.prepare("INSERT INTO users(id,name,email,account_type,password_salt,password_hash) VALUES(?,?,?,?,?,?)").bind(id,name,email,type,pw.salt,pw.hash).run();}catch(e){return fail("Could not create account. Please try signing in.",409);}
-  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type},notice:"Account created. Email ownership is not verified yet; do not treat the email address as verified."},201,{"set-cookie":cookie(token,2592000)});
+  try{await env.DB.prepare("INSERT INTO users(id,name,email,account_type,password_salt,password_hash,email_verified_at) VALUES(?,?,?,?,?,?,?)").bind(id,name,email,type,pw.salt,pw.hash,emailVerified?new Date().toISOString().replace("T"," ").slice(0,19):null).run();}catch(e){return fail("Could not create account. Please try signing in.",409);}
+  const token=await newSession(id,env);return json({ok:true,user:{id,name,email,accountType:type,emailVerified},notice:emailVerified?"Account created and email verified with your code.":"Account created. Email ownership is not verified yet; code verification activates once email sending is configured."},201,{"set-cookie":cookie(token,2592000)});
  }
  if(path==="auth/login"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
@@ -105,33 +122,26 @@ async function handler({request,env}){
   if(!env.RESEND_API_KEY)return fail("Email code sign-in is not available yet: no verified sending domain is configured. Please sign in with your password.",503);
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
-  const email=clean(b.email,254).toLowerCase();
+  const email=clean(b.email,254).toLowerCase(),purpose=b.purpose==="register"?"register":"login";
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return fail("Enter a valid email address.");
   const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM otp_codes WHERE email=? AND created_at>=datetime('now','-1 hour')").bind(email).first();
   if((recent?.n||0)>=OTP_MAX_PER_HOUR)return fail("Too many codes requested. Try again in an hour.",429);
   const user=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-  if(user){
+  const eligible=purpose==="register"?!user:!!user;
+  if(eligible){
    const code=otpCode(),salt=randomToken();
-   await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE email=? AND used_at IS NULL").bind(email).run();
-   await env.DB.prepare("INSERT INTO otp_codes(id,email,code_hash,salt,expires_at) VALUES(?,?,?,?,datetime('now','+"+OTP_TTL_MINUTES+" minutes'))").bind(crypto.randomUUID(),email,await otpHash(email,code,salt),salt).run();
-   const sent=await sendOtpEmail(env,email,code);
-   if(!sent)return fail("Could not send the email code. Please sign in with your password.",502);
+   await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE email=? AND purpose=? AND used_at IS NULL").bind(email,purpose).run();
+   await env.DB.prepare("INSERT INTO otp_codes(id,email,code_hash,salt,expires_at,purpose) VALUES(?,?,?,?,datetime('now','+"+OTP_TTL_MINUTES+" minutes'),?)").bind(crypto.randomUUID(),email,await otpHash(email,code,salt),salt,purpose).run();
+   const sent=await sendOtpEmail(env,email,code,purpose);
+   if(!sent)return fail("Could not send the email code. Please use your password instead.",502);
   }
-  return json({ok:true,message:"If an account exists for this email, a 6-digit code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes."});
+  return json({ok:true,message:purpose==="register"?"If this email can be registered, a 6-digit verification code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes.":"If an account exists for this email, a 6-digit code has been sent. It expires in "+OTP_TTL_MINUTES+" minutes."});
  }
  if(path==="auth/otp/verify"&&request.method==="POST"){
   if(!await checkAuthRate(request,env))return fail("Too many account attempts. Try again in an hour.",429);
   let b;try{b=await request.json();}catch{return fail("Invalid request.");}
   const email=clean(b.email,254).toLowerCase(),code=clean(b.code,6);
-  if(!/^\d{6}$/.test(code))return fail("Enter the 6-digit code from your email.");
-  const row=await env.DB.prepare("SELECT id,code_hash,salt,expires_at,attempts FROM otp_codes WHERE email=? AND used_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(email).first();
-  if(!row)return fail("Code is incorrect or has expired. Request a new code.",401);
-  if(row.attempts>=OTP_MAX_ATTEMPTS){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return fail("Too many incorrect attempts. Request a new code.",429);}
-  const expired=await env.DB.prepare("SELECT CASE WHEN ?<=datetime('now') THEN 1 ELSE 0 END AS expired").bind(row.expires_at).first();
-  if(expired?.expired){await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();return fail("Code has expired. Request a new code.",401);}
-  const got=await otpHash(email,code,row.salt);
-  if(!timingSafeEqual(got,row.code_hash)){await env.DB.prepare("UPDATE otp_codes SET attempts=attempts+1 WHERE id=?").bind(row.id).run();return fail("Code is incorrect or has expired. Request a new code.",401);}
-  await env.DB.prepare("UPDATE otp_codes SET used_at=datetime('now') WHERE id=?").bind(row.id).run();
+  const v=await consumeOtp(env,email,code,"login");if(!v.ok)return fail(v.error,v.status);
   const user=await env.DB.prepare("SELECT id,name,email,account_type,created_at FROM users WHERE email=?").bind(email).first();
   if(!user)return fail("Code is incorrect or has expired. Request a new code.",401);
   return finishLogin(user,env);
