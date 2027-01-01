@@ -34,6 +34,18 @@
     <div class="product-intro">
       <div><span class="kicker">Shop by category</span><h2>Products for mechanics and drivers</h2><p id="productCount" aria-live="polite">Loading verified products…</p></div>
     </div>
+    <div class="product-toolbar" role="search" aria-label="Search verified products">
+      <label class="product-search"><span aria-hidden="true">⌕</span><input id="productSearch" type="search" placeholder="Search brand, model or product…" autocomplete="off"></label>
+      <label class="product-filter-label" for="productCategoryFilter">Category</label>
+      <select id="productCategoryFilter">
+        <option value="all">All categories</option>
+        <option value="diagnostics">OBD2 diagnostics</option>
+        <option value="tools">Mechanic tools</option>
+        <option value="parts">Spare parts</option>
+        <option value="accessories">Car accessories</option>
+      </select>
+      <button id="clearProductFilters" class="product-clear" type="button">Clear</button>
+    </div>
     <div id="productCatalogue" class="product-catalogue">
       <div class="product-empty"><strong>Loading catalogue…</strong></div>
     </div>
