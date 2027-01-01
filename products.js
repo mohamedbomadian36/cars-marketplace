@@ -29,7 +29,6 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[ch]);
 
-  const money = value => escapeHtml(value);
   const ratingMarkup = p => {
     if (typeof p.rating !== "number" || !Number.isFinite(p.rating)) return "";
     const rating = Math.max(0, Math.min(5, p.rating));
@@ -43,7 +42,7 @@
 
   function productCard(p) {
     const price = p.price && p.priceVerifiedAt
-      ? `<div class="product-price">${money(p.price)}</div><p class="product-price-date">Price checked: ${escapeHtml(p.priceVerifiedAt)}</p>`
+      ? `<div class="product-price">${escapeHtml(p.price)}</div><p class="product-price-date">Price checked: ${escapeHtml(p.priceVerifiedAt)}</p>`
       : `<p class="product-price-date">See Amazon for today's price</p>`;
     const stock = p.availabilityVerifiedAt && p.availability
       ? `<span class="product-stock">${escapeHtml(p.availability)}</span>`
@@ -66,27 +65,59 @@
 
   const root = document.getElementById("productCatalogue");
   const count = document.getElementById("productCount");
+  const search = document.getElementById("productSearch");
+  const categoryFilter = document.getElementById("productCategoryFilter");
+  const clear = document.getElementById("clearProductFilters");
   if (!root) return;
 
-  root.innerHTML = categories.map(category => {
-    const items = products.filter(p => p.category === category.id);
-    return `
-      <section class="product-category" aria-labelledby="heading-${category.id}">
-        <div class="product-category-head">
-          <div class="product-category-icon" aria-hidden="true">${category.icon}</div>
-          <div class="product-category-copy">
-            <h2 id="heading-${category.id}">${category.title}</h2>
-            <p>${category.subtitle}</p>
-          </div>
-          <span class="product-category-count">${items.length} verified ${items.length === 1 ? "product" : "products"}</span>
-        </div>
-        <div class="product-rail-wrap">
-          ${items.length
-            ? `<div class="product-rail" aria-label="${category.title} products">${items.map(productCard).join("")}</div>`
-            : `<div class="product-empty"><span class="product-empty-icon" aria-hidden="true">${category.icon}</span><div><strong>Products are being verified</strong><p>Real product cards will appear here after the product link, image and details are checked.</p></div></div>`}
-        </div>
-      </section>`;
-  }).join("");
+  function renderCatalogue() {
+    const query = String(search?.value || "").trim().toLocaleLowerCase();
+    const categoryId = categoryFilter?.value || "all";
+    const filtered = products.filter(p => {
+      const category = categories.find(c => c.id === p.category);
+      const searchable = [p.title, p.brand, p.model, category?.title].join(" ").toLocaleLowerCase();
+      return (!query || searchable.includes(query)) && (categoryId === "all" || p.category === categoryId);
+    });
 
-  if (count) count.textContent = `${products.length} verified products available`;
+    root.innerHTML = categories
+      .filter(category => categoryId === "all" || category.id === categoryId)
+      .map(category => {
+        const items = filtered.filter(p => p.category === category.id);
+        if (!items.length && query) return "";
+        return `
+          <section class="product-category" aria-labelledby="heading-${category.id}">
+            <div class="product-category-head">
+              <div class="product-category-icon" aria-hidden="true">${category.icon}</div>
+              <div class="product-category-copy">
+                <h2 id="heading-${category.id}">${category.title}</h2>
+                <p>${category.subtitle}</p>
+              </div>
+              <span class="product-category-count">${items.length} verified ${items.length === 1 ? "product" : "products"}</span>
+            </div>
+            <div class="product-rail-wrap">
+              ${items.length
+                ? `<div class="product-rail" aria-label="${category.title} products">${items.map(productCard).join("")}</div>`
+                : `<div class="product-empty"><span class="product-empty-icon" aria-hidden="true">${category.icon}</span><div><strong>Products are being verified</strong><p>Real product cards will appear here after the product link, image and details are checked.</p></div></div>`}
+            </div>
+          </section>`;
+      }).join("");
+
+    if (!filtered.length && query) {
+      root.innerHTML = '<div class="product-empty product-no-results"><strong>No matching verified products</strong><p>Try another brand, model or category. Unverified research candidates are not shown as products.</p></div>';
+    }
+    if (count) count.textContent = query || categoryId !== "all"
+      ? `${filtered.length} verified ${filtered.length === 1 ? "product" : "products"} match your filters`
+      : `${products.length} verified products available`;
+  }
+
+  search?.addEventListener("input", renderCatalogue);
+  categoryFilter?.addEventListener("change", renderCatalogue);
+  clear?.addEventListener("click", () => {
+    if (search) search.value = "";
+    if (categoryFilter) categoryFilter.value = "all";
+    renderCatalogue();
+    search?.focus();
+  });
+
+  renderCatalogue();
 })();
