@@ -73,6 +73,7 @@ function card(car) {
 }
 
 function render() {
+  if (window.MecanoCarsAPI) return; // shared cloud listings render instead of local device listings
   const f = {make: $('fMake').value, model: $('fModel').value, country: $('fCountry').value,
     fuel: $('fFuel').value, yearMin: Number($('fYearMin').value) || 0,
     priceMax: Number($('fPriceMax').value) || 0, kmMax: Number($('fKmMax').value) || 0};

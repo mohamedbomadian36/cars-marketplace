@@ -1,0 +1,52 @@
+# Cloudflare setup — shared real car listings
+
+The new Pages Function serves shared listings from D1 and genuine photos from R2.
+All seller submissions start as pending; only approved listings are public.
+
+## 1. Create resources
+In the Cloudflare account that owns cars-marketplace.pages.dev:
+Done on 2027-01-01: D1 database `marketplace` and R2 bucket `marketplace`
+(free tier) were created in the account that owns cars-marketplace.pages.dev.
+The function also creates the schema idempotently on first use
+(same SQL as migrations/0001_init.sql).
+
+## 2. Bind resources
+Bindings are declared in wrangler.toml (source of truth):
+- D1 binding DB → database `marketplace`.
+- R2 binding PHOTOS → bucket `marketplace`.
+Remaining manual step: Workers & Pages → cars-marketplace → Settings →
+Variables and Secrets → add secret ADMIN_TOKEN with a long random value
+chosen by the owner. Until it is set, admin endpoints return 401 and
+submissions safely stay pending.
+Never put this token in GitHub or chat.
+
+## 3. Deploy
+After merging the code to main, wait for the connected Pages deployment.
+Test GET https://cars-marketplace.pages.dev/api/listings .
+If bindings are missing, the API returns HTTP 503 rather than pretending to save.
+
+## 4. Moderate submissions
+Use a trusted terminal. Keep the token private:
+```bash
+export SITE="https://cars-marketplace.pages.dev"
+read -s -p "Admin token: " ADMIN_TOKEN; echo
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE/api/admin/pending"
+# Inspect the real seller, photos and vehicle details before approving:
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "$SITE/api/admin/listings/PASTE_ID/approve"
+# or reject: .../api/admin/listings/PASTE_ID/reject
+unset ADMIN_TOKEN
+```
+
+The pending endpoint includes private seller email. Do not publish or share its response.
+
+## 5. Cross-device test
+Submit a real vehicle with genuine photos on one device, approve it, then open
+/listings.html on another device or private browser session. The approved car
+and its R2-hosted photo should appear.
+
+## Scope and safeguards
+- Public responses do not include seller email or full VIN.
+- JPG, PNG and WebP only; maximum 4 MB each and 8 photos per listing.
+- Basic rate limit: five submissions per IP per hour.
+- This MVP has moderation, but not yet account login, secure messaging,
+  dealer/VAT verification, payments, or legal launch readiness.

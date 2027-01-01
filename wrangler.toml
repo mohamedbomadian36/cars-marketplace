@@ -1,0 +1,17 @@
+# Cloudflare Pages configuration — source of truth for bindings.
+# Resources created in Mohamed's Cloudflare account on 2027-01-01:
+# D1 database "marketplace", R2 bucket "marketplace" (free tier).
+# ADMIN_TOKEN is a dashboard secret, never stored in this repo.
+name = "cars-marketplace"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "marketplace"
+database_id = "81d4a7ee-4216-497b-af49-094183e4af8e"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "marketplace"
