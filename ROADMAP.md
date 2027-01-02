@@ -74,3 +74,10 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Next step: Mohamed provides/buys main domain (also unlocks Phase 1), Rosco connects subdomain in Cloudflare.
 - Who: Mohamed (domain) → Rosco (DNS/Pages setup + verify).
 - Blocker: no custom domain yet; interim cars-marketplace.pages.dev.
+
+## Audit 2027-01-02 (ChatGPT mandate)
+- Verified: favourites save/remove/price-drop, saved searches, seller stats, orders/inventory, auth/core/i18n/products/images tests all pass (see docs/AUDIT-2027-01-02.md).
+- Catalogue: 1,942 entries, 0 prices/ratings/stock/images stored or shown; "Price on Amazon.nl" only.
+- PR #5/#6: duplicate visual-catalogue drafts, superseded by live catalogue on main — closed. PR #7: checkout plan draft, kept open pending legal/provider decision; online payments disabled.
+- Email verification: code ready; blocker is a domain Mohamed controls (.cat/.eu.org pending) + Resend DKIM/SPF/MX/DMARC DNS (docs/DOMAIN-AND-RESEND.md), then OTP_FROM_EMAIL change + non-owner test.
+- First real listing: prep checklist in docs/AUDIT-2027-01-02.md; 0 real listings, no fake listing created.
