@@ -63,6 +63,8 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE TABLE IF NOT EXISTS backup_codes (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,code_hash TEXT NOT NULL,salt TEXT NOT NULL,used_at TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_backup_user ON backup_codes(user_id,used_at)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY,email TEXT NOT NULL COLLATE NOCASE UNIQUE,account_type TEXT NOT NULL DEFAULT 'buyer',ip_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS favourites (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,price_at_save REAL NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')),PRIMARY KEY(user_id,listing_id))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_favourites_user ON favourites(user_id,created_at DESC)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
  const otpInfo=await env.DB.prepare("PRAGMA table_info(otp_codes)").all();
@@ -246,6 +248,23 @@ async function handler({request,env}){
    await env.DB.prepare("INSERT INTO listings(id,make,model,year,price,km,country,city,user_id,fuel,gear,vin,description,seller_name,seller_type,seller_email,photos_json,status,ip_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?)").bind(id,make,model,year,price,km,country,city,user.id,fuel,gear,vin||null,description,user.name,user.account_type,user.email,JSON.stringify(keys),hash).run();
   }catch(e){await Promise.all(keys.map(k=>env.PHOTOS.delete(k)));return fail(e.message||"Could not save listing.");}
   return json({ok:true,id,status:"pending",message:"Submitted and waiting for moderation."},201);
+ }
+
+ if(path==="favourites"&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to view your favourites.",401);
+  const rows=await env.DB.prepare("SELECT f.listing_id,f.price_at_save,f.created_at AS saved_at,l.make,l.model,l.year,l.price,l.km,l.country,l.city,l.fuel,l.gear,l.status,l.photos_json FROM favourites f JOIN listings l ON l.id=f.listing_id WHERE f.user_id=? ORDER BY f.created_at DESC LIMIT 100").bind(user.id).all();
+  return json({ok:true,favourites:(rows.results||[]).map(r=>({listingId:r.listing_id,make:r.make,model:r.model,year:r.year,price:r.price,priceAtSave:r.price_at_save,priceDrop:r.price<r.price_at_save?Math.round((r.price_at_save-r.price)*100)/100:0,km:r.km,country:r.country,city:r.city,fuel:r.fuel,gear:r.gear,status:r.status,savedAt:r.saved_at,photo:(JSON.parse(r.photos_json||"[]")[0]?"/api/media/"+encodeURIComponent(JSON.parse(r.photos_json||"[]")[0]):null)}))});
+ }
+ if(path==="favourites"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to save favourites.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const listingId=clean(b.listingId,64);
+  const listing=await env.DB.prepare("SELECT id,price,user_id FROM listings WHERE id=? AND status='approved'").bind(listingId).first();
+  if(!listing)return fail("Listing not found.",404);if(listing.user_id===user.id)return fail("You cannot favourite your own listing.");
+  const prior=await env.DB.prepare("SELECT listing_id FROM favourites WHERE user_id=? AND listing_id=?").bind(user.id,listingId).first();
+  if(prior){await env.DB.prepare("DELETE FROM favourites WHERE user_id=? AND listing_id=?").bind(user.id,listingId).run();return json({ok:true,saved:false,message:"Removed from favourites."});}
+  await env.DB.prepare("INSERT INTO favourites(user_id,listing_id,price_at_save) VALUES(?,?,?)").bind(user.id,listingId,listing.price).run();
+  return json({ok:true,saved:true,priceAtSave:listing.price,message:"Saved to favourites. We will show a price-drop badge here if the price falls."},201);
  }
  if(path==="reports"&&request.method==="POST"){
   const user=await getUser(request,env);if(!user)return fail("Sign in to report a listing.",401);
