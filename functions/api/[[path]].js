@@ -67,6 +67,8 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_favourites_user ON favourites(user_id,created_at DESC)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_views (listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,viewer_hash TEXT NOT NULL,view_day TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')),PRIMARY KEY(listing_id,viewer_hash,view_day))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listing_views_listing ON listing_views(listing_id,created_at DESC)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS saved_searches (id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,name TEXT NOT NULL,filters_json TEXT NOT NULL,last_seen_at TEXT NOT NULL DEFAULT(datetime('now')),created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_saved_searches_user ON saved_searches(user_id,created_at DESC)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
  const otpInfo=await env.DB.prepare("PRAGMA table_info(otp_codes)").all();
@@ -267,6 +269,47 @@ async function handler({request,env}){
   if(prior){await env.DB.prepare("DELETE FROM favourites WHERE user_id=? AND listing_id=?").bind(user.id,listingId).run();return json({ok:true,saved:false,message:"Removed from favourites."});}
   await env.DB.prepare("INSERT INTO favourites(user_id,listing_id,price_at_save) VALUES(?,?,?)").bind(user.id,listingId,listing.price).run();
   return json({ok:true,saved:true,priceAtSave:listing.price,message:"Saved to favourites. We will show a price-drop badge here if the price falls."},201);
+ }
+
+ if(path==="saved-searches"&&request.method==="GET"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to view saved searches.",401);
+  const rows=await env.DB.prepare("SELECT id,name,filters_json,last_seen_at,created_at FROM saved_searches WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+  const searches=[];
+  for(const r of rows.results||[]){let f={};try{f=JSON.parse(r.filters_json||"{}");}catch{}
+   const w=["status='approved'"],v=[];
+   if(f.make){w.push("LOWER(make) LIKE ?");v.push("%"+String(f.make).toLowerCase()+"%");}
+   if(f.model){w.push("LOWER(model) LIKE ?");v.push("%"+String(f.model).toLowerCase()+"%");}
+   if(f.country){w.push("country=?");v.push(f.country);}
+   if(f.city){w.push("LOWER(city) LIKE ?");v.push("%"+String(f.city).toLowerCase()+"%");}
+   if(f.fuel){w.push("fuel=?");v.push(f.fuel);}
+   if(Number(f.priceMax)>0){w.push("price<=?");v.push(Number(f.priceMax));}
+   if(Number(f.yearMin)>0){w.push("year>=?");v.push(Number(f.yearMin));}
+   if(Number(f.kmMax)>0){w.push("km<=?");v.push(Number(f.kmMax));}
+   const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE "+w.join(" AND ")).bind(...v).first();
+   const fresh=await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE "+w.join(" AND ")+" AND created_at>?").bind(...v,r.last_seen_at).first();
+   searches.push({id:r.id,name:r.name,filters:f,matches:total?.n||0,newMatches:fresh?.n||0,createdAt:r.created_at});}
+  return json({ok:true,searches});
+ }
+ if(path==="saved-searches"&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in to save searches.",401);
+  let b;try{b=await request.json();}catch{return fail("Invalid request.");}
+  const f=b.filters&&typeof b.filters==="object"?b.filters:{};
+  const filters={make:clean(f.make,60),model:clean(f.model,60),country:EUROPE_COUNTRIES.has(clean(f.country,2).toUpperCase())?clean(f.country,2).toUpperCase():"",city:clean(f.city,80),fuel:["petrol","diesel","hybrid","electric","lpg"].includes(clean(f.fuel,20))?clean(f.fuel,20):"",priceMax:Number(f.priceMax)>0?Number(f.priceMax):"",yearMin:Number(f.yearMin)>=1950?Number(f.yearMin):"",kmMax:Number(f.kmMax)>0?Number(f.kmMax):""};
+  if(!Object.values(filters).some(x=>x!==""))return fail("Choose at least one filter to save this search.");
+  const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM saved_searches WHERE user_id=?").bind(user.id).first();
+  if((count?.n||0)>=20)return fail("Saved search limit reached (20). Delete one first.",409);
+  const label=clean(b.name,80)||[filters.make,filters.model,filters.city,filters.country].filter(Boolean).join(" ")||"Saved search";
+  const id=crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO saved_searches(id,user_id,name,filters_json) VALUES(?,?,?,?)").bind(id,user.id,label,JSON.stringify(filters)).run();
+  return json({ok:true,id,name:label,filters,message:"Search saved. New matching cars will be highlighted in your account."},201);
+ }
+ const savedSearchAction=/^saved-searches\/([a-f0-9-]+)\/(seen|delete)$/.exec(path);
+ if(savedSearchAction&&request.method==="POST"){
+  const user=await getUser(request,env);if(!user)return fail("Sign in first.",401);
+  const sql=savedSearchAction[2]==="delete"?"DELETE FROM saved_searches WHERE id=? AND user_id=?":"UPDATE saved_searches SET last_seen_at=datetime('now') WHERE id=? AND user_id=?";
+  const r=await env.DB.prepare(sql).bind(savedSearchAction[1],user.id).run();
+  if(!r.meta?.changes)return fail("Saved search not found.",404);
+  return json({ok:true,id:savedSearchAction[1],action:savedSearchAction[2]});
  }
  if(path==="reports"&&request.method==="POST"){
   const user=await getUser(request,env);if(!user)return fail("Sign in to report a listing.",401);
