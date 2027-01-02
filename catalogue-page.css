@@ -98,3 +98,7 @@
 .pimg-photo{padding:8px}
 
 .pimg-placeholder{background:linear-gradient(135deg,#10231a,#0b6b3a);color:#fff}.pplaceholder-brand{font-size:13px;font-weight:900;letter-spacing:3px;opacity:.85}.pplaceholder-model{font-size:24px;line-height:1.15;max-width:220px}.pimg-placeholder small{color:#d7eadf}
+.pbadge{font-size:11px;font-weight:800;color:#7a4a00;background:#fff3d6;border-radius:999px;padding:3px 8px;align-self:flex-start}
+.pfit{font-size:12px;color:#8a5a00;margin:0}
+.tablewrap{overflow-x:auto}.comptable{border-collapse:collapse;width:100%;min-width:760px;background:#fff}.comptable th,.comptable td{border:1px solid #dce9df;padding:10px;text-align:left;font-size:14px}
+@media(max-width:650px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.carousel .pcard{flex-basis:180px}}
