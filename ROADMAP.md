@@ -12,6 +12,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Automano affiliate active (40%, aff=cars-marketplace-pages-dev). Amazon PartnerNet active.
 - Sell page for private sellers/dealers, JSON-LD, listing share links, phone photo compression.
 - Email-status + waitlist: registration is not a dead-end while code delivery is owner-only.
+- Seller listing stats (2027-01-02): detail views counted once per visitor per day (own views excluded), Seller Centre shows views/favourites/conversations per car.
 - Favourites + in-app price-drop badges (2027-01-02): buyers save approved cars, price at save stored, account panel shows drop since saved. Email alerts wait for verified domain (Phase 1).
 - Native marketplace products with secure R2 photo uploads (ChatGPT PR #9 integrated by Rosco, migration renumbered 0010): seller-only upload, genuine JPEG/PNG/WebP, private until product approved.
 - Dealer Batch 1 approved by Mohamed and sent 2027-01-01 to 3 dealers (Autobedrijf Alert and Autobedrijf de Pee by email, Autobedrijf Dromen by contact form); remaining dealers are phone-only or their sites/forms were unreachable.

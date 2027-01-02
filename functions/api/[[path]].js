@@ -65,6 +65,8 @@ async function ensureSchema(env){if(!schemaReady)schemaReady=(async()=>{
   env.DB.prepare("CREATE TABLE IF NOT EXISTS waitlist (id TEXT PRIMARY KEY,email TEXT NOT NULL COLLATE NOCASE UNIQUE,account_type TEXT NOT NULL DEFAULT 'buyer',ip_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS favourites (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,price_at_save REAL NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')),PRIMARY KEY(user_id,listing_id))"),
   env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_favourites_user ON favourites(user_id,created_at DESC)"),
+  env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_views (listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,viewer_hash TEXT NOT NULL,view_day TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')),PRIMARY KEY(listing_id,viewer_hash,view_day))"),
+  env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_listing_views_listing ON listing_views(listing_id,created_at DESC)"),
   env.DB.prepare("CREATE TABLE IF NOT EXISTS auth_challenges (token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,attempts INTEGER NOT NULL DEFAULT 0,expires_at TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))")
  ]);
  const otpInfo=await env.DB.prepare("PRAGMA table_info(otp_codes)").all();
@@ -290,10 +292,20 @@ async function handler({request,env}){
   const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.reason,r.details,r.status,r.created_at,u.name AS reporter_name,u.email AS reporter_email,l.make,l.model,l.country,l.city FROM listing_reports r JOIN users u ON u.id=r.reporter_id JOIN listings l ON l.id=r.listing_id WHERE r.status='open' ORDER BY r.created_at ASC LIMIT 100").all();
   return json({ok:true,reports:rows.results||[]});
  }
+ const viewMatch=/^listings\/([a-f0-9-]+)\/view$/.exec(path);
+ if(viewMatch&&request.method==="POST"){
+  const listing=await env.DB.prepare("SELECT id,user_id FROM listings WHERE id=? AND status='approved'").bind(viewMatch[1]).first();
+  if(!listing)return fail("Listing not found.",404);
+  const viewer=await getUser(request,env);
+  if(viewer&&listing.user_id===viewer.id)return json({ok:true,counted:false,reason:"own-listing"});
+  const viewerHash=await ipHash(request);
+  const r=await env.DB.prepare("INSERT OR IGNORE INTO listing_views(listing_id,viewer_hash,view_day) VALUES(?,?,date('now'))").bind(viewMatch[1],viewerHash).run();
+  return json({ok:true,counted:!!r.meta?.changes});
+ }
  if(path==="my-listings"&&request.method==="GET"){
   const user=await getUser(request,env);if(!user)return fail("Sign in to view your listings.",401);
   if(!["private","dealer"].includes(user.account_type))return json({ok:true,listings:[]});
-  const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,city,fuel,gear,description,status,created_at,photos_json FROM listings WHERE user_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+  const rows=await env.DB.prepare("SELECT l.id,l.make,l.model,l.year,l.price,l.km,l.country,l.city,l.fuel,l.gear,l.description,l.status,l.created_at,l.photos_json,(SELECT COUNT(*) FROM listing_views v WHERE v.listing_id=l.id) AS views,(SELECT COUNT(*) FROM favourites f WHERE f.listing_id=l.id) AS favourites_count,(SELECT COUNT(*) FROM conversations c WHERE c.listing_id=l.id) AS conversations_count FROM listings l WHERE l.user_id=? ORDER BY l.created_at DESC LIMIT 100").bind(user.id).all();
   return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k)),photos_json:undefined}))});
  }
  const ownerAction=/^listings\/([a-f0-9-]+)\/sold$/.exec(path);

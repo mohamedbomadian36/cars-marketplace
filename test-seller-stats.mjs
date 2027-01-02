@@ -1,0 +1,16 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const api=fs.readFileSync(new URL('./functions/api/[[path]].js',import.meta.url),'utf8');
+const cloud=fs.readFileSync(new URL('./cloud-listings.js',import.meta.url),'utf8');
+const account=fs.readFileSync(new URL('./account.js',import.meta.url),'utf8');
+const mig=fs.readFileSync(new URL('./migrations/0013_listing_views.sql',import.meta.url),'utf8');
+let n=0;const ok=(c,m)=>{assert(c,m);n++;};
+ok(api.includes('CREATE TABLE IF NOT EXISTS listing_views'),'table ensureSchema');
+ok(mig.includes('PRIMARY KEY (listing_id, viewer_hash, view_day)'),'migration dedup PK');
+ok(api.includes('/view$/'),'view endpoint');
+ok(api.includes("status='approved'"),'approved only views');
+ok(api.includes('own-listing'),'own view excluded');
+ok(api.includes('INSERT OR IGNORE INTO listing_views'),'dedup insert');
+ok(api.includes('favourites_count')&&api.includes('conversations_count'),'stats counts');
+ok(cloud.includes("/view'"),'detail triggers view');
+ok(account.includes('listingstats')&&account.includes('views'),'seller UI stats');
+console.log(`test-seller-stats ${n}/${n} passed`);
