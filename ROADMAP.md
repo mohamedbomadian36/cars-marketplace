@@ -84,5 +84,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Catalogue genuine photos — OBD2 first (2027-01-02)
 - 3 genuine licensed OBD2 photos live (MaxScan OE509 public domain; ELM327 Bluetooth CC BY 3.0 Losch; Mini ELM327 CC BY-SA 4.0 Mochica00), attribution + source/licence stored per entry.
-- Remaining 244 OBD2 entries keep labelled illustrations: no exact-model legal photo found yet; Amazon photos only after Creators API approval. Catalogue now 1,945 entries.
-- Next: tools, spare parts, accessories with same legal-source rule.
+- Current main-branch dataset (2027-01-02): 1,979 entries (1,962 search entries + 17 ASIN entries); 272 OBD2 entries. All 17 ASIN entries remain unverified; none has a verified price, rating or stock value.
+- Three OBD2 entries have genuine licensed photos with source/licence/attribution metadata. The other 269 OBD2 entries use labelled placeholders.
+- Autel: 35 search entries across 11 series; all 35 currently use labelled placeholders. There are 0 Autel ASIN products and 0 verified Autel products. Do not reuse the MaxScan OE509 photo as a generic Autel image.
+- Next: source exact-model licensed images for Autel and other OBD2 devices; verify ASINs only against Amazon-approved sources/Creators API after credentials and programme approval. Then extend the same provenance checks to tools, spare parts and accessories.
