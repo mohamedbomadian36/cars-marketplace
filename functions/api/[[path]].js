@@ -1,3 +1,4 @@
+import {isOwnerAdmin,auditAdmin,ensureAuditSchema} from "../_lib/owner-admin.js";
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const fail=(error,status=400)=>json({ok:false,error},status);
 const MAX_PHOTOS=8,MAX_IMAGE_BYTES=4*1024*1024,PASSWORD_ITERATIONS=100000;
@@ -31,7 +32,7 @@ async function makePassword(password){const salt=crypto.getRandomValues(new Uint
 async function verifyPassword(password,salt,expected){const got=await passwordHash(password,unb64(salt));if(got.length!==expected.length)return false;let diff=0;for(let i=0;i<got.length;i++)diff|=got.charCodeAt(i)^expected.charCodeAt(i);return diff===0;}
 const parseCookies=req=>Object.fromEntries((req.headers.get("cookie")||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),x.slice(i+1)];}));
 const cookie=(token,maxAge)=>"mc_session="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+maxAge;
-const isAdmin=(req,env)=>{if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let diff=0;for(let i=0;i<want.length;i++)diff|=got.charCodeAt(i)^want.charCodeAt(i);return diff===0;};
+const isAdmin=async(req,env)=>isOwnerAdmin(req,env,await getUser(req,env));
 const publicUser=u=>({id:u.id,name:u.name,email:u.email,accountType:u.account_type,createdAt:u.created_at,emailVerified:!!u.email_verified_at});
 const emailDeliveryConfigured=env=>!!(env.RESEND_API_KEY&&env.OTP_FROM_EMAIL);
 // onboarding@resend.dev only delivers to the Resend account owner; a verified-domain sender delivers to everyone.
@@ -324,14 +325,15 @@ async function handler({request,env}){
  }
  const reportAction=/^admin\/reports\/([a-f0-9-]+)\/(reviewed|dismissed)$/.exec(path);
  if(reportAction&&request.method==="POST"){
-  if(!isAdmin(request,env))return fail("Unauthorized.",401);
+  if(!await isAdmin(request,env))return fail("Unauthorized. Sign in with the owner account and provide the admin token.",401);
   const status=reportAction[2];
   const r=await env.DB.prepare("UPDATE listing_reports SET status=? WHERE id=? AND status='open'").bind(status,reportAction[1]).run();
   if(!r.meta?.changes)return fail("Open report not found.",404);
+  await auditAdmin(env,await getUser(request,env),"report."+status,"listing_report",reportAction[1]);
   return json({ok:true,id:reportAction[1],status});
  }
  if(path==="admin/reports"&&request.method==="GET"){
-  if(!isAdmin(request,env))return fail("Unauthorized.",401);
+  if(!await isAdmin(request,env))return fail("Unauthorized. Sign in with the owner account and provide the admin token.",401);
   const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.reason,r.details,r.status,r.created_at,u.name AS reporter_name,u.email AS reporter_email,l.make,l.model,l.country,l.city FROM listing_reports r JOIN users u ON u.id=r.reporter_id JOIN listings l ON l.id=r.listing_id WHERE r.status='open' ORDER BY r.created_at ASC LIMIT 100").all();
   return json({ok:true,reports:rows.results||[]});
  }
@@ -393,11 +395,14 @@ async function handler({request,env}){
  if(path.startsWith("media/")&&request.method==="GET"){
   const key=decodeURIComponent(path.slice(6));if(!key||key.includes("..")||key.startsWith("/"))return fail("Invalid image key.",404);const obj=await env.PHOTOS.get(key);if(!obj)return fail("Image not found.",404);const h=new Headers();obj.writeHttpMetadata(h);h.set("etag",obj.httpEtag);h.set("cache-control","public, max-age=86400");h.set("x-content-type-options","nosniff");return new Response(obj.body,{headers:h});
  }
+ if(path==="admin/audit"&&request.method==="GET"){
+  if(!await isAdmin(request,env))return fail("Unauthorized. Sign in with the owner account and provide the admin token.",401);await ensureAuditSchema(env);const rows=await env.DB.prepare("SELECT id,actor_email,action,target_type,target_id,details_json,created_at FROM admin_audit_log ORDER BY created_at DESC LIMIT 100").all();return json({ok:true,audit:rows.results||[]});
+ }
  if(path==="admin/pending"&&request.method==="GET"){
-  if(!isAdmin(request,env))return fail("Unauthorized.",401);const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,city,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k)),photos_json:undefined}))});
+  if(!await isAdmin(request,env))return fail("Unauthorized. Sign in with the owner account and provide the admin token.",401);const rows=await env.DB.prepare("SELECT id,make,model,year,price,km,country,city,fuel,gear,description,seller_name,seller_type,seller_email,created_at,photos_json FROM listings WHERE status='pending' ORDER BY created_at LIMIT 100").all();return json({ok:true,listings:(rows.results||[]).map(r=>({...r,photos:JSON.parse(r.photos_json||"[]").map(k=>"/api/media/"+encodeURIComponent(k)),photos_json:undefined}))});
  }
  const approval=/^admin\/listings\/([a-f0-9-]+)\/(approve|reject)$/.exec(path);
- if(approval&&request.method==="POST"){if(!isAdmin(request,env))return fail("Unauthorized.",401);const next=approval[2]==="approve"?"approved":"rejected";const r=await env.DB.prepare("UPDATE listings SET status=?,reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(next,approval[1]).run();if(!r.meta?.changes)return fail("Pending listing not found.",404);return json({ok:true,id:approval[1],status:next});}
+ if(approval&&request.method==="POST"){if(!await isAdmin(request,env))return fail("Unauthorized. Sign in with the owner account and provide the admin token.",401);const next=approval[2]==="approve"?"approved":"rejected";const r=await env.DB.prepare("UPDATE listings SET status=?,reviewed_at=datetime('now') WHERE id=? AND status='pending'").bind(next,approval[1]).run();if(!r.meta?.changes)return fail("Pending listing not found.",404);await auditAdmin(env,await getUser(request,env),"listing."+next,"listing",approval[1]);return json({ok:true,id:approval[1],status:next});}
  return fail("Not found.",404);
 }
 const guarded=async ctx=>{try{return await handler(ctx);}catch(e){return fail("Server error: "+(e&&e.message?e.message:"unknown"),500);}};
