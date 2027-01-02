@@ -72,7 +72,7 @@ def initials(e):
 def card(e, icon):
     if e.get("image_url") and e.get("image_source") and e.get("image_licence"):
         img=(f'<div class="pimg pimg-photo"><img class="pphoto" src="{esc(e["image_url"])}" alt="{esc(e.get("image_alt") or e["title"])}" loading="lazy">'
-             f'<small>Genuine photo · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
+             f'<small>{"Type photo — not exact model" if e.get("image_kind")=="type" else "Genuine photo"} · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
     else:
         img=(f'<div class="pimg"><svg class="pill" role="img" aria-label="Illustration of {esc(e["subcategory"])}, not the actual product"><use href="#ill-{illustration_key(e)}"></use></svg><span class="pinitials">{initials(e)}</span><small>Illustration — not the actual product · Photo on Amazon</small></div>')
     return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}">'
@@ -97,7 +97,7 @@ FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a c
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '
  'Prices, ratings and availability are shown by the shop at click time and can change. '
  'AliExpress and AUTODOC links are plain shop links for now (affiliate approval pending) — MecanoCars earns nothing from them yet. '
- 'Cards marked Genuine photo show a licensed photo of that exact model/type with attribution; all other card images are original MecanoCars illustrations of the product type, not photos of the actual product. '
+ 'Cards marked Genuine photo show a licensed photo of that exact model/type; cards marked Type photo show a licensed Wikimedia Commons photo of that product type/subcategory, not the exact brand/model; all other card images are original MecanoCars illustrations of the product type, not photos of the actual product. '
  'For spare parts, always check fitment for your exact make, model, year, engine and OE number before buying.</p>')
 SHOPS = '''<section class="shops"><h2 class="rowtitle">More shops / Meer winkels</h2>
 <p class="parts-muted">Compare the same part across shops. Amazon links are affiliate links (tag mecanocarseu-21). AliExpress and AUTODOC links are plain links while affiliate approval is pending. No prices or photos are copied here — each shop shows its own live price and stock. Always check the OE number and exact fitment.</p>
