@@ -100,9 +100,9 @@ def head(title, desc, path):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}/{path}">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="marketplace.css"><link rel="stylesheet" href="catalogue-page.css"></head><body>
-<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="sell.html">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
-<main class="shell">{SPRITE}'''
+<link rel="stylesheet" href="marketplace.css"><link rel="stylesheet" href="catalogue-page.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>
+<div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks" aria-label="Primary"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="sell.html">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
+<main id="main" tabindex="-1" class="shell">{SPRITE}'''
 FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> A free European car marketplace at launch.</small></div><small>Real seller listings only · No listing fees · No sale commission</small></div></footer>
 <script src="catalogue.js"></script><script src="i18n.js" defer></script></body></html>'''
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '

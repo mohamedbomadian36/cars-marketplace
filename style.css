@@ -21,3 +21,9 @@ label{font-weight:650}label input[type=file]{display:block;margin:8px 0 12px}
 footer{max-width:1120px;margin:0 auto 30px;padding:20px 24px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 @media(max-width:1160px){section,footer{margin-left:18px;margin-right:18px}}
 @media(max-width:680px){header{grid-template-columns:1fr;padding:22px 18px}header label{grid-row:2}section{margin:14px 12px;padding:17px;border-radius:13px}h2{font-size:20px}section>input,section>select{width:100%;margin-right:0}#results,#mine{grid-template-columns:1fr}.card{padding:13px}button{padding:11px 13px}footer{margin:0 12px 20px;padding:16px 5px}}
+
+/* Accessibility baseline */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#0b6b3a;font-weight:800;padding:10px 14px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25);transition:top .15s}
+.skip-link:focus{top:12px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #e8b85d;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
