@@ -8,7 +8,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Marketplace with shared backend (Cloudflare Pages + D1 + R2), accounts, private messages, Seller Centre, moderation/admin, reports.
 - Password login, integrated email Send code (sign-in + registration), optional TOTP 2FA, mandatory email verification enforced once a verified sending domain is active.
 - Vehicle report dashboard (damage map/carousel, mileage, CO₂, theft, legal, market) with honest empty states + labelled example preview.
-- Amazon car-parts catalogue (1,942 entries, tag mecanocarseu-21), SEO pages, sitemap/robots, share texts, Facebook post published.
+- Amazon car-parts catalogue (1,979 entries, tag mecanocarseu-21), SEO pages, sitemap/robots, share texts, Facebook post published.
 - Automano affiliate active (40%, aff=cars-marketplace-pages-dev). Amazon PartnerNet active.
 - Sell page for private sellers/dealers, JSON-LD, listing share links, phone photo compression.
 - Email-status + waitlist: registration is not a dead-end while code delivery is owner-only.
@@ -77,7 +77,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Audit 2027-01-02 (ChatGPT mandate)
 - Verified: favourites save/remove/price-drop, saved searches, seller stats, orders/inventory, auth/core/i18n/products/images tests all pass (see docs/AUDIT-2027-01-02.md).
-- Catalogue: 1,942 entries, 0 prices/ratings/stock/images stored or shown; "Price on Amazon.nl" only.
+- Catalogue: 1,979 entries, 0 prices/ratings/stock/images stored or shown; "Price on Amazon.nl" only.
 - PR #5/#6: duplicate visual-catalogue drafts, superseded by live catalogue on main — closed. PR #7: checkout plan draft, kept open pending legal/provider decision; online payments disabled.
 - Email verification: code ready; blocker is a domain Mohamed controls (.cat/.eu.org pending) + Resend DKIM/SPF/MX/DMARC DNS (docs/DOMAIN-AND-RESEND.md), then OTP_FROM_EMAIL change + non-owner test.
 - First real listing: prep checklist in docs/AUDIT-2027-01-02.md; 0 real listings, no fake listing created.
