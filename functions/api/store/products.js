@@ -56,8 +56,12 @@ export async function onRequestGet({ request, env }) {
     const year = yearRaw ? Number(yearRaw) : null;
     if (yearRaw && (!/^[0-9]{4}$/.test(yearRaw) || !Number.isInteger(year) || year < 1950 || year > 2100)) return json({ ok: false, code: "invalid_year", error: "Enter a valid model year between 1950 and 2100." }, 400);
     const limit = Math.min(60, Math.max(1, Number(url.searchParams.get("limit")) || 24));
+    const requestedIdsRaw = url.searchParams.get("ids");
+    const requestedIds = requestedIdsRaw ? [...new Set(requestedIdsRaw.split(",").map(x => x.trim()).filter(Boolean))] : [];
+    if (requestedIds.length > 60 || requestedIds.some(id => !/^[a-f0-9-]{36}$/i.test(id))) return json({ ok: false, code: "invalid_product_ids", error: "Provide up to 60 valid product IDs." }, 400);
     let sql = "SELECT id,title,description,category,brand,sku,oe_reference,make,model,year_from,year_to,engine_code,price_cents,currency,stock_quantity,images_json,created_at FROM store_products WHERE status='active' AND stock_quantity>0";
     const args = [];
+    if (requestedIds.length) { sql += " AND id IN (" + requestedIds.map(() => "?").join(",") + ")"; args.push(...requestedIds); }
     if (category) { sql += " AND category=?"; args.push(category); }
     if (query) {
       sql += " AND (title LIKE ? OR brand LIKE ? OR sku LIKE ? OR oe_reference LIKE ? OR make LIKE ? OR model LIKE ?)";
