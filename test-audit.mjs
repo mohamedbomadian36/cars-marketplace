@@ -9,4 +9,8 @@ for(const s of ['favourites','saved_searches','listing_views','moderation','mess
 const orders=fs.readFileSync('functions/api/marketplace/orders.js','utf8');
 ok(orders.includes('pay_on_arrangement')&&!orders.toLowerCase().includes('stripe'),'payments disabled');
 ok(fs.readFileSync('wrangler.toml','utf8').includes('onboarding@resend.dev'),'owner-only OTP documented');
+const cat=fs.readFileSync('catalogue.html','utf8')+fs.readFileSync('catalogue-spare-parts.html','utf8');
+ok(cat.includes('Illustration — not the actual product'),'illustrations labelled');
+ok(cat.includes('id="ill-brake"')&&cat.includes('href="#ill-obd"'),'original SVG illustrations');
+ok(!/images-amazon|m\.media-amazon|ssl-images-amazon/.test(cat),'no copied Amazon images');
 console.log(`test-audit ${p}/${p+f}`); if(f)process.exit(1);

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render SEO catalogue pages from catalogue/products.json.
 No prices/ratings/stock/images: Amazon rules reserve those for Creators API.
-Cards use branded placeholder panels and tagged Amazon.nl links only."""
+Cards use original MecanoCars SVG illustrations (labelled, not product photos)
+and tagged Amazon.nl links only. Real Amazon photos require Creators API."""
 import json, html, pathlib, collections
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://cars-marketplace.pages.dev"
@@ -21,13 +22,56 @@ CATS = [
   "Auto accessoires: telefoonhouders, dashcams, kofferbak organizers en autoladers. Car accessories op Amazon.nl via MecanoCars.",
   "🚗","telefoonhouder · dashcam · auto accessoires"),
 ]
+
+# Original MecanoCars line illustrations (drawn for this repo, no copied product photos).
+# Each symbol is a generic product-type drawing, labelled on every card as an illustration.
+ILLUSTRATIONS = {
+ "obd": '<rect x="34" y="18" width="52" height="78" rx="10"/><rect x="44" y="30" width="32" height="26" rx="3"/><path d="M48 70h24M48 80h16"/><path d="M60 96v10l-14 8"/>',
+ "brake": '<circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="13"/><circle cx="60" cy="36" r="4"/><circle cx="81" cy="72" r="4"/><circle cx="39" cy="72" r="4"/><path d="M84 30a42 42 0 0 1 12 30l-16 4a30 30 0 0 0-8-22z"/>',
+ "filter": '<rect x="38" y="28" width="44" height="64" rx="8"/><path d="M48 28v64M60 28v64M72 28v64M38 44h44M38 76h44"/>',
+ "wiper": '<path d="M24 92L82 30"/><path d="M70 24l24 10-8 12-24-10z"/><path d="M30 98h64"/>',
+ "spark": '<path d="M52 16h16v22H52zM56 38h8v28h-8zM60 66v18l18 8"/><path d="M46 28h28M46 38h28"/>',
+ "battery": '<rect x="24" y="38" width="72" height="50" rx="6"/><path d="M38 38V28h16v10M66 38V28h16v10M40 58h14M47 51v14M68 58h14"/>',
+ "engine": '<path d="M34 44h18l8-14h22v14h12v38H34z"/><path d="M46 82v12h36V82M52 58h24"/>',
+ "suspension": '<path d="M60 14v14M44 28h32l-32 14h32l-32 14h32l-32 14h32M60 84v22M42 106h36"/>',
+ "exhaust": '<path d="M18 42h42a18 18 0 0 1 18 18v8"/><rect x="70" y="62" width="34" height="26" rx="12"/><path d="M78 75h18"/>',
+ "light": '<path d="M28 38h34l30 14-30 16H28z"/><path d="M42 46v14M58 48v10M96 42l8-6M100 56h10M96 70l8 6"/>',
+ "socket": '<path d="M38 24h44v34l-12 12H50L38 58z"/><circle cx="60" cy="44" r="11"/><path d="M52 82h16v24H52z"/>',
+ "wrench": '<path d="M78 20a20 20 0 1 0 20 20L62 76a10 10 0 0 1-14-14l28-28"/><circle cx="34" cy="86" r="7"/>',
+ "jack": '<path d="M22 92h76M34 92l26-38 26 38M60 54V34M48 34h24"/><circle cx="34" cy="100" r="6"/><circle cx="88" cy="100" r="6"/>',
+ "charger": '<rect x="40" y="22" width="40" height="66" rx="9"/><path d="M62 34L50 58h12l-8 20 22-30H63z"/><path d="M52 88v14M68 88v14"/>',
+ "phone": '<rect x="42" y="16" width="36" height="72" rx="8"/><path d="M54 78h12M60 88v14M40 102h40"/>',
+ "dashcam": '<rect x="26" y="38" width="68" height="42" rx="9"/><circle cx="60" cy="59" r="14"/><circle cx="60" cy="59" r="6"/><path d="M60 38V24M44 24h32"/>',
+ "organizer": '<path d="M24 48h72l-8 48H32z"/><path d="M24 48l10-18h52l10 18M44 64h32M44 78h32"/>',
+ "cleaning": '<path d="M52 34h22l6 12v52H44V46z"/><path d="M56 34V22h14v12M52 62h20M52 76h20"/><path d="M84 30l10-8M88 44h14"/>',
+ "gear": '<circle cx="60" cy="60" r="20"/><path d="M60 20v16M60 84v16M20 60h16M84 60h16M32 32l11 11M77 77l11 11M88 32L77 43M43 77L32 88"/>',
+ "car": '<path d="M22 76l10-28h48l18 28M18 76h84v18H18z"/><circle cx="38" cy="94" r="9"/><circle cx="82" cy="94" r="9"/>',
+}
+def illustration_key(e):
+    t=(e["category"]+" "+e["subcategory"]+" "+e["title"]).lower()
+    rules=[("obd",["obd","diagnose","foutcode","elm327","scanner"]),("brake",["remblok","remschijf","remklauw","remslang","brake"]),
+    ("filter",["filter"]),("wiper",["ruitenwisser"]),("spark",["bougie","bobine"]),("battery",["accu auto","jumpstarter","accu lader"]),
+    ("suspension",["schokdemper","veren","draagarm","fuseekogel","stuurkogel","stabilisator","wiellager","veerspanner"]),
+    ("exhaust",["uitlaat","katalysator","lambda"]),("light",["koplamp","achterlicht","richtingaanwijzer","led","werklamp","inspectielamp"]),
+    ("jack",["krik","assteun","oprijbok"]),("socket",["doppen","dopsleutel","ratel","krachtdoppen","wielmoer","kruissleutel"]),
+    ("charger",["autolader","compressor","bandenpomp","soldeerbout","hetelucht"]),("phone",["telefoonhouder"]),
+    ("dashcam",["dashcam"]),("organizer",["organizer","kofferbak","autostoel","vloermatten","stoelhoezen"]),
+    ("cleaning",["shampoo","reiniger","microvezel","polijst","hogedruk","leerconditioner"]),
+    ("engine",["dynamo","startmotor","waterpomp","thermostaat","radiateur","distributie","koppeling","turbo","injector","brandstofpomp","gasklep","egr","airco","aandrijfas","homokineet"]),
+    ("wrench",["sleutel","tang","hamer","beitel","gereedschap","werkplaats","koffer"])]
+    for key, words in rules:
+        if any(w in t for w in words): return key
+    return "gear" if e["category"]=="Spare Parts" else "car"
+SPRITE = '<svg class="illsprite" aria-hidden="true" focusable="false"><defs>' + "".join(
+ f'<symbol id="ill-{k}" viewBox="0 0 120 120">{v}</symbol>' for k,v in ILLUSTRATIONS.items()) + '</defs></svg>'
+
 def esc(s): return html.escape(str(s or ""), quote=True)
 def initials(e):
     w=[x for x in str(e.get("brand_or_topic") or e["title"]).split() if x]
     return esc("".join(x[0] for x in w[:2]).upper() or "M")
 def card(e, icon):
     return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}">'
-      f'<div class="pimg" aria-hidden="true"><span class="picon">{icon}</span><span class="pinitials">{initials(e)}</span><small>Photo on Amazon</small></div>'
+      f'<div class="pimg"><svg class="pill" role="img" aria-label="Illustration of {esc(e["subcategory"])}, not the actual product"><use href="#ill-{illustration_key(e)}"></use></svg><span class="pinitials">{initials(e)}</span><small>Illustration — not the actual product · Photo on Amazon</small></div>'
       f'<div class="pbody"><span class="pkicker">{esc(e["subcategory"])}</span><h3>{esc(e["title"])}</h3>'
       f'<p class="pprice">Price on Amazon.nl</p>'
       f'<a class="pbtn" href="{esc(e["affiliate_url"])}" target="_blank" rel="sponsored noopener noreferrer">View on Amazon ↗</a></div></article>')
@@ -42,12 +86,13 @@ def head(title, desc, path):
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="marketplace.css"><link rel="stylesheet" href="catalogue-page.css"></head><body>
 <div class="topbar"><div class="shell topinner"><a class="brand" href="index.html"><span class="brandmark">M</span>MecanoCars</a><nav class="navlinks"><a href="listings.html">Find a car</a><a href="catalogue.html">Catalogue</a><a href="vehicle-report.html">Vehicle report</a><a href="services.html">Vehicle services</a><a href="sell.html">Sell your car</a><a href="account.html">My account</a><a class="navcta" href="listings.html">Explore cars ↗</a></nav></div></div>
-<main class="shell">'''
+<main class="shell">{SPRITE}'''
 FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a class="brand" href="index.html" style="color:white"><span class="brandmark">M</span>MecanoCars</a><small> A free European car marketplace at launch.</small></div><small>Real seller listings only · No listing fees · No sale commission</small></div></footer>
 <script src="catalogue.js"></script><script src="i18n.js" defer></script></body></html>'''
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '
  'Prices, ratings and availability are shown by the shop at click time and can change. '
  'AliExpress and AUTODOC links are plain shop links for now (affiliate approval pending) — MecanoCars earns nothing from them yet. '
+ 'Card images are original MecanoCars illustrations of the product type, not photos of the actual product; the shop page shows the real photo. '
  'For spare parts, always check fitment for your exact make, model, year, engine and OE number before buying.</p>')
 SHOPS = '''<section class="shops"><h2 class="rowtitle">More shops / Meer winkels</h2>
 <p class="parts-muted">Compare the same part across shops. Amazon links are affiliate links (tag mecanocarseu-21). AliExpress and AUTODOC links are plain links while affiliate approval is pending. No prices or photos are copied here — each shop shows its own live price and stock. Always check the OE number and exact fitment.</p>

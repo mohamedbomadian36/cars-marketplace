@@ -86,3 +86,10 @@
 .rdw-result dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#53645a}
 .rdw-result dd{margin:0;font-weight:800}
 .rdw-result p{margin:6px 0 0;color:#53645a;font-size:12px}
+
+/* Original product-type illustrations (not product photos) */
+.illsprite{position:absolute;width:0;height:0;overflow:hidden}
+.pimg{position:relative;padding:14px 10px 10px;background:radial-gradient(circle at 50% 38%,#ffffff 0 34%,#e8f3ec 68%,#d7eadf 100%);color:#0b3d24;min-height:170px}
+.pill{width:118px;height:118px;fill:none;stroke:#0b6b3a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 6px 8px rgba(11,61,36,.18))}
+.pimg .pinitials{position:absolute;top:10px;right:12px;font-size:13px;background:#0b6b3a;color:#fff;border-radius:999px;padding:3px 8px;letter-spacing:.5px}
+.pimg small{opacity:1;color:#41534a;font-size:11px;line-height:1.3;max-width:210px}
