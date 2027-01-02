@@ -41,6 +41,9 @@ assert.ok(fs.readFileSync("store-admin.html", "utf8").includes("RESTRICTED ADMIN
 assert.ok(!fs.readFileSync("store-admin.js", "utf8").includes("localStorage"), "Admin token must not be persisted in browser storage");
 assert.ok(cartPage.includes('id="checkoutButton"'));
 assert.ok(cartJs.includes("/api/checkout/session"));
+assert.ok(cartJs.includes("ids:ids.join(\",\")"), "Cart must request its exact product IDs");
+assert.ok(cartJs.includes("Math.min(stock,Number.isFinite(requested)"), "Cart quantity must be clamped to live stock");
+assert.ok(cartJs.includes("if(corrected)save(cart)"), "Corrected stock quantities must persist");
 assert.ok(!cartJs.includes("window.location.href = 'https://"), "Cart must not redirect to an external seller");
 console.log("Native store tests passed: product visibility, integer EUR pricing, order idempotency, webhook deduplication, and disabled-payment safety gate.");
 
