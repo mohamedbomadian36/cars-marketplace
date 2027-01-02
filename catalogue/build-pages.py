@@ -74,13 +74,15 @@ def card(e, icon):
         img=(f'<div class="pimg pimg-photo"><img class="pphoto" src="{esc(e["image_url"])}" alt="{esc(e.get("image_alt") or e["title"])}" loading="lazy">'
              f'<small>{"Type photo — not exact model" if e.get("image_kind")=="type" else "Related type photo — not exact product/model" if e.get("image_kind")=="related" else "Genuine photo"} · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
     elif e.get("image_kind")=="placeholder":
-        img=(f'<div class="pimg pimg-placeholder" role="img" aria-label="{esc(e.get("image_alt") or e["title"])}"><span class="pplaceholder-brand">AUTEL</span><strong class="pplaceholder-model">{esc(e.get("model") or e["title"])}</strong><small>Photo placeholder — no licensed exact-model photo yet · See real photo on Amazon</small></div>')
+        img=(f'<div class="pimg pimg-placeholder" role="img" aria-label="{esc(e.get("image_alt") or e["title"])}"><span class="pplaceholder-brand">{esc(e.get("brand_or_topic") or "MecanoCars")}</span><strong class="pplaceholder-model">{esc(e.get("model") or e["title"])}</strong><small>Photo placeholder — no licensed exact-model photo yet · See real photo on Amazon</small></div>')
     else:
         img=(f'<div class="pimg"><svg class="pill" role="img" aria-label="Illustration of {esc(e["subcategory"])}, not the actual product"><use href="#ill-{illustration_key(e)}"></use></svg><span class="pinitials">{initials(e)}</span><small>Illustration — not the actual product · Photo on Amazon</small></div>')
-    return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}" data-brand="{esc(e.get("brand_or_topic") or "")}">'
+    badge="ASIN product \u00b7 price/stock not verified" if e.get("asin") else "Search entry \u00b7 not a verified individual product"
+    return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")+" "+str(e.get("autel_series") or "")).lower())}" data-sub="{esc(e["subcategory"])}" data-brand="{esc(e.get("brand_or_topic") or "")}" data-kind="{esc(e["type"])}" data-series="{esc(e.get("autel_series") or "")}">'
       + img +
-      f'<div class="pbody"><span class="pkicker">{esc(e["subcategory"])}</span><h3>{esc(e["title"])}</h3>'
-      f'<p class="pprice">Price on Amazon.nl</p>'
+      f'<div class="pbody"><span class="pkicker">{esc(e["subcategory"])}</span><span class="pbadge">{esc(badge)}</span><h3>{esc(e["title"])}</h3>'
+      + ('<p class="pfit">Fitment: unverified \u2014 confirm make/model/year/engine/OE</p>' if e["category"]=="Spare Parts" else "")
+      + f'<p class="pprice">Price on Amazon.nl</p>'
       f'<a class="pbtn" href="{esc(e["affiliate_url"])}" target="_blank" rel="sponsored noopener noreferrer">View on Amazon ↗</a></div></article>')
 def head(title, desc, path):
     return f'''<!doctype html>
