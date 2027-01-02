@@ -31,3 +31,11 @@ This file records verified public programme information and the marketplace's ac
 - Amazon PartnerNet active, tag `mecanocarseu-21`, integrated in catalogue + fitment search.
 - AUTODOC: Awin NL/ES/BE applications pending (per Mohamed/Rosco records); plain autodoc.nl/.es links integrated in catalogue, labelled plain/pending. Replace with official Awin tracking links only after approval.
 - AliExpress: affiliate registration at portals.aliexpress.com still to do (browser task for Mohamed account, Secure Vault password, ~2 working days review per AliExpress FAQ guides). Plain AliExpress search links integrated meanwhile, labelled plain/pending.
+
+## Amazon Associates / Creators API status (2027-01-02)
+- Associates account: registered, tag `mecanocarseu-21`, final acceptance **pending** (Amazon email 2027-01-02).
+- Target 1: 3 qualifying referred sales within 180 days of registration, then Amazon reviews the site for final acceptance. Self-purchases do not qualify.
+- Target 2: after final acceptance, 10 qualifying sales within 30 days for Creators API eligibility, then create API credentials.
+- Creators API integration: **ready but disabled**. No credentials issued, no API calls, no scraped/stored Amazon prices, images, ratings or stock. Catalogue shows affiliate search/product links with disclosure and "Price on Amazon.nl".
+- EU responsive website is not a native mobile app; no extra written app approval needed for the website (Amazon email 2027-01-02). Follow Amazon Europe policies.
+- MecanoCars native marketplace/checkout development continues independently; launch does not depend on Amazon.

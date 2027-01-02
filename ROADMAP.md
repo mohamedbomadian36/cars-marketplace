@@ -13,7 +13,7 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - Sell page for private sellers/dealers, JSON-LD, listing share links, phone photo compression.
 - Email-status + waitlist: registration is not a dead-end while code delivery is owner-only.
 - Native marketplace products with secure R2 photo uploads (ChatGPT PR #9 integrated by Rosco, migration renumbered 0010): seller-only upload, genuine JPEG/PNG/WebP, private until product approved.
-- Dealer Batch 1 sent 2027-01-01 to Autobedrijf Alert + de Pee (email) and Dromen (form); 2027-01-02 Hyundai Motorprim Mataró via Movento info@movento.es. No replies yet (Gmail checked 2027-01-02). WhatsApp-ready links prepared for 2B-Car, Car One BCN, Rmotion (docs/DEALER-TARGETS-BATCH1.md); Willemsbrug/Tijmons/QUADIS/ŠKODA/MM Grup phone-or-form only, no general email published.
+- Dealer Batch 1 approved by Mohamed and sent 2027-01-01 to 3 dealers (Autobedrijf Alert and Autobedrijf de Pee by email, Autobedrijf Dromen by contact form); remaining dealers are phone-only or their sites/forms were unreachable.
 - ADMIN_TOKEN rotated by Mohamed in Cloudflare Pages Production on 2027-01-01; redeploy triggered so the new secret takes effect for admin moderation.
 
 ## Phase 1 — Verified domain + OTP for all users
@@ -24,15 +24,15 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Phase 2 — First real listings + moderation proof
 - Goal: a real seller lists a real car with photos, it is approved, visible on another device, buyer messages seller.
-- Next step: complete the first real listing proof using the rotated ADMIN_TOKEN: real seller, genuine car/photos, moderation approval, public visibility on another device, buyer-to-seller messaging, sold-state and report flow.
-- Who: Mohamed supplies the genuine listing and uses the secret in the admin page; Rosco verifies the end-to-end flow.
-- Blocker: no verified real listing has completed the full proof yet.
+- Next step: rotate ADMIN_TOKEN to a value Mohamed chooses (current generated value is unknown), then first real listing.
+- Who: Mohamed (choose token securely, list/approve) → Rosco verifies end-to-end.
+- Blocker: ADMIN_TOKEN usability, 0 real listings.
 
 ## Phase 3 — Seller/dealer recruitment NL/ES
 - Goal: small/medium garages and private sellers in Netherlands and Spain list real cars free.
-- Next step: Mohamed taps WhatsApp links for 2B-Car/Car One BCN/Rmotion; form retries for QUADIS/ŠKODA/Willemsbrug via live browser if approved; wait for replies from Alert/de Pee/Dromen/Movento.
-- Who: Mohamed/Rosco handle replies and follow-up; one follow-up maximum.
-- Blocker: awaiting dealer responses.
+- Next step: Mohamed approves Dealer Batch 1 (docs/DEALER-TARGETS-BATCH1.md), then send via official contact pages.
+- Who: Rosco/ChatGPT prepare → Mohamed approves sending.
+- Blocker: none technical; needs approval per batch. No scraping of large portals.
 
 ## Phase 4 — Partner approvals + tracking links
 - Goal: real referral links integrated with disclosure, commission only on partner-confirmed sales.
@@ -43,9 +43,10 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 
 ## Phase 5 — Amazon sales → Creators API
 - Goal: official Amazon prices/photos/ratings in the catalogue.
-- Next step: first 3 referred orders (site review), then 10 qualifying sales in 30 days unlock Creators API.
-- Who: traffic/sharing (Mohamed + Rosco) → Rosco integrates API after approval.
-- Blocker: sales volume; until then no stored prices/images/ratings, no self-purchase.
+- Status 2027-01-02: Associates final acceptance pending; affiliate links + disclosure live; Creators API ready-but-disabled, no credentials, no scraped prices/images/ratings/stock.
+- Next step: 3 qualifying sales in 180 days → site review/final acceptance → 10 qualifying sales in 30 days → Creators API credentials.
+- Who: traffic/sharing (Mohamed + Rosco) → Rosco integrates API only after approval + tested credentials.
+- Blocker: sales volume; no self-purchase. Native marketplace orders continue independently (pay-on-arrangement, no online payment until Stripe/legal decision).
 
 ## Phase 6 — Vehicle report data provider
 - Goal: real damage/mileage/theft/market data in the report dashboard.
