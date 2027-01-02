@@ -1,7 +1,8 @@
 import fs from 'node:fs'; let p=0,f=0; const ok=(c,n)=>{c?p++:(f++,console.log('FAIL',n))};
 const d=JSON.parse(fs.readFileSync('catalogue/products.json'));
-ok(d.total_entries===1942&&d.entries.length===1942,'1942 entries');
-ok(d.entries.every(e=>!e.price&&!e.rating&&!e.stock&&!e.image&&!e.image_url),'no fake price/rating/stock/image');
+ok(d.total_entries===1945&&d.entries.length===1945,'1945 entries');
+ok(d.entries.every(e=>!e.price&&!e.rating&&!e.stock&&!e.image),'no fake price/rating/stock');
+const ph=d.entries.filter(e=>e.image_url); ok(ph.length===3&&ph.every(e=>e.image_source.includes('commons.wikimedia.org')&&e.image_licence&&e.image_attribution),'3 genuine licensed OBD2 photos with attribution');
 ok(d.entries.every(e=>e.affiliate_url.includes('tag=mecanocarseu-21')),'affiliate tag all');
 ok(d.entries.filter(e=>e.asin).length===17,'17 ASIN');
 const api=fs.readFileSync('functions/api/[[path]].js','utf8');
@@ -9,7 +10,8 @@ for(const s of ['favourites','saved_searches','listing_views','moderation','mess
 const orders=fs.readFileSync('functions/api/marketplace/orders.js','utf8');
 ok(orders.includes('pay_on_arrangement')&&!orders.toLowerCase().includes('stripe'),'payments disabled');
 ok(fs.readFileSync('wrangler.toml','utf8').includes('onboarding@resend.dev'),'owner-only OTP documented');
-const cat=fs.readFileSync('catalogue.html','utf8')+fs.readFileSync('catalogue-spare-parts.html','utf8');
+const cat=fs.readFileSync('catalogue.html','utf8')+fs.readFileSync('catalogue-spare-parts.html','utf8')+fs.readFileSync('catalogue-obd2.html','utf8');
+ok((cat.match(/Genuine photo/g)||[]).length>=3&&cat.includes('CC BY 3.0')&&cat.toLowerCase().includes('public domain'),'genuine photos labelled in OBD2 page');
 ok(cat.includes('Illustration — not the actual product'),'illustrations labelled');
 ok(cat.includes('id="ill-brake"')&&cat.includes('href="#ill-obd"'),'original SVG illustrations');
 ok(!/images-amazon|m\.media-amazon|ssl-images-amazon/.test(cat),'no copied Amazon images');

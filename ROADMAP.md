@@ -81,3 +81,8 @@ No dates or revenue are promised here. A phase moves only when its blocker is cl
 - PR #5/#6: duplicate visual-catalogue drafts, superseded by live catalogue on main — closed. PR #7: checkout plan draft, kept open pending legal/provider decision; online payments disabled.
 - Email verification: code ready; blocker is a domain Mohamed controls (.cat/.eu.org pending) + Resend DKIM/SPF/MX/DMARC DNS (docs/DOMAIN-AND-RESEND.md), then OTP_FROM_EMAIL change + non-owner test.
 - First real listing: prep checklist in docs/AUDIT-2027-01-02.md; 0 real listings, no fake listing created.
+
+## Catalogue genuine photos — OBD2 first (2027-01-02)
+- 3 genuine licensed OBD2 photos live (MaxScan OE509 public domain; ELM327 Bluetooth CC BY 3.0 Losch; Mini ELM327 CC BY-SA 4.0 Mochica00), attribution + source/licence stored per entry.
+- Remaining 244 OBD2 entries keep labelled illustrations: no exact-model legal photo found yet; Amazon photos only after Creators API approval. Catalogue now 1,945 entries.
+- Next: tools, spare parts, accessories with same legal-source rule.

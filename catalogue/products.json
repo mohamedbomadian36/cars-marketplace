@@ -4,18 +4,81 @@
  "tracking_id": "mecanocarseu-21",
  "disclosure": "As an Amazon Associate I earn from qualifying purchases.",
  "honesty_note": "Search entries are real Dutch Amazon.nl search queries with the affiliate tag; they are NOT verified individual products. Product entries are real ASINs from search-indexed Amazon.nl pages with price/availability not verified. Amazon.nl bot-blocks our browser, so no live price/rating/stock/image is claimed. Buyer verifies fitment (make/model/year/engine/OE) before buying spare parts.",
- "total_entries": 1942,
+ "total_entries": 1945,
  "counts_by_category": {
-  "OBD2 Diagnostics": 244,
+  "OBD2 Diagnostics": 247,
   "Mechanic Tools": 562,
   "Spare Parts": 692,
   "Car Accessories": 444
  },
  "counts_by_type": {
-  "product": 17,
-  "search": 1925
+  "search": 1928,
+  "product": 17
  },
  "entries": [
+  {
+   "id": "photo-maxscan-oe509",
+   "type": "search",
+   "category": "OBD2 Diagnostics",
+   "subcategory": "Genuine photo — exact model/type",
+   "brand_or_topic": "MaxScan",
+   "title": "MaxScan OE509 OBD-II/EOBD handheld scanner",
+   "query_nl": "MaxScan OE509 OBD2 scanner",
+   "affiliate_url": "https://www.amazon.nl/s?k=MaxScan+OE509+OBD2+scanner&tag=mecanocarseu-21",
+   "asin": null,
+   "price": null,
+   "price_status": "not verified",
+   "availability": "unknown; not verified",
+   "verified": false,
+   "note": "Genuine licensed photo of this exact model/type; Amazon search results may differ by seller/variant — check listing photo before buying.",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/MaxScan_OE509_img90.jpg/640px-MaxScan_OE509_img90.jpg",
+   "image_source": "https://commons.wikimedia.org/wiki/File:MaxScan_OE509_img90.jpg",
+   "image_licence": "Public domain",
+   "image_attribution": "Photo: Arp, public domain, via Wikimedia Commons",
+   "image_alt": "MaxScan OE509 OBD-II/EOBD handheld scanner — genuine photo"
+  },
+  {
+   "id": "photo-elm327-bluetooth",
+   "type": "search",
+   "category": "OBD2 Diagnostics",
+   "subcategory": "Genuine photo — exact model/type",
+   "brand_or_topic": "ELM327",
+   "title": "ELM327 Bluetooth OBD2 scanner",
+   "query_nl": "ELM327 Bluetooth OBD2 scanner",
+   "affiliate_url": "https://www.amazon.nl/s?k=ELM327+Bluetooth+OBD2+scanner&tag=mecanocarseu-21",
+   "asin": null,
+   "price": null,
+   "price_status": "not verified",
+   "availability": "unknown; not verified",
+   "verified": false,
+   "note": "Genuine licensed photo of this exact model/type; Amazon search results may differ by seller/variant — check listing photo before buying.",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Bluetooth_ELM327_OBD2-Scanner_IMG_6321.jpg/640px-Bluetooth_ELM327_OBD2-Scanner_IMG_6321.jpg",
+   "image_source": "https://commons.wikimedia.org/wiki/File:Bluetooth_ELM327_OBD2-Scanner_IMG_6321.jpg",
+   "image_licence": "CC BY 3.0",
+   "image_attribution": "Photo: Losch, CC BY 3.0, via Wikimedia Commons",
+   "image_alt": "ELM327 Bluetooth OBD2 scanner — genuine photo"
+  },
+  {
+   "id": "photo-elm327-mini",
+   "type": "search",
+   "category": "OBD2 Diagnostics",
+   "subcategory": "Genuine photo — exact model/type",
+   "brand_or_topic": "ELM327",
+   "title": "Mini ELM327 Bluetooth OBDII diagnostic interface",
+   "query_nl": "mini ELM327 Bluetooth OBD2",
+   "affiliate_url": "https://www.amazon.nl/s?k=mini+ELM327+Bluetooth+OBD2&tag=mecanocarseu-21",
+   "asin": null,
+   "price": null,
+   "price_status": "not verified",
+   "availability": "unknown; not verified",
+   "verified": false,
+   "note": "Genuine licensed photo of this exact model/type; Amazon search results may differ by seller/variant — check listing photo before buying.",
+   "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Elm327.jpg/640px-Elm327.jpg",
+   "image_source": "https://commons.wikimedia.org/wiki/File:Elm327.jpg",
+   "image_licence": "CC BY-SA 4.0",
+   "image_attribution": "Photo: Mochica00, CC BY-SA 4.0, via Wikimedia Commons",
+   "image_alt": "Mini ELM327 Bluetooth OBDII diagnostic interface — genuine photo"
+  },
   {
    "id": "product-B07QW18S12",
    "type": "product",
@@ -29163,5 +29226,6 @@
    "availability": "shown by Amazon.nl at click time; not verified by MecanoCars",
    "verified": false
   }
- ]
+ ],
+ "image_note": "Genuine photos only where image_url/image_source/image_licence are set (Wikimedia Commons licensed, attribution shown). All other cards use labelled illustrations; Amazon photos require Creators API approval."
 }
