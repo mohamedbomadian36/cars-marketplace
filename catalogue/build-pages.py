@@ -78,7 +78,7 @@ def card(e, icon):
     return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}" data-brand="{esc(e.get("brand_or_topic") or "")}">'
       + img +
       f'<div class="pbody"><span class="pkicker">{esc(e["subcategory"])}</span><h3>{esc(e["title"])}</h3>'
-      f'<p class="pprice">Price on Amazon.nl</p>'
+      f'<p class="pdesc">{esc(e.get("description") or "")}</p><p class="pprice">Price on Amazon.nl</p>' if e.get('description') else f'<p class="pprice">Price on Amazon.nl</p>'
       f'<a class="pbtn" href="{esc(e["affiliate_url"])}" target="_blank" rel="sponsored noopener noreferrer">View on Amazon ↗</a></div></article>')
 def head(title, desc, path):
     return f'''<!doctype html>

@@ -871,7 +871,10 @@
       "image_licence": "Public domain",
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "OBD2 diagnoseapparaat",
+      "reference": "OBD2 diagnoseapparaat",
+      "description": "Autel OBD2 diagnoseapparaat — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0029",
@@ -892,7 +895,10 @@
       "image_licence": "CC BY 3.0",
       "image_attribution": "Photo: Losch, CC BY 3.0, via Wikimedia Commons",
       "image_alt": "OBD2 scanner bluetooth — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "OBD2 scanner bluetooth",
+      "reference": "OBD2 scanner bluetooth",
+      "description": "Autel OBD2 scanner bluetooth — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0030",
@@ -913,7 +919,10 @@
       "image_licence": "Public domain",
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "foutcodelezer auto — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "foutcodelezer auto",
+      "reference": "foutcodelezer auto",
+      "description": "Autel foutcodelezer auto — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0031",
@@ -934,7 +943,10 @@
       "image_licence": "CC0",
       "image_attribution": "Photo: hinoew, CC0, via Wikimedia Commons",
       "image_alt": "diagnoseapparaat alle systemen — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "diagnoseapparaat alle systemen",
+      "reference": "diagnoseapparaat alle systemen",
+      "description": "Autel diagnoseapparaat alle systemen — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0032",
@@ -955,7 +967,10 @@
       "image_licence": "CC BY 3.0",
       "image_attribution": "Photo: KarleHorn, CC BY 3.0, via Wikimedia Commons",
       "image_alt": "OBD2 scanner live data — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "OBD2 scanner live data",
+      "reference": "OBD2 scanner live data",
+      "description": "Autel OBD2 scanner live data — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0033",
@@ -976,7 +991,10 @@
       "image_licence": "CC0",
       "image_attribution": "Photo: hinoew, CC0, via Wikimedia Commons",
       "image_alt": "auto diagnose tablet — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "auto diagnose tablet",
+      "reference": "auto diagnose tablet",
+      "description": "Autel auto diagnose tablet — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0034",
@@ -997,7 +1015,10 @@
       "image_licence": "CC BY-SA 4.0",
       "image_attribution": "Photo: Mochica00, CC BY-SA 4.0, via Wikimedia Commons",
       "image_alt": "OBD2 adapter wifi — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "OBD2 adapter wifi",
+      "reference": "OBD2 adapter wifi",
+      "description": "Autel OBD2 adapter wifi — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0035",
@@ -1018,7 +1039,10 @@
       "image_licence": "CC BY-SA 4.0",
       "image_attribution": "Photo: Mochica00, CC BY-SA 4.0, via Wikimedia Commons",
       "image_alt": "ELM327 bluetooth adapter — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "ELM327 bluetooth adapter",
+      "reference": "ELM327 bluetooth adapter",
+      "description": "Autel ELM327 bluetooth adapter — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0036",
@@ -1039,7 +1063,10 @@
       "image_licence": "Public domain",
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "diagnoseapparaat ABS airbag — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "diagnoseapparaat ABS airbag",
+      "reference": "diagnoseapparaat ABS airbag",
+      "description": "Autel diagnoseapparaat ABS airbag — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0037",
@@ -1060,7 +1087,10 @@
       "image_licence": "CC BY 3.0",
       "image_attribution": "Photo: Losch, CC BY 3.0, via Wikimedia Commons",
       "image_alt": "OBD2 scanner Nederlands — genuine type photo, not exact model",
-      "image_kind": "type"
+      "image_kind": "type",
+      "model": "OBD2 scanner Nederlands",
+      "reference": "OBD2 scanner Nederlands",
+      "description": "Autel OBD2 scanner Nederlands — OBD2 diagnostic search on Amazon.nl. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "search-0038",
@@ -41087,7 +41117,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiAP AP200",
+      "reference": "MaxiAP AP200",
+      "description": "Autel MaxiAP AP200 — Bluetooth OBD2 adapter with app-based diagnostics. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxiap-ap200m",
@@ -41109,7 +41142,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiAP AP200M",
+      "reference": "MaxiAP AP200M",
+      "description": "Autel MaxiAP AP200M — Bluetooth OBD2 adapter with app-based diagnostics. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-autolink-al319",
@@ -41131,7 +41167,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "AutoLink AL319",
+      "reference": "AutoLink AL319",
+      "description": "Autel AutoLink AL319 — Handheld OBD2 code reader. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-autolink-al329",
@@ -41153,7 +41192,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "AutoLink AL329",
+      "reference": "AutoLink AL329",
+      "description": "Autel AutoLink AL329 — Handheld OBD2 code reader. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-autolink-al519",
@@ -41175,7 +41217,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "AutoLink AL519",
+      "reference": "AutoLink AL519",
+      "description": "Autel AutoLink AL519 — Handheld OBD2 code reader. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-autolink-al619",
@@ -41197,7 +41242,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "AutoLink AL619",
+      "reference": "AutoLink AL619",
+      "description": "Autel AutoLink AL619 — Handheld OBD2 code reader. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicheck-mx808",
@@ -41219,7 +41267,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCheck MX808",
+      "reference": "MaxiCheck MX808",
+      "description": "Autel MaxiCheck MX808 — Tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk808",
@@ -41241,7 +41292,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK808",
+      "reference": "MaxiCOM MK808",
+      "description": "Autel MaxiCOM MK808 — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk808bt",
@@ -41263,7 +41317,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK808BT",
+      "reference": "MaxiCOM MK808BT",
+      "description": "Autel MaxiCOM MK808BT — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk808s",
@@ -41285,7 +41342,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK808S",
+      "reference": "MaxiCOM MK808S",
+      "description": "Autel MaxiCOM MK808S — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk808z",
@@ -41307,7 +41367,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK808Z",
+      "reference": "MaxiCOM MK808Z",
+      "description": "Autel MaxiCOM MK808Z — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk908",
@@ -41329,7 +41392,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK908",
+      "reference": "MaxiCOM MK908",
+      "description": "Autel MaxiCOM MK908 — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxicom-mk908p",
@@ -41351,7 +41417,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiCOM MK908P",
+      "reference": "MaxiCOM MK908P",
+      "description": "Autel MaxiCOM MK908P — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxidas-ds808",
@@ -41373,7 +41442,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiDAS DS808",
+      "reference": "MaxiDAS DS808",
+      "description": "Autel MaxiDAS DS808 — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxidas-ds808k",
@@ -41395,7 +41467,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiDAS DS808K",
+      "reference": "MaxiDAS DS808K",
+      "description": "Autel MaxiDAS DS808K — Tablet all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms906",
@@ -41417,7 +41492,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS906",
+      "reference": "MaxiSYS MS906",
+      "description": "Autel MaxiSYS MS906 — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms906bt",
@@ -41439,7 +41517,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS906BT",
+      "reference": "MaxiSYS MS906BT",
+      "description": "Autel MaxiSYS MS906BT — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms906-pro",
@@ -41461,7 +41542,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS906 Pro",
+      "reference": "MaxiSYS MS906 Pro",
+      "description": "Autel MaxiSYS MS906 Pro — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms906-pro-ts",
@@ -41483,7 +41567,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS906 Pro-TS",
+      "reference": "MaxiSYS MS906 Pro-TS",
+      "description": "Autel MaxiSYS MS906 Pro-TS — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms908",
@@ -41505,7 +41592,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS908",
+      "reference": "MaxiSYS MS908",
+      "description": "Autel MaxiSYS MS908 — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ms908s-pro",
@@ -41527,7 +41617,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS MS908S Pro",
+      "reference": "MaxiSYS MS908S Pro",
+      "description": "Autel MaxiSYS MS908S Pro — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-ultra",
@@ -41549,7 +41642,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS Ultra",
+      "reference": "MaxiSYS Ultra",
+      "description": "Autel MaxiSYS Ultra — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxisys-elite-ii",
@@ -41571,7 +41667,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiSYS Elite II",
+      "reference": "MaxiSYS Elite II",
+      "description": "Autel MaxiSYS Elite II — Professional tablet diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxidiag-md806-pro",
@@ -41593,7 +41692,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiDiag MD806 Pro",
+      "reference": "MaxiDiag MD806 Pro",
+      "description": "Autel MaxiDiag MD806 Pro — Handheld all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxidiag-md808-pro",
@@ -41615,7 +41717,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiDiag MD808 Pro",
+      "reference": "MaxiDiag MD808 Pro",
+      "description": "Autel MaxiDiag MD808 Pro — Handheld all-system diagnostic scanner. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxitpms-ts508",
@@ -41637,7 +41742,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiTPMS TS508",
+      "reference": "MaxiTPMS TS508",
+      "description": "Autel MaxiTPMS TS508 — TPMS diagnostic and sensor service tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxitpms-ts601",
@@ -41659,7 +41767,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiTPMS TS601",
+      "reference": "MaxiTPMS TS601",
+      "description": "Autel MaxiTPMS TS601 — TPMS diagnostic and sensor service tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxitpms-its600",
@@ -41681,7 +41792,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiTPMS ITS600",
+      "reference": "MaxiTPMS ITS600",
+      "description": "Autel MaxiTPMS ITS600 — TPMS diagnostic and sensor service tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxiim-im508",
@@ -41703,7 +41817,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiIM IM508",
+      "reference": "MaxiIM IM508",
+      "description": "Autel MaxiIM IM508 — Immobilizer and key programming tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxiim-im608-pro",
@@ -41725,7 +41842,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiIM IM608 Pro",
+      "reference": "MaxiIM IM608 Pro",
+      "description": "Autel MaxiIM IM608 Pro — Immobilizer and key programming tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxiim-km100",
@@ -41747,7 +41867,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiIM KM100",
+      "reference": "MaxiIM KM100",
+      "description": "Autel MaxiIM KM100 — Immobilizer and key programming tool. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxivideo-mv105",
@@ -41769,7 +41892,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiVideo MV105",
+      "reference": "MaxiVideo MV105",
+      "description": "Autel MaxiVideo MV105 — Inspection videoscope camera. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxivideo-mv400",
@@ -41791,7 +41917,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiVideo MV400",
+      "reference": "MaxiVideo MV400",
+      "description": "Autel MaxiVideo MV400 — Inspection videoscope camera. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxibas-bt506",
@@ -41813,7 +41942,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiBAS BT506",
+      "reference": "MaxiBAS BT506",
+      "description": "Autel MaxiBAS BT506 — Battery and electrical system tester. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     },
     {
       "id": "autel-maxibas-bt508",
@@ -41835,7 +41967,10 @@
       "image_attribution": "Photo: Arp, Public domain, via Wikimedia Commons",
       "image_alt": "OBD2 diagnoseapparaat — genuine type photo, not exact model",
       "image_kind": "type",
-      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model."
+      "note": "Amazon.nl affiliate search link for this Autel model; price, rating, stock and exact variant are shown by Amazon at click time and are not verified by MecanoCars. Type photo is not the exact model.",
+      "model": "MaxiBAS BT508",
+      "reference": "MaxiBAS BT508",
+      "description": "Autel MaxiBAS BT508 — Battery and electrical system tester. Amazon.nl search link; exact variant, price and stock shown by Amazon at click time."
     }
   ],
   "image_note": "Licensed Wikimedia Commons photos on every card: exact model/type, type photo per subcategory, or related type photo (labelled, not exact product/model). No Amazon/AliExpress/AUTODOC images."
