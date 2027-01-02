@@ -1,0 +1,8 @@
+// Single-owner admin: only Mohamed's account session + ADMIN_TOKEN (second factor).
+// No role column / promotion endpoint exists, so no other user can gain admin.
+export const ownerEmail=env=>String(env.ADMIN_OWNER_EMAIL||"mbomadian23@gmail.com").trim().toLowerCase();
+export const isOwnerUser=(user,env)=>!!user&&String(user.email||"").trim().toLowerCase()===ownerEmail(env);
+export function hasAdminToken(req,env){if(!env.ADMIN_TOKEN)return false;const got=req.headers.get("authorization")||"",want="Bearer "+env.ADMIN_TOKEN;if(got.length!==want.length)return false;let d=0;for(let i=0;i<want.length;i++)d|=got.charCodeAt(i)^want.charCodeAt(i);return d===0;}
+export const isOwnerAdmin=(req,env,user)=>isOwnerUser(user,env)&&hasAdminToken(req,env);
+export async function ensureAuditSchema(env){await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_audit_log (id TEXT PRIMARY KEY,actor_email TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT NOT NULL DEFAULT '',details_json TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT(datetime('now')))").run();await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_log(created_at DESC)").run();}
+export async function auditAdmin(env,user,action,targetType,targetId,details={}){try{await ensureAuditSchema(env);await env.DB.prepare("INSERT INTO admin_audit_log(id,actor_email,action,target_type,target_id,details_json) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),String(user.email).toLowerCase(),action,targetType,String(targetId||""),JSON.stringify(details).slice(0,2000)).run();}catch(e){/* audit must not break moderation */}}

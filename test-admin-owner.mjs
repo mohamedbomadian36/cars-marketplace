@@ -1,0 +1,15 @@
+import assert from 'node:assert';
+import {isOwnerUser,hasAdminToken,isOwnerAdmin,ownerEmail} from './functions/_lib/owner-admin.js';
+let n=0;const ok=(c,m)=>{assert(c,m);n++;};
+const env={ADMIN_TOKEN:'secret-token'};
+const req=t=>new Request('https://x/admin',{headers:t?{authorization:'Bearer '+t}:{}});
+ok(ownerEmail(env)==='mbomadian23@gmail.com','default owner Mohamed');
+ok(isOwnerUser({email:'MBOMADIAN23@gmail.com'},env),'owner case-insensitive');
+ok(!isOwnerUser({email:'other@example.com'},env),'other user not owner');
+ok(!isOwnerUser(null,env),'no session not owner');
+ok(hasAdminToken(req('secret-token'),env),'token ok');
+ok(!hasAdminToken(req('wrong'),env),'token wrong rejected');
+ok(isOwnerAdmin(req('secret-token'),env,{email:'mbomadian23@gmail.com'}),'owner+token admin');
+ok(!isOwnerAdmin(req('secret-token'),env,{email:'other@example.com'}),'token alone not admin');
+ok(!isOwnerAdmin(req(),env,{email:'mbomadian23@gmail.com'}),'owner without token not admin');
+console.log(`test-admin-owner ${n}/${n} passed`);

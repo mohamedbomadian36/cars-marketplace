@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { onRequestGet, onRequestPost } from './functions/api/marketplace/products.js';
 let n=0; const ok=(c,m)=>{assert(c,m);n++;};
 // Minimal D1 mock: schema no-op, session lookup, insert/update/select by SQL shape
-const rows=[]; let user={id:'u1',account_type:'dealer'};
+const rows=[]; let user={id:'u1',email:'mbomadian23@gmail.com',account_type:'dealer'};
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const db={prepare(sql){let args=[];const st={bind(...a){args=a;return st;},
  async run(){ if(sql.startsWith('INSERT INTO marketplace_products')){rows.push({id:args[0],seller_id:args[1],category:args[2],title:args[3],description:args[4],brand:args[5],part_number:args[6],condition:args[7],price_cents:args[8],currency:'EUR',stock:args[9],make:args[10],model:args[11],year_from:args[12],year_to:args[13],engine_code:args[14],oe_reference:args[15],image_url:args[16],status:'pending',fitment_status:'seller_supplied_unverified',created_at:'2027-01-01'});return{meta:{changes:1}};}
