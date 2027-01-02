@@ -87,6 +87,13 @@ def head(title, desc, path):
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}/{path}">
+<link rel="alternate" hreflang="nl" href="{BASE}/{path}?lang=nl">
+<link rel="alternate" hreflang="en" href="{BASE}/{path}?lang=en">
+<link rel="alternate" hreflang="fr" href="{BASE}/{path}?lang=fr">
+<link rel="alternate" hreflang="de" href="{BASE}/{path}?lang=de">
+<link rel="alternate" hreflang="es" href="{BASE}/{path}?lang=es">
+<link rel="alternate" hreflang="ca" href="{BASE}/{path}?lang=ca">
+<link rel="alternate" hreflang="x-default" href="{BASE}/{path}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MecanoCars">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}/{path}">
@@ -123,12 +130,16 @@ for cat, path, title, desc, icon, kw in CATS:
     items=photo_first([e for e in entries if e["category"]==cat])
     subs=sorted(set(e["subcategory"] for e in items))
     opts="".join(f'<option value="{esc(s)}">{esc(s)}</option>' for s in subs)
+    brands=sorted(set(str(e.get("brand_or_topic") or "") for e in items if e.get("brand_or_topic")))
+    bopts="".join(f'<option value="{esc(b)}">{esc(b)}</option>' for b in brands)
+    series=sorted(set(e.get("autel_series") for e in items if e.get("autel_series")))
+    sopts="".join(f'<option value="{esc(b)}">{esc(b)}</option>' for b in series)
     featured="".join(card(e,icon) for e in items[:12])
     grid="".join(card(e,icon) for e in items)
     autel=""
     if cat=="OBD2 Diagnostics":
         aut=[e for e in items if e.get("brand_or_topic")=="Autel"]
-        autel=f'<h2 class="rowtitle">Autel — {len(aut)} modellen / models</h2><p class="parts-muted">Alle Autel modellen met Amazon.nl affiliate links (tag mecanocarseu-21). Placeholder betekent: nog geen gelicentieerde foto van dit exacte model — bekijk de echte productfoto op Amazon. <a href="catalogue-obd2.html?q=autel">Filter: alleen Autel tonen</a> · <a href="https://www.amazon.nl/s?k=Autel+diagnoseapparaat&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer">Alle Autel op Amazon.nl ↗</a></p><div class="carousel" aria-label="Autel">'+"".join(card(e,icon) for e in aut)+'</div>'
+        autel=f'<h2 class="rowtitle">Autel — {len(aut)} modellen / models</h2><p class="parts-muted">Alle Autel modellen met Amazon.nl affiliate links (tag mecanocarseu-21). Placeholder betekent: nog geen gelicentieerde foto van dit exacte model — bekijk de echte productfoto op Amazon. <a href="catalogue-obd2.html?q=autel">Filter: alleen Autel tonen</a> · Series: <a href="catalogue-obd2.html?q=maxisys">MaxiSys</a> · <a href="catalogue-obd2.html?q=maxicom">MaxiCOM</a> · <a href="catalogue-obd2.html?q=maxicheck">MaxiCheck</a> · <a href="catalogue-obd2.html?q=maxiim">MaxiIM</a> · <a href="catalogue-obd2.html?q=maxitpms">MaxiTPMS</a> · <a href="catalogue-obd2.html?q=maxibas">MaxiBAS</a> · <a href="catalogue-obd2.html?q=maxivideo">MaxiVideo</a> · <a href="autel-vs-launch.html">Autel vs Launch comparison</a></p><p class="parts-muted"> · <a href="https://www.amazon.nl/s?k=Autel+diagnoseapparaat&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer">Alle Autel op Amazon.nl ↗</a></p><div class="carousel" aria-label="Autel">'+"".join(card(e,icon) for e in aut)+'</div>'
     page=head(title,desc,path)+f'''
 <section class="cathead"><span class="kicker">{esc(kw)}</span><h1>{esc(cat)} — {len(items)} keuzes</h1>
 <p>{esc(desc)}</p>{DISC}
@@ -136,7 +147,9 @@ for cat, path, title, desc, icon, kw in CATS:
 {autel}<h2 class="rowtitle">Uitgelicht / Featured</h2><div class="carousel" aria-label="Featured {esc(cat)}">{featured}</div>
 <div class="catfilter"><label>Zoek / Search <input id="catSearch" type="search" placeholder="bijv. remblokken, Launch, Bosch…" autocomplete="off"></label>
 <label>Categorie <select id="catSub"><option value="">Alle / All</option>{opts}</select></label>
-<label>Type <select id="catKind"><option value="">Alle resultaten</option><option value="product">Direct product</option><option value="search">Zoekresultaat</option></select></label>
+<label>Type <select id="catKind"><option value="">Alle resultaten</option><option value="product">ASIN product</option><option value="search">Search entry</option></select></label>
+<label>Merk / Brand <select id="catBrand"><option value="">Alle / All</option>{bopts}</select></label>
+<label>Serie / Series <select id="catSeries"><option value="">Alle / All</option>{sopts}</select></label>
 <label>Sorteren <select id="catSort"><option value="">Standaard</option><option value="az">Naam A–Z</option><option value="za">Naam Z–A</option></select></label>
 <p id="catCount" aria-live="polite">{len(items)} resultaten</p><button class="catclear" id="catClear" type="button" hidden>Wis filters</button></div>
 <div class="pgrid" id="catGrid">{grid}</div>
@@ -158,7 +171,7 @@ for cat,path,title,desc,icon,kw in CATS:
     items=photo_first([e for e in entries if e["category"]==cat])[:10]
     rows+=f'<h2 class="rowtitle"><a href="{path}">{esc(cat)}</a> <small>({counts[cat]})</small></h2><div class="carousel">'+"".join(card(e,icon) for e in items)+'</div>'
 index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
- "MecanoCars catalogue: 1.942 keuzes in auto onderdelen, OBD2 scanners, autogereedschap en auto accessoires op Amazon.nl. Plus gratis auto verkopen in Europa.",
+ f"MecanoCars catalogue: {len(entries)} keuzes in auto onderdelen, OBD2 scanners, autogereedschap en auto accessoires op Amazon.nl. Plus gratis auto verkopen in Europa.",
  "catalogue.html")+f'''
 <section class="cathead"><span class="kicker">MecanoCars catalogue</span><h1>Auto onderdelen, OBD2 &amp; gereedschap</h1>
 <p>{len(entries)} keuzes om te vergelijken op Amazon.nl — remblokken, oliefilters, OBD2 scanners, doppensets en meer. Car parts, diagnostics, tools and accessories.</p>{DISC}</section>
@@ -184,8 +197,23 @@ index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
 <section class="sellband"><div><h2>Auto verkopen? Gratis adverteren</h2><p>Publish your car for free across Europe — no listing fee, no sale commission at launch.</p></div><a class="btn" href="sell.html">Create a free listing →</a></section>
 '''+FOOT
 (ROOT/"catalogue.html").write_text(index); print("catalogue.html", len(index))
+
+# Autel vs Launch comparison — no unsourced feature claims
+comp=head("Autel vs Launch diagnostic tools comparison | MecanoCars","Compare Autel and Launch diagnostic series by category. Features are only shown when sourced; otherwise check manufacturer specifications.","autel-vs-launch.html")+"""
+<section class="cathead"><span class="kicker">Diagnostic comparison</span><h1>Autel vs Launch</h1>
+<p>Feature claims (ECU coding, active tests, IMMO, TPMS, DPF, ABS, airbag) vary by exact model, region and software version. MecanoCars does not claim a feature without a manufacturer source, so unverified cells say <strong>Check manufacturer spec</strong>.</p>
+<div class="tablewrap"><table class="comptable"><thead><tr><th>Series</th><th>Models in catalogue</th><th>ECU coding</th><th>Active tests</th><th>IMMO</th><th>TPMS</th><th>DPF / ABS / Airbag</th><th>Source</th></tr></thead><tbody>
+""" + "".join(f"<tr><td>{esc(sname)}</td><td>{sum(1 for e in entries if e.get('autel_series')==sname)}</td>"+"<td>Check manufacturer spec</td>"*5+'<td><a href="https://www.autel.com/" target="_blank" rel="noopener noreferrer">Autel official</a></td></tr>' for sname in ['MaxiSys','MaxiCOM','MaxiCheck','MaxiIM','MaxiTPMS','MaxiBAS','MaxiVideo']) + """
+<tr><td>Launch CRP / X431 (search entries)</td><td>See OBD2 catalogue</td><td>Check manufacturer spec</td><td>Check manufacturer spec</td><td>Check manufacturer spec</td><td>Check manufacturer spec</td><td>Check manufacturer spec</td><td><a href="https://www.launchtech.co.uk/" target="_blank" rel="noopener noreferrer">Launch official</a></td></tr>
+</tbody></table></div><p><a href="catalogue-obd2.html?q=autel">Browse Autel search entries</a> · <a href="catalogue-obd2.html?q=launch">Browse Launch</a></p></section>"""+FOOT
+(ROOT/"autel-vs-launch.html").write_text(comp)
+admin=head("Catalogue audit admin | MecanoCars","Internal catalogue quality detector.","admin-catalogue-audit.html")+"""
+<section class="cathead"><h1>Catalogue audit</h1><p>Detects duplicate titles/URLs, missing affiliate tag, reused OBD2 photos, placeholders and unverified search entries from catalogue/products.json.</p><pre id="auditOut">Loading…</pre></section>
+<script>fetch('catalogue/products.json').then(r=>r.json()).then(d=>{const e=d.entries;const dup=k=>e.length-new Set(e.map(x=>x[k])).size;const obd=e.filter(x=>x.category==='OBD2 Diagnostics');const imgs={};obd.forEach(x=>{if(x.image_url)imgs[x.image_url]=(imgs[x.image_url]||0)+1});document.getElementById('auditOut').textContent=JSON.stringify({total:e.length,duplicate_titles:dup('title'),duplicate_urls:dup('affiliate_url'),missing_tag:e.filter(x=>!x.affiliate_url.includes('tag=mecanocarseu-21')).length,asin_products:e.filter(x=>x.asin).length,search_entries:e.filter(x=>!x.asin).length,obd2_placeholders:obd.filter(x=>x.image_kind==='placeholder').length,obd2_reused_photo_urls:Object.values(imgs).filter(n=>n>1).length,fake_price_stock_rating:e.filter(x=>x.price||x.stock||x.rating).length},null,2)});</script>"""+FOOT
+(ROOT/"admin-catalogue-audit.html").write_text(admin)
+
 # sitemap + robots
-urls=["","listings.html","catalogue.html"]+[c[1] for c in CATS]+["vehicle-report.html","services.html","account.html","sell.html","marketplace.html","marketplace-products.html","assisted-listing.html"]
+urls=["","listings.html","catalogue.html"]+[c[1] for c in CATS]+["vehicle-report.html","services.html","account.html","sell.html","marketplace.html","marketplace-products.html","assisted-listing.html","autel-vs-launch.html","admin-catalogue-audit.html"]
 sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 for u in urls: sm+=f"<url><loc>{BASE}/{u}</loc><changefreq>weekly</changefreq></url>\n"
 sm+="</urlset>\n"; (ROOT/"sitemap.xml").write_text(sm)
