@@ -75,7 +75,7 @@ def card(e, icon):
              f'<small>{"Type photo — not exact model" if e.get("image_kind")=="type" else "Related type photo — not exact product/model" if e.get("image_kind")=="related" else "Genuine photo"} · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
     else:
         img=(f'<div class="pimg"><svg class="pill" role="img" aria-label="Illustration of {esc(e["subcategory"])}, not the actual product"><use href="#ill-{illustration_key(e)}"></use></svg><span class="pinitials">{initials(e)}</span><small>Illustration — not the actual product · Photo on Amazon</small></div>')
-    return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}">'
+    return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}" data-brand="{esc(e.get("brand_or_topic") or "")}">'
       + img +
       f'<div class="pbody"><span class="pkicker">{esc(e["subcategory"])}</span><h3>{esc(e["title"])}</h3>'
       f'<p class="pprice">Price on Amazon.nl</p>'
@@ -123,11 +123,15 @@ for cat, path, title, desc, icon, kw in CATS:
     opts="".join(f'<option value="{esc(s)}">{esc(s)}</option>' for s in subs)
     featured="".join(card(e,icon) for e in items[:12])
     grid="".join(card(e,icon) for e in items)
+    autel=""
+    if cat=="OBD2 Diagnostics":
+        aut=[e for e in items if e.get("brand_or_topic")=="Autel"]
+        autel=f'<h2 class="rowtitle">Autel — {len(aut)} modellen / models</h2><p class="parts-muted">Alle Autel diagnoseapparaten met Amazon.nl affiliate links (tag mecanocarseu-21). <a href="catalogue-obd2.html?q=autel">Filter: alleen Autel tonen</a> · <a href="https://www.amazon.nl/s?k=Autel+diagnoseapparaat&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer">Alle Autel op Amazon.nl ↗</a></p><div class="carousel" aria-label="Autel">'+"".join(card(e,icon) for e in aut)+'</div>'
     page=head(title,desc,path)+f'''
 <section class="cathead"><span class="kicker">{esc(kw)}</span><h1>{esc(cat)} — {len(items)} keuzes</h1>
 <p>{esc(desc)}</p>{DISC}
 <p><a class="textlink" href="catalogue.html">← Alle categorieën / All categories</a></p></section>
-<h2 class="rowtitle">Uitgelicht / Featured</h2><div class="carousel" aria-label="Featured {esc(cat)}">{featured}</div>
+{autel}<h2 class="rowtitle">Uitgelicht / Featured</h2><div class="carousel" aria-label="Featured {esc(cat)}">{featured}</div>
 <div class="catfilter"><label>Zoek / Search <input id="catSearch" type="search" placeholder="bijv. remblokken, Launch, Bosch…" autocomplete="off"></label>
 <label>Categorie <select id="catSub"><option value="">Alle / All</option>{opts}</select></label>
 <label>Type <select id="catKind"><option value="">Alle resultaten</option><option value="product">Direct product</option><option value="search">Zoekresultaat</option></select></label>
