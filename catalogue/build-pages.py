@@ -72,7 +72,7 @@ def initials(e):
 def card(e, icon):
     if e.get("image_url") and e.get("image_source") and e.get("image_licence"):
         img=(f'<div class="pimg pimg-photo"><img class="pphoto" src="{esc(e["image_url"])}" alt="{esc(e.get("image_alt") or e["title"])}" loading="lazy">'
-             f'<small>{"Type photo — not exact model" if e.get("image_kind")=="type" else "Genuine photo"} · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
+             f'<small>{"Type photo — not exact model" if e.get("image_kind")=="type" else "Related type photo — not exact product/model" if e.get("image_kind")=="related" else "Genuine photo"} · <a href="{esc(e["image_source"])}" target="_blank" rel="noopener noreferrer">{esc(e.get("image_attribution") or e["image_licence"])}</a></small></div>')
     else:
         img=(f'<div class="pimg"><svg class="pill" role="img" aria-label="Illustration of {esc(e["subcategory"])}, not the actual product"><use href="#ill-{illustration_key(e)}"></use></svg><span class="pinitials">{initials(e)}</span><small>Illustration — not the actual product · Photo on Amazon</small></div>')
     return (f'<article class="pcard" data-search="{esc((e["title"]+" "+e["subcategory"]+" "+str(e.get("brand_or_topic") or "")).lower())}" data-sub="{esc(e["subcategory"])}">'
@@ -97,7 +97,7 @@ FOOT = '''</main><footer class="footer"><div class="shell footerinner"><div><a c
 DISC = ('<p class="disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. '
  'Prices, ratings and availability are shown by the shop at click time and can change. '
  'AliExpress and AUTODOC links are plain shop links for now (affiliate approval pending) — MecanoCars earns nothing from them yet. '
- 'Cards marked Genuine photo show a licensed photo of that exact model/type; cards marked Type photo show a licensed Wikimedia Commons photo of that product type/subcategory, not the exact brand/model; all other card images are original MecanoCars illustrations of the product type, not photos of the actual product. '
+ 'Cards marked Genuine photo show a licensed photo of that exact model/type; cards marked Type photo show a licensed Wikimedia Commons photo of that product type/subcategory, and cards marked Related type photo show a licensed photo of a closely related product type — neither is the exact brand/model/product. '
  'For spare parts, always check fitment for your exact make, model, year, engine and OE number before buying.</p>')
 SHOPS = '''<section class="shops"><h2 class="rowtitle">More shops / Meer winkels</h2>
 <p class="parts-muted">Compare the same part across shops. Amazon links are affiliate links (tag mecanocarseu-21). AliExpress and AUTODOC links are plain links while affiliate approval is pending. No prices or photos are copied here — each shop shows its own live price and stock. Always check the OE number and exact fitment.</p>
@@ -113,9 +113,12 @@ SHOPS = '''<section class="shops"><h2 class="rowtitle">More shops / Meer winkels
 <a href="https://www.aliexpress.com/wholesale?SearchText=car+accessories" target="_blank" rel="noopener noreferrer">AliExpress accessories</a> ·
 <a href="https://www.amazon.nl/s?k=remblokken&amp;tag=mecanocarseu-21" target="_blank" rel="sponsored noopener noreferrer">Amazon remblokken</a></p></section>'''
 counts = collections.Counter(e["category"] for e in entries)
+def photo_rank(e):
+    return 0 if e.get("image_url") and e.get("image_kind") not in ("type","related") else 1 if e.get("image_kind")=="type" else 2 if e.get("image_kind")=="related" else 3
+def photo_first(items): return sorted(items, key=photo_rank)
 # Category pages (all entries, static for SEO; JS filters)
 for cat, path, title, desc, icon, kw in CATS:
-    items=[e for e in entries if e["category"]==cat]
+    items=photo_first([e for e in entries if e["category"]==cat])
     subs=sorted(set(e["subcategory"] for e in items))
     opts="".join(f'<option value="{esc(s)}">{esc(s)}</option>' for s in subs)
     featured="".join(card(e,icon) for e in items[:12])
@@ -146,7 +149,7 @@ parts=[("Brake discs","◉"),("Brake pads","◈"),("Brake caliper","⚙"),("Drum
 part_categories="".join(f'<button type="button" data-part="{esc(name)}">{icon} <span>{esc(name)}</span></button>' for name,icon in parts)
 rows=""
 for cat,path,title,desc,icon,kw in CATS:
-    items=[e for e in entries if e["category"]==cat][:10]
+    items=photo_first([e for e in entries if e["category"]==cat])[:10]
     rows+=f'<h2 class="rowtitle"><a href="{path}">{esc(cat)}</a> <small>({counts[cat]})</small></h2><div class="carousel">'+"".join(card(e,icon) for e in items)+'</div>'
 index=head("Auto onderdelen, OBD2 & gereedschap catalogue | MecanoCars",
  "MecanoCars catalogue: 1.942 keuzes in auto onderdelen, OBD2 scanners, autogereedschap en auto accessoires op Amazon.nl. Plus gratis auto verkopen in Europa.",
