@@ -48,7 +48,7 @@ buyer verifies make, model, year, engine and OE number before buying.
 
 ## Counts (2027-01-01 generation)
 
-- Total: **1942 entries** (17 product, 1925 search)
+- Total: **1979 entries** (17 product, 1962 search)
 - OBD2 Diagnostics: 244
 - Mechanic Tools: 562
 - Spare Parts: 692
