@@ -24,19 +24,20 @@ function product(r){return {id:r.id,category:r.category,title:r.title,descriptio
 export async function onRequestGet({request,env}){try{
  await ensureProductsSchema(env);
  const url=new URL(request.url),mine=url.searchParams.get("mine")==="1",category=clean(url.searchParams.get("category"),40);
+ const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||60)),offset=Math.max(0,Number(url.searchParams.get("offset"))||0);
  if(category&&!categories.has(category))return fail("Unknown category.");
  let rows;
- if(url.searchParams.get("admin")==="pending"){if(!isAdmin(request,env))return fail("Unauthorized.",401);rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE status='pending' ORDER BY created_at ASC LIMIT 100").all();return json({ok:true,products:(rows.results||[]).map(product)});}
+ if(url.searchParams.get("admin")==="pending"){if(!isAdmin(request,env))return fail("Unauthorized.",401);rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE status='pending' ORDER BY created_at ASC LIMIT ? OFFSET ?").bind(limit+1,offset).all();const all=rows.results||[];return json({ok:true,products:all.slice(0,limit).map(product),limit,offset,hasMore:all.length>limit,nextOffset:offset+Math.min(limit,all.length)});}
  if(mine){const user=await userFor(request,env);if(!user)return fail("Sign in to view your products.",401);if(!["private","dealer"].includes(user.account_type))return fail("Seller account required.",403);
- rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE seller_id=? ORDER BY created_at DESC LIMIT 100").bind(user.id).all();
+ rows=await env.DB.prepare("SELECT * FROM marketplace_products WHERE seller_id=? ORDER BY created_at DESC LIMIT ? OFFSET ?").bind(user.id,limit+1,offset).all();
  }else{
  const q=clean(url.searchParams.get("q"),100),like="%"+q.replace(/[\\%_]/g,"\\$&")+"%";
  let sql="SELECT * FROM marketplace_products WHERE status='active' AND stock>0",args=[];
  if(category){sql+=" AND category=?";args.push(category);}
  if(q){sql+=" AND (title LIKE ? ESCAPE '\\' OR brand LIKE ? ESCAPE '\\' OR part_number LIKE ? ESCAPE '\\' OR oe_reference LIKE ? ESCAPE '\\')";args.push(like,like,like,like);}
- sql+=" ORDER BY created_at DESC LIMIT 100";rows=await env.DB.prepare(sql).bind(...args).all();
+ sql+=" ORDER BY created_at DESC LIMIT ? OFFSET ?";rows=await env.DB.prepare(sql).bind(...args,limit+1,offset).all();
  }
- return json({ok:true,products:(rows.results||[]).map(product)});
+ const all=rows.results||[];return json({ok:true,products:all.slice(0,limit).map(product),limit,offset,hasMore:all.length>limit,nextOffset:offset+Math.min(limit,all.length)});
  }catch(e){return fail("Could not load products.",500);}}
 export async function onRequestPost({request,env}){try{
  await ensureProductsSchema(env);
